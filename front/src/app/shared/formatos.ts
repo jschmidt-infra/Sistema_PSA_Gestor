@@ -36,6 +36,12 @@ export function hoje(): Data {
   return `${d.getFullYear()}-${mes}-${dia}`;
 }
 
+/**
+ * Valor monetário digitado: "1234,56", "1234.56" ou "1.234,56". Pontos de milhar só são
+ * aceitos com centavos após a vírgula, evitando ler "5.000" como cinco reais.
+ */
+export const VALOR_MONETARIO = /^(\d+([.,]\d{1,2})?|\d{1,3}(\.\d{3})+,\d{1,2})$/;
+
 /** Aceita vírgula como separador decimal na digitação e devolve o formato da API. */
 export function normalizarDecimal(valor: string | null | undefined): Decimal | null {
   if (valor == null) return null;
@@ -55,4 +61,27 @@ export function somenteDigitos(valor: string | null | undefined): string | null 
 export function vazioParaNulo(valor: string | null | undefined): string | null {
   const t = (valor ?? '').trim();
   return t === '' ? null : t;
+}
+
+const percentual = new Intl.NumberFormat('pt-BR', { style: 'percent', maximumFractionDigits: 4 });
+const fracao = new Intl.NumberFormat('pt-BR', {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 6,
+});
+
+/** Frações de 0 a 1 (percentual dos parâmetros) exibidas como porcentagem. */
+export function formatarPercentual(valor: Decimal | null | undefined): string {
+  return valor == null ? '—' : percentual.format(Number(valor));
+}
+
+/** Pontuação do diagnóstico, fração de 0 a 1 com até seis casas. */
+export function formatarPontuacao(valor: Decimal | null | undefined): string {
+  return valor == null ? '—' : fracao.format(Number(valor));
+}
+
+export function formatarTamanho(bytes: number | null | undefined): string {
+  if (bytes == null) return '—';
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
+  return `${(bytes / 1024 / 1024).toFixed(1).replace('.', ',')} MB`;
 }

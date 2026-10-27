@@ -1,0 +1,245 @@
+<div class="cabecalho-pagina">
+  <div>
+    <div class="migalhas"><a routerLink="/contratos">Contratos</a> ›</div>
+    <h1>Contrato {{ contrato()?.numero ?? '' }}</h1>
+    @if (contrato(); as c) {
+      <p>
+        <span class="selo" [class.ok]="c.status === 'APROVADO'">{{ nomesStatus[c.status] }}</span>
+        @if (aviso(); as a) {
+          <span class="selo" [class]="a.classe">{{ a.texto }}</span>
+        }
+      </p>
+    }
+  </div>
+  @if (contrato() && ehGestor && rascunho()) {
+    <a [routerLink]="['/contratos', id(), 'editar']" class="botao secundario">Editar rascunho</a>
+  }
+</div>
+
+@if (mensagem()) {
+  <div class="aviso sucesso" role="status">{{ mensagem() }}</div>
+}
+<app-mensagem-erro [falha]="falha()" />
+
+@if (contrato(); as c) {
+  <div class="cartao">
+    <h2>Dados do contrato</h2>
+    <dl class="detalhes">
+      <div>
+        <dt>Vigência</dt>
+        <dd>{{ formatarData(c.inicio) }} a {{ formatarData(c.fim) }}</dd>
+      </div>
+      <div>
+        <dt>Propriedade</dt>
+        <dd>
+          <a [routerLink]="['/propriedades', c.propriedadeId]">Código {{ c.propriedadeId }}</a>
+        </dd>
+      </div>
+      <div>
+        <dt>Produtor</dt>
+        <dd>
+          <a [routerLink]="['/produtores', c.produtorId]">Código {{ c.produtorId }}</a>
+        </dd>
+      </div>
+      <div>
+        <dt>Cálculo</dt>
+        <dd>
+          <a [routerLink]="['/calculos', c.calculoId]">Nº {{ c.calculoId }}</a>
+        </dd>
+      </div>
+      <div>
+        <dt>Croqui</dt>
+        <dd>{{ c.croquiId ? 'Nº ' + c.croquiId : 'Não vinculado' }}</dd>
+      </div>
+      @if (calculo(); as calc) {
+        <div>
+          <dt>Valor anual</dt>
+          <dd>{{ formatarMoeda(calc.valorAnual) }}</dd>
+        </div>
+        <div>
+          <dt>Área contratada</dt>
+          <dd>{{ formatarArea(calc.areaContratada) }}</dd>
+        </div>
+      }
+      <div>
+        <dt>Assinatura simulada</dt>
+        <dd>{{ c.assinaturaEm ? formatarData(c.assinaturaEm) : 'Não registrada' }}</dd>
+      </div>
+      <div>
+        <dt>Aprovado em</dt>
+        <dd>{{ formatarInstante(c.aprovadoEm) }}</dd>
+      </div>
+    </dl>
+  </div>
+
+  <div class="cartao">
+    <div class="cartao-cabecalho">
+      <h2>Documento</h2>
+    </div>
+    @if (c.documentoDisponivel) {
+      <p class="ajuda">
+        PDF gerado{{ c.modeloVersao ? ' com o modelo ' + c.modeloVersao : '' }}. Gere novamente após
+        alterar o rascunho.
+      </p>
+    } @else {
+      <p class="ajuda">
+        O PDF ainda não foi gerado. A geração exige documento e endereço do produtor e um
+        diagnóstico concluído na mesma revisão do cálculo.
+      </p>
+    }
+    <div class="acoes">
+      @if (ehGestor && rascunho()) {
+        <button
+          type="button"
+          class="botao secundario"
+          (click)="gerarDocumento()"
+          [disabled]="ocupado()"
+        >
+          {{ c.documentoDisponivel ? 'Gerar novamente' : 'Gerar documento' }}
+        </button>
+      }
+      @if (c.documentoDisponivel) {
+        <button type="button" class="botao secundario" (click)="baixar()" [disabled]="ocupado()">
+          Baixar PDF
+        </button>
+      }
+    </div>
+  </div>
+
+  @if (ehGestor && rascunho()) {
+    <div class="cartao">
+      <h2>Formalização</h2>
+      <p class="ajuda">
+        A assinatura é simulada e não condiciona a aprovação. A aprovação reserva o valor anual no
+        saldo do projeto e não pode ser desfeita por esta tela.
+      </p>
+      <div class="acoes">
+        <button
+          type="button"
+          class="botao secundario"
+          (click)="painel.set('assinatura')"
+          [disabled]="ocupado()"
+        >
+          Registrar assinatura simulada
+        </button>
+        <button
+          type="button"
+          class="botao"
+          (click)="painel.set('aprovacao')"
+          [disabled]="ocupado()"
+        >
+          Aprovar contrato
+        </button>
+      </div>
+
+      @if (painel() === 'assinatura') {
+        <form class="painel-form" (ngSubmit)="registrarAssinatura()">
+          <h3>Assinatura simulada</h3>
+          <div class="formulario">
+            <div class="campo">
+              <label for="dataAssinatura" class="obrigatorio">Data do registro</label>
+              <input
+                id="dataAssinatura"
+                name="dataAssinatura"
+                type="date"
+                [(ngModel)]="dataAssinatura"
+                [max]="hoje"
+                required
+              />
+            </div>
+          </div>
+          <div class="acoes">
+            <button type="submit" class="botao" [disabled]="ocupado() || !dataAssinatura">
+              Registrar
+            </button>
+            <button type="button" class="botao secundario" (click)="painel.set(null)">
+              Cancelar
+            </button>
+          </div>
+        </form>
+      }
+
+      @if (painel() === 'aprovacao') {
+        <form class="painel-form" (ngSubmit)="aprovar()">
+          <h3>Aprovar contrato</h3>
+          <div class="formulario">
+            <div class="campo">
+              <label for="exercicio" class="obrigatorio">Exercício</label>
+              <input
+                id="exercicio"
+                name="exercicio"
+                type="number"
+                min="2000"
+                max="9999"
+                [(ngModel)]="exercicio"
+                required
+              />
+              <span class="ajuda">Deve ser o ano de início da vigência.</span>
+            </div>
+          </div>
+          @if (calculo(); as calc) {
+            <p>
+              Será reservado {{ formatarMoeda(calc.valorAnual) }} do saldo disponível do projeto.
+            </p>
+          }
+          <div class="acoes">
+            <button type="submit" class="botao" [disabled]="ocupado()">Confirmar aprovação</button>
+            <button type="button" class="botao secundario" (click)="painel.set(null)">
+              Cancelar
+            </button>
+          </div>
+        </form>
+      }
+    </div>
+  }
+
+  @if (ehGestor && c.status === 'APROVADO') {
+    <div class="cartao">
+      <div class="cartao-cabecalho">
+        <h2>Compromissos anuais</h2>
+        <a
+          class="botao secundario pequeno"
+          routerLink="/financeiro/pagamentos"
+          [queryParams]="{ contratoId: c.id }"
+          >Pagamentos deste contrato</a
+        >
+      </div>
+      @if (compromissos().length === 0) {
+        <p class="vazio">Nenhum compromisso registrado.</p>
+      } @else {
+        <div class="tabela-envoltorio">
+          <table class="tabela">
+            <thead>
+              <tr>
+                <th class="numero">Nº</th>
+                <th>Exercício</th>
+                <th class="numero">Valor reservado</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (co of compromissos(); track co.id) {
+                <tr>
+                  <td data-rotulo="Nº" class="numero">{{ co.id }}</td>
+                  <td data-rotulo="Exercício">{{ co.exercicio }}</td>
+                  <td data-rotulo="Valor reservado" class="numero">
+                    {{ formatarMoeda(co.valor) }}
+                  </td>
+                  <td data-rotulo="">
+                    <a
+                      routerLink="/financeiro/pagamentos"
+                      [queryParams]="{ contratoId: c.id, compromissoId: co.id, novo: 1 }"
+                      >Registrar pagamento</a
+                    >
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </div>
+  }
+} @else if (!falha()) {
+  <p class="vazio">Carregando…</p>
+}

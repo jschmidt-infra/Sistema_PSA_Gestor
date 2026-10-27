@@ -1,0 +1,371 @@
+<div class="cabecalho-pagina">
+  <div>
+    <h1>Parâmetros dos projetos</h1>
+    <p>Valor por hectare, percentual e questionário de indicadores, versionados por projeto.</p>
+  </div>
+</div>
+
+@if (mensagem()) {
+  <div class="aviso sucesso" role="status">{{ mensagem() }}</div>
+}
+<app-mensagem-erro [falha]="falha()" />
+
+<div class="cartao">
+  <div class="formulario">
+    <div class="campo">
+      <label for="projeto">Projeto</label>
+      <select
+        id="projeto"
+        [value]="projetoId() ?? ''"
+        (change)="selecionarProjeto($any($event.target).value)"
+        [disabled]="editando()"
+      >
+        <option value="">Selecione…</option>
+        @for (p of projetos(); track p.id) {
+          <option [value]="p.id">{{ p.nome }}{{ p.ativo ? '' : ' (inativo)' }}</option>
+        }
+      </select>
+    </div>
+  </div>
+</div>
+
+@if (projetoId() && !editando()) {
+  <div class="cartao">
+    <div class="cartao-cabecalho">
+      <h2>Versão vigente</h2>
+      <button type="button" class="botao" (click)="novaVersao()">Criar nova versão</button>
+    </div>
+
+    @if (semVersao()) {
+      <p class="vazio">Este projeto ainda não tem parâmetros cadastrados.</p>
+    } @else if (vigente(); as v) {
+      <dl class="detalhes">
+        <div>
+          <dt>Versão</dt>
+          <dd>{{ v.versao }}</dd>
+        </div>
+        <div>
+          <dt>Valor por hectare</dt>
+          <dd>{{ formatarMoeda(v.valorHectare) }}</dd>
+        </div>
+        <div>
+          <dt>Percentual</dt>
+          <dd>{{ formatarPercentual(v.percentual) }}</dd>
+        </div>
+        <div>
+          <dt>Metodologia</dt>
+          <dd>{{ nomeMetodologia(configuracaoVigente()?.metodologia) }}</dd>
+        </div>
+        <div>
+          <dt>Criada em</dt>
+          <dd>{{ formatarInstante(v.criadoEm) }}</dd>
+        </div>
+      </dl>
+
+      @if (configuracaoVigente(); as c) {
+        @if (c.metodologia === 'PENDENTE') {
+          <div class="aviso alerta" style="margin-top: 1rem">
+            Metodologia pendente: a apuração dos diagnósticos fica bloqueada até que o questionário
+            seja definido.
+          </div>
+        }
+        @if (c.grupos.length) {
+          <div class="questionario-vigente">
+            <h3>Questionário</h3>
+            @for (g of c.grupos; track g.id) {
+              <details>
+                <summary>{{ g.nome }} ({{ g.perguntas.length }} perguntas)</summary>
+                <ol>
+                  @for (p of g.perguntas; track p.id) {
+                    <li>
+                      {{ p.texto }} — peso {{ p.peso }}{{ p.obrigatoria ? '' : ' (opcional)' }}
+                      <div class="alternativas">
+                        @for (a of p.alternativas; track a.id; let ultimo = $last) {
+                          {{ a.texto }} = {{ a.valor }}{{ ultimo ? '' : ' · ' }}
+                        }
+                      </div>
+                    </li>
+                  }
+                </ol>
+              </details>
+            }
+          </div>
+        }
+      } @else {
+        <p class="ajuda">Não foi possível ler a configuração desta versão.</p>
+      }
+    } @else if (!falha()) {
+      <p class="vazio">Carregando…</p>
+    }
+  </div>
+}
+
+@if (editando()) {
+  <form [formGroup]="form" (ngSubmit)="salvar()" novalidate>
+    <div class="cartao">
+      <h2>Nova versão</h2>
+      <p class="ajuda">
+        Diagnósticos já criados continuam usando a versão em que foram abertos. A nova versão vale
+        para os próximos.
+      </p>
+      <div class="formulario">
+        <div class="campo">
+          <label for="valorHectare" class="obrigatorio">Valor por hectare (R$)</label>
+          <input id="valorHectare" inputmode="decimal" formControlName="valorHectare" />
+          @if (form.controls.valorHectare.invalid && form.controls.valorHectare.touched) {
+            <span class="erro-campo">Informe um valor positivo, por exemplo 20000,00.</span>
+          }
+        </div>
+        <div class="campo">
+          <label for="percentual" class="obrigatorio">Percentual (fração de 0 a 1)</label>
+          <input id="percentual" inputmode="decimal" formControlName="percentual" />
+          <span class="ajuda">Ex.: 0,04 equivale a 4%.</span>
+          @if (form.controls.percentual.invalid && form.controls.percentual.touched) {
+            <span class="erro-campo">Informe uma fração entre 0 e 1.</span>
+          }
+        </div>
+        <div class="campo">
+          <label for="metodologia" class="obrigatorio">Metodologia</label>
+          <select id="metodologia" formControlName="metodologia">
+            <option value="DEMONSTRACAO_SOMA_PONDERADA">
+              {{ nomesMetodologia['DEMONSTRACAO_SOMA_PONDERADA'] }}
+            </option>
+            <option value="PENDENTE">{{ nomesMetodologia['PENDENTE'] }}</option>
+          </select>
+          <span class="ajuda">
+            A demonstração só é aceita pela API nos ambientes de teste e demonstração.
+          </span>
+        </div>
+      </div>
+    </div>
+
+    @if (pendente()) {
+      <div class="cartao">
+        <p class="ajuda">
+          Com a metodologia pendente, apenas os valores financeiros são registrados e o questionário
+          é enviado vazio. A apuração dos diagnósticos fica bloqueada.
+        </p>
+      </div>
+    } @else {
+      <div class="cartao">
+        <div class="cartao-cabecalho">
+          <h2>Grupos de indicadores</h2>
+          <button type="button" class="botao secundario pequeno" (click)="adicionarGrupo()">
+            Adicionar grupo
+          </button>
+        </div>
+        <p class="ajuda">
+          A ordem dos grupos e das perguntas define a apresentação no diagnóstico. Os pesos ficam
+          nas perguntas e, na demonstração, devem somar 1.
+        </p>
+
+        <div formArrayName="grupos">
+          @for (g of grupos.controls; track g; let gi = $index) {
+            <fieldset class="grupo" [formGroupName]="gi">
+              <div class="cabecalho-item">
+                <h3>Grupo {{ gi + 1 }}</h3>
+                <div class="botoes-item">
+                  <button
+                    type="button"
+                    class="botao secundario pequeno"
+                    (click)="mover(grupos, gi, -1)"
+                    [disabled]="gi === 0"
+                    aria-label="Mover grupo para cima"
+                  >
+                    ↑
+                  </button>
+                  <button
+                    type="button"
+                    class="botao secundario pequeno"
+                    (click)="mover(grupos, gi, 1)"
+                    [disabled]="gi === grupos.length - 1"
+                    aria-label="Mover grupo para baixo"
+                  >
+                    ↓
+                  </button>
+                  <button
+                    type="button"
+                    class="botao secundario pequeno"
+                    (click)="remover(grupos, gi)"
+                  >
+                    Remover grupo
+                  </button>
+                </div>
+              </div>
+              <div class="formulario">
+                <div class="campo">
+                  <label [for]="'g' + gi + '-id'" class="obrigatorio">Identificador</label>
+                  <input [id]="'g' + gi + '-id'" formControlName="id" maxlength="60" />
+                </div>
+                <div class="campo">
+                  <label [for]="'g' + gi + '-nome'" class="obrigatorio">Nome do grupo</label>
+                  <input [id]="'g' + gi + '-nome'" formControlName="nome" maxlength="200" />
+                </div>
+              </div>
+
+              <div formArrayName="perguntas">
+                @for (p of g.controls.perguntas.controls; track p; let pi = $index) {
+                  <div class="pergunta" [formGroupName]="pi">
+                    <div class="cabecalho-item">
+                      <h4>Pergunta {{ pi + 1 }}</h4>
+                      <div class="botoes-item">
+                        <button
+                          type="button"
+                          class="botao secundario pequeno"
+                          (click)="mover(g.controls.perguntas, pi, -1)"
+                          [disabled]="pi === 0"
+                          aria-label="Mover pergunta para cima"
+                        >
+                          ↑
+                        </button>
+                        <button
+                          type="button"
+                          class="botao secundario pequeno"
+                          (click)="mover(g.controls.perguntas, pi, 1)"
+                          [disabled]="pi === g.controls.perguntas.length - 1"
+                          aria-label="Mover pergunta para baixo"
+                        >
+                          ↓
+                        </button>
+                        <button
+                          type="button"
+                          class="botao secundario pequeno"
+                          (click)="remover(g.controls.perguntas, pi)"
+                        >
+                          Remover pergunta
+                        </button>
+                      </div>
+                    </div>
+                    <div class="formulario">
+                      <div class="campo largo">
+                        <label [for]="'g' + gi + 'p' + pi + '-texto'" class="obrigatorio"
+                          >Texto da pergunta</label
+                        >
+                        <input
+                          [id]="'g' + gi + 'p' + pi + '-texto'"
+                          formControlName="texto"
+                          maxlength="500"
+                        />
+                      </div>
+                      <div class="campo">
+                        <label [for]="'g' + gi + 'p' + pi + '-id'" class="obrigatorio"
+                          >Identificador</label
+                        >
+                        <input
+                          [id]="'g' + gi + 'p' + pi + '-id'"
+                          formControlName="id"
+                          maxlength="60"
+                        />
+                      </div>
+                      <div class="campo">
+                        <label [for]="'g' + gi + 'p' + pi + '-peso'" class="obrigatorio"
+                          >Peso (0 a 1)</label
+                        >
+                        <input
+                          [id]="'g' + gi + 'p' + pi + '-peso'"
+                          inputmode="decimal"
+                          formControlName="peso"
+                        />
+                      </div>
+                      <label class="marcador">
+                        <input type="checkbox" formControlName="obrigatoria" />
+                        Resposta obrigatória
+                      </label>
+                    </div>
+
+                    <div formArrayName="alternativas">
+                      @for (a of p.controls.alternativas.controls; track a; let ai = $index) {
+                        <div class="alternativa" [formGroupName]="ai">
+                          <div class="campo">
+                            <label [for]="'g' + gi + 'p' + pi + 'a' + ai + '-id'">ID</label>
+                            <input
+                              [id]="'g' + gi + 'p' + pi + 'a' + ai + '-id'"
+                              formControlName="id"
+                              maxlength="60"
+                            />
+                          </div>
+                          <div class="campo">
+                            <label [for]="'g' + gi + 'p' + pi + 'a' + ai + '-texto'"
+                              >Alternativa</label
+                            >
+                            <input
+                              [id]="'g' + gi + 'p' + pi + 'a' + ai + '-texto'"
+                              formControlName="texto"
+                              maxlength="300"
+                            />
+                          </div>
+                          <div class="campo">
+                            <label [for]="'g' + gi + 'p' + pi + 'a' + ai + '-valor'"
+                              >Valor (0 a 1)</label
+                            >
+                            <input
+                              [id]="'g' + gi + 'p' + pi + 'a' + ai + '-valor'"
+                              inputmode="decimal"
+                              formControlName="valor"
+                            />
+                          </div>
+                          <button
+                            type="button"
+                            class="botao secundario pequeno"
+                            (click)="remover(p.controls.alternativas, ai)"
+                            [attr.aria-label]="'Remover alternativa ' + (ai + 1)"
+                          >
+                            Remover
+                          </button>
+                        </div>
+                      }
+                    </div>
+                    <div class="acoes">
+                      <button
+                        type="button"
+                        class="botao secundario pequeno"
+                        (click)="adicionarAlternativa(p)"
+                        [disabled]="p.controls.alternativas.length >= 20"
+                      >
+                        Adicionar alternativa
+                      </button>
+                    </div>
+                  </div>
+                }
+              </div>
+              <div class="acoes">
+                <button
+                  type="button"
+                  class="botao secundario pequeno"
+                  (click)="adicionarPergunta(g)"
+                  [disabled]="totalPerguntas() >= 100"
+                >
+                  Adicionar pergunta
+                </button>
+              </div>
+            </fieldset>
+          }
+        </div>
+
+        <div class="resumo">
+          <span>Perguntas: {{ totalPerguntas() }} de 100</span>
+          <span>Soma dos pesos: {{ soma() ?? 'há pesos inválidos' }}</span>
+        </div>
+      </div>
+    }
+
+    @if (tentouSalvar() && (problemas().length || form.invalid)) {
+      <div class="aviso erro" role="alert">
+        <strong>Revise a configuração antes de salvar.</strong>
+        <ul>
+          @for (p of problemas(); track p) {
+            <li>{{ p }}</li>
+          }
+          @if (!problemas().length) {
+            <li>Preencha os campos obrigatórios destacados.</li>
+          }
+        </ul>
+      </div>
+    }
+
+    <div class="acoes">
+      <button type="submit" class="botao" [disabled]="salvando()">Salvar nova versão</button>
+      <button type="button" class="botao secundario" (click)="cancelar()">Cancelar</button>
+    </div>
+  </form>
+}

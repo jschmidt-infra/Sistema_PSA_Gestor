@@ -1,30 +1,5 @@
-import { Component, inject } from '@angular/core';
-import { ActivatedRoute, RouterLink } from '@angular/router';
-
-/** Tela das funcionalidades previstas no menu cuja interface ainda será desenvolvida. */
-@Component({
-  selector: 'app-em-construcao',
-  imports: [RouterLink],
-  template: `
-    <div class="cabecalho-pagina">
-      <div>
-        <h1>{{ titulo }}</h1>
-        <p>Funcionalidade disponível na API; a tela está em desenvolvimento.</p>
-      </div>
-    </div>
-    <div class="cartao">
-      <p>
-        Esta tela fará parte das próximas etapas do frontend. As rotas da API correspondentes já
-        estão documentadas em <code>api/docs/API.md</code>.
-      </p>
-      <a routerLink="/inicio" class="botao secundario">Voltar ao início</a>
-    </div>
-  `,
-})
-export class EmConstrucao {
-  protected readonly titulo: string =
-    inject(ActivatedRoute).snapshot.data['titulo'] ?? 'Em construção';
-}
+import { Component } from '@angular/core';
+import { RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-acesso-negado',

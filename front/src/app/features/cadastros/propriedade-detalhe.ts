@@ -9,13 +9,15 @@ import { idObrigatorio } from '../../shared/rotas';
 import { MensagemErro } from '../../shared/ui/mensagem-erro';
 import { NOMES_CAR, Produtor, Propriedade } from './cadastros.modelos';
 import { CadastrosService } from './cadastros.service';
+import { Croquis } from '../arquivos/croquis';
+import { Diagnosticos } from '../diagnostico/diagnosticos';
 import { FontesHidricas } from './fontes-hidricas';
 import { Visitas } from './visitas';
 
-/** Visão da propriedade: dados cadastrais, fontes hídricas e visitas técnicas. */
+/** Visão da propriedade: dados cadastrais, fontes hídricas, diagnósticos, croquis e visitas. */
 @Component({
   selector: 'app-propriedade-detalhe',
-  imports: [RouterLink, MensagemErro, FontesHidricas, Visitas],
+  imports: [RouterLink, MensagemErro, FontesHidricas, Diagnosticos, Croquis, Visitas],
   template: `
     <div class="cabecalho-pagina">
       <div>
@@ -77,13 +79,8 @@ import { Visitas } from './visitas';
         (alterado)="recarregarPropriedade()"
       />
 
-      <div class="cartao">
-        <h2>Diagnóstico, croqui e contrato</h2>
-        <p class="ajuda">
-          O diagnóstico ambiental, o cálculo do PSA e o envio do croqui desta propriedade estarão
-          disponíveis nas próximas etapas do frontend.
-        </p>
-      </div>
+      <app-diagnosticos [propriedadeId]="p.id" [podeCriar]="ehTecnico" />
+      <app-croquis [propriedadeId]="p.id" [podeEditar]="ehTecnico" />
 
       <app-visitas [propriedadeId]="p.id" [podeEditar]="ehTecnico" />
     } @else if (!falha()) {

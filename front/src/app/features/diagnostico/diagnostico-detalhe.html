@@ -1,0 +1,238 @@
+<div class="cabecalho-pagina">
+  <div>
+    <div class="migalhas">
+      <a routerLink="/propriedades">Propriedades</a> ›
+      @if (propriedade(); as p) {
+        <a [routerLink]="['/propriedades', p.id]">{{ p.nome }}</a> ›
+      }
+    </div>
+    <h1>Diagnóstico ambiental</h1>
+    @if (diagnostico(); as d) {
+      <p>
+        Visita em {{ formatarData(d.dataVisita) }} · revisão {{ d.revisao }} ·
+        <span
+          class="selo"
+          [class.ok]="d.status === 'CONCLUIDO'"
+          [class.alerta]="d.status !== 'CONCLUIDO'"
+          >{{ nomesStatus[d.status] }}</span
+        >
+      </p>
+    }
+  </div>
+</div>
+
+@if (mensagem()) {
+  <div class="aviso sucesso" role="status">{{ mensagem() }}</div>
+}
+<app-mensagem-erro [falha]="falha()" />
+
+@if (diagnostico(); as d) {
+  @if (d.status === 'EM_CORRECAO' && d.motivoCorrecao) {
+    <div class="aviso alerta"><strong>Motivo da correção:</strong> {{ d.motivoCorrecao }}</div>
+  }
+
+  @if (d.status === 'CONCLUIDO') {
+    <div class="cartao">
+      <div class="cartao-cabecalho">
+        <h2>Resultado</h2>
+        @if (ehTecnico) {
+          <div class="botoes">
+            <button
+              type="button"
+              class="botao secundario pequeno"
+              (click)="reapurar()"
+              [disabled]="ocupado()"
+            >
+              Reapurar
+            </button>
+            <button
+              type="button"
+              class="botao secundario pequeno"
+              (click)="corrigindo.set(true)"
+              [disabled]="ocupado() || corrigindo()"
+            >
+              Abrir correção
+            </button>
+          </div>
+        }
+      </div>
+      <dl class="detalhes">
+        <div>
+          <dt>Pontuação</dt>
+          <dd class="destaque">{{ formatarPontuacao(d.pontuacao) }}</dd>
+        </div>
+        <div>
+          <dt>Concluído em</dt>
+          <dd>{{ formatarInstante(d.concluidoEm) }}</dd>
+        </div>
+        <div>
+          <dt>Respostas</dt>
+          <dd>{{ respondidas() }} de {{ perguntas().length }}</dd>
+        </div>
+      </dl>
+
+      @if (corrigindo()) {
+        <form class="painel-form" (ngSubmit)="abrirCorrecao()">
+          <h3>Abrir correção</h3>
+          <div class="campo">
+            <label for="motivo" class="obrigatorio">Motivo</label>
+            <textarea
+              id="motivo"
+              name="motivo"
+              [(ngModel)]="motivo"
+              maxlength="2000"
+              required
+            ></textarea>
+            <span class="ajuda">
+              A correção cria uma nova revisão. Cálculos feitos sobre a revisão atual deixam de
+              servir para novos contratos.
+            </span>
+          </div>
+          <div class="acoes">
+            <button type="submit" class="botao" [disabled]="ocupado() || !motivo.trim()">
+              Abrir correção
+            </button>
+            <button type="button" class="botao secundario" (click)="corrigindo.set(false)">
+              Cancelar
+            </button>
+          </div>
+        </form>
+      }
+    </div>
+
+    <div class="cartao">
+      <h2>Cálculo do PSA</h2>
+      <p class="ajuda">
+        Valor anual = valor por hectare × percentual × pontuação × área contratada, com os
+        parâmetros da versão usada neste diagnóstico.
+      </p>
+      <form class="formulario" (ngSubmit)="calcular()">
+        <div class="campo">
+          <label for="areaContratada" class="obrigatorio">Área contratada (ha)</label>
+          <input
+            id="areaContratada"
+            name="areaContratada"
+            inputmode="decimal"
+            [(ngModel)]="areaContratada"
+            required
+          />
+          @if (propriedade(); as p) {
+            <span class="ajuda">Máximo: {{ formatarArea(p.areaTotal) }} (área total).</span>
+          }
+        </div>
+        <div class="campo acao-campo">
+          <button type="submit" class="botao" [disabled]="ocupado() || !areaContratada.trim()">
+            Calcular incentivo
+          </button>
+        </div>
+      </form>
+    </div>
+  }
+
+  @if (metodologiaPendente()) {
+    <div class="aviso alerta">
+      A metodologia deste projeto está pendente: o questionário ainda não foi definido e a apuração
+      fica bloqueada.
+    </div>
+  }
+
+  @if (grupos().length) {
+    <div class="cartao questionario">
+      <div class="cartao-cabecalho">
+        <h2>Questionário</h2>
+        <span class="progresso">
+          {{ respondidas() }} de {{ perguntas().length }} respondidas
+          @if (alterado()) {
+            · <strong>alterações não salvas</strong>
+          }
+        </span>
+      </div>
+
+      <nav class="etapas" aria-label="Grupos de indicadores">
+        @for (g of grupos(); track g.id; let i = $index) {
+          <button
+            type="button"
+            class="etapa"
+            [class.atual]="i === grupoAtual()"
+            [attr.aria-current]="i === grupoAtual() ? 'step' : null"
+            (click)="irPara(i)"
+          >
+            <span>{{ g.nome }}</span>
+            <small>{{ respondidasNoGrupo(i) }}/{{ g.perguntas.length }}</small>
+          </button>
+        }
+      </nav>
+
+      @if (grupo(); as g) {
+        <h3>{{ g.nome }}</h3>
+        <ol class="perguntas">
+          @for (p of g.perguntas; track p.id) {
+            <li>
+              <fieldset>
+                <legend [class.obrigatorio]="p.obrigatoria">{{ p.texto }}</legend>
+                @if (editavel()) {
+                  <div class="alternativas" role="radiogroup">
+                    @for (a of p.alternativas; track a.id) {
+                      <label class="alternativa">
+                        <input
+                          type="radio"
+                          [name]="'q-' + p.id"
+                          [value]="a.id"
+                          [checked]="respostas()[p.id] === a.id"
+                          (change)="responder(p.id, a.id)"
+                        />
+                        {{ a.texto }}
+                      </label>
+                    }
+                    @if (!p.obrigatoria && respostas()[p.id]) {
+                      <button type="button" class="limpar" (click)="limpar(p.id)">
+                        Limpar resposta
+                      </button>
+                    }
+                  </div>
+                } @else {
+                  <p class="resposta">{{ textoDaResposta(p.id) }}</p>
+                }
+              </fieldset>
+            </li>
+          }
+        </ol>
+      }
+
+      @if (editavel()) {
+        @if (obrigatoriasPendentes().length) {
+          <p class="ajuda">
+            Faltam {{ obrigatoriasPendentes().length }} perguntas obrigatórias para concluir.
+          </p>
+        }
+        <div class="acoes">
+          @if (grupoAtual() < grupos().length - 1) {
+            <button type="button" class="botao" (click)="salvar(true)" [disabled]="ocupado()">
+              Salvar e continuar
+            </button>
+          }
+          <button
+            type="button"
+            class="botao secundario"
+            (click)="salvar()"
+            [disabled]="ocupado() || !alterado()"
+          >
+            Salvar respostas
+          </button>
+          <button
+            type="button"
+            class="botao"
+            (click)="concluir()"
+            [disabled]="ocupado() || obrigatoriasPendentes().length > 0 || metodologiaPendente()"
+          >
+            Concluir diagnóstico
+          </button>
+        </div>
+      }
+    </div>
+  } @else if (questionario() && !metodologiaPendente()) {
+    <p class="vazio">A versão dos parâmetros deste diagnóstico não tem perguntas.</p>
+  }
+} @else if (!falha()) {
+  <p class="vazio">Carregando…</p>
+}

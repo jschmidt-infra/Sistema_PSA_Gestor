@@ -1,0 +1,105 @@
+.botoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.destaque {
+  font-size: 1.4rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.acao-campo {
+  justify-content: flex-end;
+}
+
+.progresso {
+  font-size: 0.875rem;
+  color: var(--texto-suave);
+}
+
+.etapas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.etapa {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 0.4rem 0.75rem;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  background: var(--superficie);
+  font: inherit;
+  cursor: pointer;
+  text-align: left;
+
+  small {
+    color: var(--texto-suave);
+  }
+
+  &.atual {
+    border-color: var(--primaria);
+    background: var(--primaria-clara);
+    font-weight: 600;
+  }
+}
+
+.perguntas {
+  padding-left: 1.25rem;
+
+  li + li {
+    margin-top: 1rem;
+  }
+
+  fieldset {
+    border: 0;
+    padding: 0;
+    margin: 0;
+  }
+
+  legend {
+    font-weight: 600;
+    padding: 0;
+    margin-bottom: 0.35rem;
+  }
+}
+
+.alternativas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.alternativa {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.75rem;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  cursor: pointer;
+
+  &:has(input:checked) {
+    border-color: var(--primaria);
+    background: var(--primaria-clara);
+  }
+}
+
+.limpar {
+  border: 0;
+  background: none;
+  color: var(--primaria);
+  text-decoration: underline;
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.resposta {
+  margin: 0;
+  color: var(--texto-suave);
+}

@@ -1,0 +1,195 @@
+<div class="cabecalho-pagina">
+  <div>
+    <h1>Pagamentos</h1>
+    <p>Pagamentos parciais dos compromissos anuais dos contratos aprovados.</p>
+  </div>
+  @if (!registrando()) {
+    <button type="button" class="botao" (click)="abrir()">Registrar pagamento</button>
+  }
+</div>
+
+@if (mensagem()) {
+  <div class="aviso sucesso" role="status">{{ mensagem() }}</div>
+}
+
+@if (registrando()) {
+  <form class="cartao" [formGroup]="form" (ngSubmit)="enviar()" novalidate>
+    <h2>Novo pagamento</h2>
+    <app-mensagem-erro [falha]="falha()" />
+
+    @if (incerto()) {
+      <div class="aviso alerta" role="alert">
+        <strong>Não foi possível confirmar se o pagamento foi registrado.</strong>
+        <div>
+          Reenvie com os mesmos dados: a chave da operação impede o registro em duplicidade. Os
+          campos ficam bloqueados até a confirmação.
+        </div>
+      </div>
+    }
+
+    <div class="formulario">
+      <div class="campo">
+        <label for="pContrato" class="obrigatorio">Número interno do contrato</label>
+        <input
+          id="pContrato"
+          type="number"
+          min="1"
+          formControlName="contratoId"
+          (change)="carregarContrato()"
+        />
+        @if (contrato(); as c) {
+          <span class="ajuda"> Contrato {{ c.numero }} · projeto {{ c.projetoId }} </span>
+          @if (c.status !== 'APROVADO') {
+            <span class="erro-campo"
+              >O contrato precisa estar aprovado para receber pagamentos.</span
+            >
+          }
+        }
+      </div>
+      <div class="campo">
+        <label for="pCompromisso" class="obrigatorio">Compromisso anual</label>
+        <select id="pCompromisso" formControlName="compromissoId">
+          <option [ngValue]="null" disabled>Selecione…</option>
+          @for (co of compromissos(); track co.id) {
+            <option [ngValue]="co.id">
+              Exercício {{ co.exercicio }} — reservado {{ formatarMoeda(co.valor) }}
+            </option>
+          }
+        </select>
+      </div>
+      <div class="campo">
+        <label for="pValor" class="obrigatorio">Valor (R$)</label>
+        <input id="pValor" inputmode="decimal" formControlName="valor" />
+        @if (form.controls.valor.invalid && form.controls.valor.touched) {
+          <span class="erro-campo">Informe um valor positivo com até 2 casas.</span>
+        }
+      </div>
+      <div class="campo">
+        <label for="pData" class="obrigatorio">Data do pagamento</label>
+        <input id="pData" type="date" formControlName="dataPagamento" [max]="hoje" />
+      </div>
+      <div class="campo largo">
+        <label for="pReferencia" class="obrigatorio">Referência</label>
+        <input id="pReferencia" formControlName="referencia" maxlength="100" />
+        <span class="ajuda">Ex.: número do comprovante ou da ordem de pagamento.</span>
+      </div>
+      <div class="campo largo">
+        <label for="pObservacao">Observação</label>
+        <textarea id="pObservacao" formControlName="observacao" maxlength="2000"></textarea>
+      </div>
+    </div>
+    <p class="ajuda">
+      Chave da operação: <code>{{ chave() }}</code>
+    </p>
+
+    <div class="acoes">
+      @if (incerto()) {
+        <button type="submit" class="botao" [disabled]="enviando()">
+          {{ enviando() ? 'Reenviando…' : 'Reenviar com a mesma chave' }}
+        </button>
+        <button type="button" class="botao secundario" (click)="conferirPelaChave()">
+          Conferir pela chave
+        </button>
+        <button type="button" class="botao secundario" (click)="abandonar()">
+          Iniciar nova operação
+        </button>
+      } @else {
+        <button type="submit" class="botao" [disabled]="enviando()">
+          {{ enviando() ? 'Registrando…' : 'Registrar pagamento' }}
+        </button>
+        <button type="button" class="botao secundario" (click)="fechar()">Cancelar</button>
+      }
+    </div>
+  </form>
+}
+
+<form class="cartao" (ngSubmit)="filtrar()">
+  <h2>Consulta</h2>
+  <div class="formulario">
+    <div class="campo">
+      <label for="fpProjeto">Projeto</label>
+      <select id="fpProjeto" name="projetoId" [(ngModel)]="filtro.projetoId">
+        <option [ngValue]="null">Todos</option>
+        @for (p of projetos(); track p.id) {
+          <option [ngValue]="p.id">{{ p.nome }}</option>
+        }
+      </select>
+    </div>
+    <div class="campo">
+      <label for="fpContrato">Nº interno do contrato</label>
+      <input
+        id="fpContrato"
+        name="contratoId"
+        type="number"
+        min="1"
+        [(ngModel)]="filtro.contratoId"
+      />
+    </div>
+    <div class="campo">
+      <label for="fpInicio">De</label>
+      <input id="fpInicio" name="dataInicio" type="date" [(ngModel)]="filtro.dataInicio" />
+    </div>
+    <div class="campo">
+      <label for="fpFim">Até</label>
+      <input id="fpFim" name="dataFim" type="date" [(ngModel)]="filtro.dataFim" />
+    </div>
+    <div class="campo">
+      <label for="fpChave">Chave da operação</label>
+      <input id="fpChave" name="chaveOperacao" [(ngModel)]="filtro.chaveOperacao" maxlength="64" />
+    </div>
+  </div>
+  <div class="acoes">
+    <button type="submit" class="botao secundario">Filtrar</button>
+  </div>
+</form>
+
+<app-mensagem-erro [falha]="falhaLista()" />
+<div class="cartao">
+  @if (pagina(); as p) {
+    @if (p.items.length === 0) {
+      <p class="vazio">Nenhum pagamento encontrado.</p>
+    } @else {
+      <div class="tabela-envoltorio">
+        <table class="tabela">
+          <thead>
+            <tr>
+              <th>Data</th>
+              <th>Contrato</th>
+              <th>Referência</th>
+              <th class="numero">Valor</th>
+              <th>Chave</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (pg of p.items; track pg.id) {
+              <tr>
+                <td data-rotulo="Data">{{ formatarData(pg.dataPagamento) }}</td>
+                <td data-rotulo="Contrato">
+                  <a [routerLink]="['/contratos', pg.contratoId]">Nº interno {{ pg.contratoId }}</a>
+                </td>
+                <td data-rotulo="Referência">
+                  {{ pg.referencia }}
+                  @if (pg.observacao) {
+                    <div class="ajuda">{{ pg.observacao }}</div>
+                  }
+                </td>
+                <td data-rotulo="Valor" class="numero">{{ formatarMoeda(pg.valor) }}</td>
+                <td data-rotulo="Chave">
+                  <small>{{ pg.chaveOperacao }}</small>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <app-paginacao
+        [pagina]="p.page"
+        [tamanho]="tamanho"
+        [total]="p.totalItems"
+        (mudar)="carregar($event)"
+      />
+    }
+  } @else if (!falhaLista()) {
+    <p class="vazio">Carregando…</p>
+  }
+</div>
