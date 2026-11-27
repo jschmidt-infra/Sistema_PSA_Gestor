@@ -42,9 +42,11 @@ Sistema_PSA_Gestor/
 │   └── README.md           # Execução, endpoints, segurança e testes
 ├── front/                  # Frontend Angular
 │   └── README.md           # Execução, telas, rotas e integração
-└── vps/                    # Infraestrutura e publicação
+└── vps/                    # Infraestrutura e publicação (a criar)
     └── README.md           # Contêineres, rede, configurações e backups
 ```
+
+A pasta `vps/` ainda não existe no repositório.
 
 ### Módulos do backend
 
@@ -79,8 +81,8 @@ A existência de um módulo na estrutura não significa que todas as suas funcio
 | Frontend | Angular | 21 |
 | Build do backend | Maven Wrapper | 3.9.11 |
 | Testes | JUnit Jupiter, Spring Test e MockMvc | Testes unitários e de integração |
-| Banco de teste | H2 | Exclusivamente para testes automatizados locais |
-| Cache | Redis | Integração prevista para indicadores não financeiros |
+| Banco de teste | MariaDB descartável | Contêiner isolado para os testes de integração |
+| Cache | Redis | Indicadores não financeiros; desativado por padrão |
 | Arquivos | Cloudflare R2 | Bucket privado, compatível com a API S3 |
 | Contêineres | Docker | Execução dos serviços na VPS |
 | Proxy reverso | Nginx Proxy Manager | Entrada HTTPS e encaminhamento das requisições |
@@ -88,7 +90,7 @@ A existência de um módulo na estrutura não significa que todas as suas funcio
 
 As versões das dependências gerenciadas são herdadas do Spring Boot. As definições efetivamente utilizadas devem ser consultadas no `pom.xml`, no Maven Wrapper e nos arquivos de dependências do frontend.
 
-A documentação interativa com **OpenAPI/Swagger UI** está prevista para uma etapa posterior.
+A documentação interativa com **OpenAPI/Swagger UI** (springdoc) está habilitada no perfil local, com acesso restrito a administradores.
 
 ## 🔐 Autenticação e permissões
 
@@ -194,7 +196,7 @@ A estratégia definida contempla:
 
 Permissões, sessões, documentos, saldos e pagamentos não serão armazenados nesse cache.
 
-Na estrutura inicial, o cache permanece desativado; a integração efetiva com Redis ainda será implementada.
+A integração com Redis está implementada e testada, inclusive em cenário de indisponibilidade, mas permanece desativada por padrão (`CACHE_ENABLED=false`).
 
 ## 🚀 Infraestrutura
 
@@ -231,7 +233,7 @@ O ambiente de desenvolvimento do backend utiliza:
 
 A API pode ser executada localmente no Windows, conectando-se a um banco MariaDB de desenvolvimento por acesso privado, como túnel SSH.
 
-Os testes automatizados locais utilizam H2 em memória e não dependem da VPS. A validação em H2 não substitui os testes das migrações, dos tipos e da concorrência no MariaDB.
+Os testes automatizados utilizam um MariaDB descartável e isolado, preparado por `api/scripts/Testar-MariaDB.ps1`, e não dependem da VPS. A validação local não substitui a homologação das migrações, dos tipos e da concorrência no MariaDB da VPS.
 
 As instruções de configuração, execução e testes devem ser mantidas no README do backend.
 
@@ -260,35 +262,46 @@ Os guias de cada módulo complementam esses documentos:
 
 ## 🚦 Estado do desenvolvimento
 
-A estrutura inicial do backend foi criada e validada com compilação, geração do pacote executável e **12 testes automatizados aprovados** na validação inicial.
+*Atualizado em 27/11/2026.*
 
-### Implementado na base inicial
+| Camada | Situação |
+| --- | --- |
+| Backend (`api/`) | Funcionalidades de RF01–RF18 implementadas; aceitação em andamento. |
+| Frontend (`front/`) | Núcleo, acesso e cadastros prontos (TL01–TL04); demais telas pendentes. |
+| Infraestrutura (`vps/`) | Não iniciada. |
 
-- Organização dos módulos de negócio.
-- Login e logout por sessão.
-- Consulta da própria conta.
-- Alteração da própria senha.
-- Proteção CSRF e invalidação de sessões.
-- Provisionamento opcional do administrador inicial.
-- Migração inicial das tabelas de usuário e produtor.
-- Serviço de cálculo do valor anual do PSA.
-- Tratamento padronizado de erros.
-- Coleção inicial do Postman.
-- Maven Wrapper, configuração do VS Code e Dockerfile da API.
+### Backend
+
+- Todos os módulos de negócio implementados, com 21 entidades JPA, repositórios por entidade e migrações Flyway V1–V7.
+- Acesso: sessão, CSRF, perfis, titularidade, administração de usuários, bloqueio após cinco tentativas de login e auditoria de eventos de acesso.
+- Cadastros: produtores, propriedades, fontes hídricas com ausência explícita, visitas, localidades, sub-bacias e projetos.
+- Parâmetros versionados por projeto e questionário por grupos; metodologia demonstrativa restrita aos perfis `demonstracao` e `test`.
+- Diagnóstico com salvamento progressivo, conclusão, reapuração e correção com revisão; cálculo do PSA com memória preservada.
+- Croquis no Cloudflare R2, com validação de conteúdo, download autorizado e limpeza compensatória de objetos órfãos.
+- Contratos com PDF preliminar, fotografia dos dados, assinatura simulada, aprovação com reserva atômica e alertas de vencimento.
+- Financeiro com aportes, saldo inicial único, pagamentos parciais idempotentes, controle de concorrência e conferência de inconsistências.
+- Relatórios, indicadores com cache opcional e histórico exclusivo do produtor.
+- Observabilidade com Actuator restrito, logs correlacionados por requisição e Swagger UI local.
+- Última execução registrada da suíte (18/10/2026): **75 testes aprovados**, sem falhas; dois testes opcionais de serviços externos não executados. As evidências estão em `api/docs/ACEITACAO_RESULTADOS.md`.
+
+### Frontend
+
+- Pronto: sessão por cookie, CSRF, guards por perfil, tratamento de erros, layout responsivo, login, troca de senha, usuários, produtores, propriedades, fontes hídricas e visitas.
+- Pendente (rotas já protegidas, marcadas como "em breve"): parâmetros e avisos (TL05), diagnóstico (TL06), cálculo e croqui (TL07), contratos (TL08), financeiro (TL09–TL10), relatórios e indicadores (TL11) e histórico do produtor (TL12).
+
+### Pendências externas
+
+- Questionário, pesos e metodologia oficiais; texto definitivo do contrato e regras de renovação.
+- Homologação no MariaDB, no Redis e no proxy HTTPS da VPS.
+- Validação manual de usabilidade e aceitação com os quatro perfis.
 
 ### Próximas etapas
 
-1. Implementar a administração de usuários e os cadastros.
-2. Desenvolver parâmetros, questionários e diagnósticos.
-3. Persistir a memória de cálculo e integrar o fluxo contratual.
-4. Implementar arquivos no R2 e geração de documentos.
-5. Desenvolver reservas, aportes e pagamentos simulados.
-6. Integrar o frontend e as consultas por perfil.
-7. Implementar o cache dos indicadores permitidos.
-8. Validar a aplicação no MariaDB e no ambiente Docker.
-9. Concluir os testes, a documentação e a publicação do protótipo.
-
-A estrutura inicial ainda não representa o MVP completo. As integrações com R2 e Redis, os fluxos financeiros, a geração de documentos e a publicação na VPS permanecem em desenvolvimento.
+1. Implementar as telas TL05–TL12 no frontend.
+2. Criar a infraestrutura em `vps/`: Docker Compose, Nginx estático, proxy e backups.
+3. Publicar e homologar o protótipo na VPS.
+4. Executar os testes de sistema e aceitação e atualizar as evidências.
+5. Incorporar a metodologia e o modelo contratual oficiais quando definidos.
 
 ---
 
