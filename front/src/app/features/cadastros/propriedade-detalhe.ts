@@ -11,11 +11,12 @@ import { NOMES_CAR, Produtor, Propriedade } from './cadastros.modelos';
 import { CadastrosService } from './cadastros.service';
 import { FontesHidricas } from './fontes-hidricas';
 import { Visitas } from './visitas';
+import { DiagnosticosPropriedade } from '../diagnostico/diagnosticos-propriedade';
 
-/** Visão da propriedade: dados cadastrais, fontes hídricas e visitas técnicas. */
+/** Visão da propriedade: dados cadastrais, fontes hídricas, diagnósticos e visitas técnicas. */
 @Component({
   selector: 'app-propriedade-detalhe',
-  imports: [RouterLink, MensagemErro, FontesHidricas, Visitas],
+  imports: [RouterLink, MensagemErro, FontesHidricas, Visitas, DiagnosticosPropriedade],
   template: `
     <div class="cabecalho-pagina">
       <div>
@@ -77,11 +78,13 @@ import { Visitas } from './visitas';
         (alterado)="recarregarPropriedade()"
       />
 
+      <app-diagnosticos-propriedade [propriedadeId]="p.id" [podeIniciar]="ehTecnico" />
+
       <div class="cartao">
-        <h2>Diagnóstico, croqui e contrato</h2>
+        <h2>Cálculo, croqui e contrato</h2>
         <p class="ajuda">
-          O diagnóstico ambiental, o cálculo do PSA e o envio do croqui desta propriedade estarão
-          disponíveis nas próximas etapas do frontend.
+          O cálculo do PSA, o envio do croqui e o contrato desta propriedade estarão disponíveis nas
+          próximas etapas do frontend.
         </p>
       </div>
 

@@ -73,13 +73,16 @@ export function numeroParaDecimal(valor: unknown, casas: number): Decimal {
 
 /** Lê os grupos de configuracaoJson; versões antigas sem grupos voltam vazias. */
 export function lerGrupos(configuracaoJson: string): Grupo[] {
-  let bruto: unknown;
   try {
-    bruto = JSON.parse(configuracaoJson);
+    return normalizarGrupos(JSON.parse(configuracaoJson));
   } catch {
     return [];
   }
-  const grupos = (bruto as { grupos?: unknown })?.grupos;
+}
+
+/** Configuração já desserializada (ex.: GET /diagnosticos/{id}/questionario) para grupos tipados. */
+export function normalizarGrupos(configuracao: unknown): Grupo[] {
+  const grupos = (configuracao as { grupos?: unknown })?.grupos;
   if (!Array.isArray(grupos)) return [];
   return grupos.map((g) => ({
     id: String(g?.id ?? ''),
@@ -105,11 +108,15 @@ export function lerGrupos(configuracaoJson: string): Grupo[] {
 /** Metodologia gravada em configuracaoJson; desconhecida ou ausente é tratada como pendente. */
 export function lerMetodologia(configuracaoJson: string): Metodologia {
   try {
-    const m = (JSON.parse(configuracaoJson) as { metodologia?: unknown })?.metodologia;
-    return m === 'DEMONSTRACAO_SOMA_PONDERADA' ? m : 'PENDENTE';
+    return normalizarMetodologia(JSON.parse(configuracaoJson));
   } catch {
     return 'PENDENTE';
   }
+}
+
+export function normalizarMetodologia(configuracao: unknown): Metodologia {
+  const m = (configuracao as { metodologia?: unknown })?.metodologia;
+  return m === 'DEMONSTRACAO_SOMA_PONDERADA' ? m : 'PENDENTE';
 }
 
 function duplicados(ids: string[]): string[] {

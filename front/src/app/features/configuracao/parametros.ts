@@ -1,5 +1,14 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, ElementRef, computed, effect, inject, signal, untracked } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  HostListener,
+  computed,
+  effect,
+  inject,
+  signal,
+  untracked,
+} from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import {
   AbstractControl,
@@ -12,6 +21,11 @@ import {
 } from '@angular/forms';
 import { catchError, firstValueFrom, of } from 'rxjs';
 import { FalhaExibivel, interpretarErro } from '../../core/api/erros';
+import {
+  ComAlteracoesPendentes,
+  MENSAGEM_ALTERACOES_PENDENTES,
+  avisarAoFecharAba,
+} from '../../shared/alteracoes-pendentes';
 import { formatarInstante, formatarMoeda, normalizarDecimal } from '../../shared/formatos';
 import { MensagemErro } from '../../shared/ui/mensagem-erro';
 import { CadastrosService } from '../cadastros/cadastros.service';
@@ -110,7 +124,7 @@ function paraCampo(valor: string | null): string {
     }
   `,
 })
-export class Parametros {
+export class Parametros implements ComAlteracoesPendentes {
   private readonly service = inject(ConfiguracaoService);
   private readonly cadastros = inject(CadastrosService);
   private readonly fb = inject(NonNullableFormBuilder);
@@ -187,6 +201,16 @@ export class Parametros {
     });
   }
 
+  /** Alterações no formulário de nova versão ainda não gravadas (seção 4.2). */
+  temAlteracoesPendentes(): boolean {
+    return this.projetoId() !== null && this.form.dirty && !this.salvando();
+  }
+
+  @HostListener('window:beforeunload', ['$event'])
+  protected aoFecharAba(evento: BeforeUnloadEvent): void {
+    avisarAoFecharAba(this, evento);
+  }
+
   get grupos(): FormArray<FormGroup> {
     return this.form.controls.grupos;
   }
@@ -197,6 +221,16 @@ export class Parametros {
 
   alternativas(pergunta: AbstractControl): FormArray<FormGroup> {
     return pergunta.get('alternativas') as FormArray<FormGroup>;
+  }
+
+  /** Troca pelo seletor; pede confirmação antes de descartar uma edição em andamento. */
+  protected trocarProjeto(select: HTMLSelectElement): void {
+    const id = select.value ? Number(select.value) : null;
+    if (this.temAlteracoesPendentes() && !window.confirm(MENSAGEM_ALTERACOES_PENDENTES)) {
+      select.value = this.projetoId() === null ? '' : String(this.projetoId());
+      return;
+    }
+    void this.selecionarProjeto(id);
   }
 
   protected async selecionarProjeto(id: number | null): Promise<void> {
@@ -287,10 +321,12 @@ export class Parametros {
 
   protected adicionarGrupo(): void {
     this.grupos.push(this.novoGrupo());
+    this.form.markAsDirty();
   }
 
   protected adicionarPergunta(grupo: AbstractControl): void {
     this.perguntas(grupo).push(this.novaPergunta());
+    this.form.markAsDirty();
   }
 
   protected adicionarAlternativa(pergunta: AbstractControl): void {
@@ -301,10 +337,12 @@ export class Parametros {
         lista.controls.map((c) => c.value.id as string),
       ),
     );
+    this.form.markAsDirty();
   }
 
   protected remover(lista: FormArray, indice: number): void {
     lista.removeAt(indice);
+    this.form.markAsDirty();
   }
 
   /** A ordem dos arrays define a ordem de apresentação no diagnóstico. */
@@ -314,6 +352,7 @@ export class Parametros {
     const item = lista.at(indice);
     lista.removeAt(indice, { emitEvent: false });
     lista.insert(destino, item);
+    this.form.markAsDirty();
   }
 
   private montarEntrada(): ParametrosEntrada {

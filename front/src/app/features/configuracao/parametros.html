@@ -14,7 +14,7 @@
       <select
         id="projeto"
         [disabled]="projetos() === undefined || salvando()"
-        (change)="selecionarProjeto($any($event.target).value ? +$any($event.target).value : null)"
+        (change)="trocarProjeto($any($event.target))"
       >
         <option value="" [selected]="projetoId() === null">
           {{ projetos() === undefined ? 'Carregando…' : 'Selecione…' }}

@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { anonimoGuard, autenticadoGuard, perfilGuard } from './core/auth/guards';
 import { Shell } from './core/layout/shell';
+import { confirmarSaidaGuard } from './shared/alteracoes-pendentes';
 import {
   AcessoNegado,
   EmConstrucao,
@@ -60,11 +61,21 @@ export const routes: Routes = [
           import('./features/cadastros/cadastros.routes').then((m) => m.PROPRIEDADES_ROUTES),
       },
 
+      // diagnostico
+      {
+        path: 'diagnosticos/:id',
+        canActivate: [perfilGuard('GESTOR', 'TECNICO')],
+        canDeactivate: [confirmarSaidaGuard],
+        loadComponent: () =>
+          import('./features/diagnostico/diagnostico').then((m) => m.Diagnostico),
+      },
+
       // contratos, financeiro e consultas: próximas etapas
       // configuracao
       {
         path: 'parametros',
         canActivate: [perfilGuard('ADMINISTRADOR')],
+        canDeactivate: [confirmarSaidaGuard],
         loadComponent: () => import('./features/configuracao/parametros').then((m) => m.Parametros),
       },
       {
