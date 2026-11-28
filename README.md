@@ -262,12 +262,12 @@ Os guias de cada módulo complementam esses documentos:
 
 ## 🚦 Estado do desenvolvimento
 
-*Atualizado em 27/11/2026.*
+*Atualizado em 28/11/2026.*
 
 | Camada | Situação |
 | --- | --- |
 | Backend (`api/`) | Funcionalidades de RF01–RF18 implementadas; aceitação em andamento. |
-| Frontend (`front/`) | Núcleo, acesso e cadastros prontos (TL01–TL04); demais telas pendentes. |
+| Frontend (`front/`) | Telas TL01–TL12 implementadas; validação no navegador em andamento. |
 | Infraestrutura (`vps/`) | Não iniciada. |
 
 ### Backend
@@ -286,8 +286,9 @@ Os guias de cada módulo complementam esses documentos:
 
 ### Frontend
 
-- Pronto: sessão por cookie, CSRF, guards por perfil, tratamento de erros, layout responsivo, login, troca de senha, usuários, produtores, propriedades, fontes hídricas e visitas.
-- Pendente (rotas já protegidas, marcadas como "em breve"): parâmetros e avisos (TL05), diagnóstico (TL06), cálculo e croqui (TL07), contratos (TL08), financeiro (TL09–TL10), relatórios e indicadores (TL11) e histórico do produtor (TL12).
+- Implementadas todas as telas da Entrega 4 (TL01–TL12): acesso, cadastros, parâmetros e avisos, diagnóstico com salvamento progressivo, cálculo do PSA e croquis, contratos com assinatura simulada e aprovação com reserva, saldo e aportes, pagamentos idempotentes, relatório, indicadores e histórico do produtor.
+- A API ganhou `GET /api/v1/diagnosticos/{id}/calculos` para listar os cálculos de um diagnóstico.
+- A validação manual segue `front/TESTES_MANUAIS.md`.
 
 ### Pendências externas
 
@@ -297,7 +298,7 @@ Os guias de cada módulo complementam esses documentos:
 
 ### Próximas etapas
 
-1. Implementar as telas TL05–TL12 no frontend.
+1. Executar os testes manuais das telas e do fluxo completo (`front/TESTES_MANUAIS.md`).
 2. Criar a infraestrutura em `vps/`: Docker Compose, Nginx estático, proxy e backups.
 3. Publicar e homologar o protótipo na VPS.
 4. Executar os testes de sistema e aceitação e atualizar as evidências.

@@ -4,19 +4,25 @@ Interface web responsiva do PSA Gestor, em Angular 21. Ela consome a API REST em
 
 ## Estado atual
 
-| Área | Telas | Situação |
-| --- | --- | --- |
-| Núcleo | Sessão por cookie, CSRF, guards por perfil, tratamento de 401/403/429/503, layout responsivo | Pronto |
-| `acesso` | Login, alterar a própria senha, administração de usuários (criar, editar, redefinir senha, liberar bloqueio de login) | Pronto |
-| `cadastros` | Produtores, propriedades (área, CAR), fontes hídricas com registro explícito de ausência (UC02/A2), visitas técnicas | Pronto |
-| `configuracao` | Parâmetros e questionário por projeto, antecedência dos avisos de vencimento | A fazer |
-| `diagnostico` / `calculo` | Questionário por grupos, salvamento progressivo, conclusão, correção, cálculo do PSA | A fazer |
-| `arquivos` | Envio e download de croquis | A fazer |
-| `contratos` | Rascunho, PDF, assinatura simulada, aprovação, alertas de vencimento | A fazer |
-| `financeiro` | Aportes, pagamentos (com `chaveOperacao`), saldo e conferência (UC08) | A fazer |
-| `consultas` | Relatório de aplicação, indicadores, histórico do produtor | A fazer |
+Todas as telas especificadas na Entrega 4 (TL01–TL12) estão implementadas. A validação no navegador e a aceitação seguem o [roteiro de testes](TESTES_MANUAIS.md).
 
-Os itens “a fazer” já aparecem no menu com a marca **em breve** e têm rota protegida por perfil.
+| Área | Telas | Entrega 4 |
+| --- | --- | --- |
+| Núcleo | Sessão por cookie, CSRF, guards por perfil, tratamento de 401/403/429/503, layout responsivo, aviso de alterações não salvas | — |
+| `acesso` | Login (produtor vai direto ao histórico), alterar a própria senha, administração de usuários e bloqueio de login | TL01, TL02 |
+| `cadastros` | Produtores, propriedades (área, CAR), fontes hídricas com ausência explícita (UC02/A2), visitas técnicas | TL03, TL04 |
+| `configuracao` | Parâmetros versionados e questionário por grupos; antecedência dos avisos de vencimento | TL05 |
+| `diagnostico` | Questionário por grupos com salvamento progressivo serializado, conclusão, reapuração e correção com motivo | TL06 |
+| `calculo` | Cálculo do PSA com memória da pontuação; croquis (envio, substituição e download) | TL07 |
+| `contratos` | Listagem com avisos de vencimento, rascunho, PDF, assinatura simulada, aprovação com reserva | TL08 |
+| `financeiro` | Saldo e conferência (UC08), aportes com resumo (UC10), pagamentos idempotentes com `chaveOperacao` | TL09, TL10 |
+| `consultas` | Relatório de aplicação, indicadores e histórico do produtor | TL11, TL12 |
+
+Limites conhecidos:
+
+- A chave do pagamento fica só na memória da tela. Se o navegador fechar durante um resultado indeterminado, confira pela listagem de pagamentos antes de registrar de novo.
+- A API não devolve a sub-bacia nas linhas do relatório; ela é usada apenas como filtro.
+- Os erros de aprovação por saldo insuficiente e por documento desatualizado chegam com o mesmo código (409); a tela os distingue pelo texto.
 
 ## Pré-requisitos
 
@@ -25,18 +31,18 @@ Os itens “a fazer” já aparecem no menu com a marca **em breve** e têm rota
 
 ## Executar
 
-```powershell
+```bash
 npm install
 npm start
 ```
 
 Abra `http://127.0.0.1:4200`. O `angular.json` já aponta o servidor de desenvolvimento para `proxy.conf.json`, que encaminha `/api` para a API local. Use sempre `127.0.0.1` no navegador: os cookies de `localhost` e de `127.0.0.1` não são compartilhados.
 
-O login usa contas existentes. O primeiro administrador é criado no backend com `.\scripts\Iniciar-ApiLocal.ps1 -CriarAdministrador`, e ele cria as demais contas pela tela **Usuários**.
+O login usa contas existentes. O primeiro administrador é criado no backend com `scripts/iniciar-api-local.sh --criar-administrador` (Linux/macOS) ou `.\scripts\Iniciar-ApiLocal.ps1 -CriarAdministrador` (Windows), e ele cria as demais contas pela tela **Usuários**.
 
 ## Build e testes
 
-```powershell
+```bash
 npm run build      # gera dist/front/browser, para o Nginx estático
 npm run test:ci    # testes unitários (Vitest)
 ```
@@ -55,8 +61,14 @@ src/app/
 │   └── layout/            # Shell (cabeçalho + menu lateral) e menu por perfil
 ├── shared/                # Componentes e funções reutilizáveis (paginação, erros, formatos)
 └── features/              # Um diretório por módulo de negócio, carregado sob demanda
-    ├── acesso/            # login, senha, usuários
-    ├── cadastros/         # produtores, propriedades, fontes hídricas, visitas
+    ├── acesso/            # login, senha, usuários (TL01–TL02)
+    ├── cadastros/         # produtores, propriedades, fontes hídricas, visitas (TL03–TL04)
+    ├── configuracao/      # parâmetros, questionário e avisos de vencimento (TL05)
+    ├── diagnostico/       # diagnóstico ambiental e fila de salvamento (TL06)
+    ├── calculo/           # cálculo do PSA, memória e croquis (TL07)
+    ├── contratos/         # contratos, assinatura simulada e aprovação (TL08)
+    ├── financeiro/        # saldo, conferência, aportes e pagamentos (TL09–TL10)
+    ├── consultas/         # relatório, indicadores e meu histórico (TL11–TL12)
     └── inicio/            # atalhos do perfil
 ```
 
@@ -67,6 +79,8 @@ Convenções:
 - **Decimais ficam como string**, exatamente como a API os envia. A conversão para número acontece só na formatação de exibição (`shared/formatos.ts`). Datas `YYYY-MM-DD` são exibidas sem conversão de fuso.
 - As rotas recebem parâmetros como `input()` (`withComponentInputBinding`).
 - Os textos da interface são em português, assim como os nomes de domínio usados no backend.
+- Regras puras de cada módulo ficam em `*.regras.ts`, com testes em `*.regras.spec.ts`. Comparações e somas de decimais são feitas sobre o texto (BigInt), sem ponto flutuante.
+- Telas com dados digitados implementam `ComAlteracoesPendentes` e usam `confirmarSaidaGuard` (`shared/alteracoes-pendentes.ts`).
 
 ## Autenticação e segurança
 
@@ -82,9 +96,6 @@ Segue `api/docs/AUTENTICACAO_FRONTEND.md`:
 
 ## Próximos passos sugeridos
 
-1. Parâmetros do projeto e questionário por grupos (administrador).
-2. Diagnóstico com salvamento progressivo e cálculo do PSA (técnico), e envio de croqui.
-3. Contratos: geração do PDF, assinatura simulada, aprovação e alertas de vencimento.
-4. Financeiro: aportes, pagamentos idempotentes e conferência do saldo.
-5. Consultas: relatório, indicadores e histórico do produtor.
-6. Dockerfile do Nginx estático e configuração do proxy na VPS.
+1. Executar o [roteiro de testes](TESTES_MANUAIS.md) nos quatro perfis, em computador e celular.
+2. Dockerfile do Nginx estático e configuração do proxy na VPS.
+3. Testes de ponta a ponta automatizados (Playwright), a partir do roteiro manual.
