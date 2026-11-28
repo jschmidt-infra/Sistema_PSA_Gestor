@@ -1,0 +1,183 @@
+import { Component, computed, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { RouterLink } from '@angular/router';
+import { catchError, firstValueFrom, map, of } from 'rxjs';
+import { FalhaExibivel, interpretarErro } from '../../core/api/erros';
+import { formatarData, formatarMoeda } from '../../shared/formatos';
+import { MensagemErro } from '../../shared/ui/mensagem-erro';
+import { Paginacao } from '../../shared/ui/paginacao';
+import { CadastrosService } from '../cadastros/cadastros.service';
+import { ContratosService } from '../contratos/contratos.service';
+import { FiltrosConsulta, RelatorioAplicacao } from './consultas.modelos';
+import { ConsultasService } from './consultas.service';
+import { FiltrosConsultaForm } from './filtros-consulta';
+
+/**
+ * TL11 / US04 — relatório de aplicação dos recursos por período, projeto ou sub-bacia.
+ * Quantidade e total abrangem todo o recorte, não apenas a página (RN23).
+ */
+@Component({
+  selector: 'app-relatorio',
+  imports: [RouterLink, MensagemErro, Paginacao, FiltrosConsultaForm],
+  template: `
+    <div class="cabecalho-pagina">
+      <div>
+        <div class="migalhas">Consultas ›</div>
+        <h1>Aplicação dos recursos</h1>
+        <p>Pagamentos simulados, com produtor beneficiado e projeto de origem.</p>
+      </div>
+    </div>
+
+    <app-filtros-consulta (aplicar)="aplicar($event)" />
+
+    <app-mensagem-erro [falha]="falha()" />
+    <div class="cartao" [attr.aria-busy]="carregando()">
+      @if (relatorio(); as r) {
+        <div class="totais" aria-live="polite">
+          <div>
+            <span class="ajuda">Pagamentos no recorte</span>
+            <strong>{{ r.totalItems }}</strong>
+          </div>
+          <div>
+            <span class="ajuda">Total pago no recorte</span>
+            <strong>{{ formatarMoeda(r.totalPago) }}</strong>
+          </div>
+        </div>
+        @if (r.totalItems === 0) {
+          <p class="vazio">Não há registros para o recorte selecionado.</p>
+        } @else {
+          <div class="tabela-envoltorio">
+            <table>
+              <thead>
+                <tr>
+                  <th>Data</th>
+                  <th>Produtor</th>
+                  <th>Contrato</th>
+                  <th>Projeto</th>
+                  <th>Referência</th>
+                  <th class="numero">Valor</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (l of r.items; track l.id) {
+                  <tr>
+                    <td data-rotulo="Data">{{ formatarData(l.dataPagamento) }}</td>
+                    <td data-rotulo="Produtor">{{ nomeProdutor(l.produtorId) }}</td>
+                    <td data-rotulo="Contrato">
+                      <a [routerLink]="['/contratos', l.contratoId]">{{
+                        numeroContrato(l.contratoId)
+                      }}</a>
+                    </td>
+                    <td data-rotulo="Projeto">{{ nomeProjeto(l.projetoId) }}</td>
+                    <td data-rotulo="Referência">{{ l.referencia }}</td>
+                    <td data-rotulo="Valor" class="numero">{{ formatarMoeda(l.valor) }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          @if (r.items.length === 0) {
+            <p class="ajuda">
+              Esta página está fora do intervalo; os totais acima continuam válidos.
+            </p>
+          }
+          <app-paginacao
+            [pagina]="r.page"
+            [tamanho]="tamanho"
+            [total]="r.totalItems"
+            (mudar)="carregar($event)"
+          />
+        }
+      } @else if (carregando()) {
+        <p class="vazio" role="status">Carregando…</p>
+      }
+    </div>
+  `,
+  styles: `
+    .totais {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+      margin-bottom: 0.75rem;
+    }
+    .totais div {
+      display: flex;
+      flex-direction: column;
+    }
+    .totais strong {
+      font-size: 1.35rem;
+    }
+  `,
+})
+export class Relatorio {
+  private readonly service = inject(ConsultasService);
+  private readonly cadastros = inject(CadastrosService);
+  private readonly contratos = inject(ContratosService);
+
+  protected readonly formatarData = formatarData;
+  protected readonly formatarMoeda = formatarMoeda;
+  protected readonly tamanho = 20;
+
+  private filtros: FiltrosConsulta = {};
+  protected readonly relatorio = signal<RelatorioAplicacao | null>(null);
+  protected readonly carregando = signal(false);
+  protected readonly falha = signal<FalhaExibivel | null>(null);
+
+  private readonly projetos = toSignal(this.cadastros.projetos().pipe(catchError(() => of([]))), {
+    initialValue: [],
+  });
+  private readonly produtores = toSignal(
+    this.cadastros.listarProdutores(0, 100).pipe(
+      map((p) => p.items),
+      catchError(() => of([])),
+    ),
+    { initialValue: [] },
+  );
+  private readonly numeros = toSignal(
+    this.contratos.listar({ status: 'APROVADO' }, 0, 100).pipe(
+      map((p) => new Map(p.items.map((c) => [c.id, c.numero]))),
+      catchError(() => of(new Map<number, string>())),
+    ),
+    { initialValue: new Map<number, string>() },
+  );
+  private readonly mapaProdutores = computed(
+    () => new Map(this.produtores().map((p) => [p.id, p.nome])),
+  );
+
+  constructor() {
+    void this.carregar(0);
+  }
+
+  protected nomeProdutor(id: number): string {
+    return this.mapaProdutores().get(id) ?? `Produtor ${id}`;
+  }
+
+  protected nomeProjeto(id: number): string {
+    return this.projetos().find((p) => p.id === id)?.nome ?? `Projeto ${id}`;
+  }
+
+  protected numeroContrato(id: number): string {
+    return this.numeros().get(id) ?? `Contrato ${id}`;
+  }
+
+  /** Alterar filtros volta à primeira página; os filtros seguem em todas as páginas. */
+  protected aplicar(filtros: FiltrosConsulta): void {
+    this.filtros = filtros;
+    void this.carregar(0);
+  }
+
+  protected async carregar(page: number): Promise<void> {
+    this.carregando.set(true);
+    this.falha.set(null);
+    try {
+      this.relatorio.set(
+        await firstValueFrom(this.service.relatorio(this.filtros, page, this.tamanho)),
+      );
+    } catch (erro) {
+      this.relatorio.set(null);
+      this.falha.set(interpretarErro(erro));
+    } finally {
+      this.carregando.set(false);
+    }
+  }
+}

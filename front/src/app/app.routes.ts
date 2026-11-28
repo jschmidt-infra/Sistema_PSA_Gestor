@@ -113,7 +113,19 @@ export const routes: Routes = [
           import('./features/financeiro/pagamento-novo').then((m) => m.PagamentoNovo),
       },
 
-      // consultas: próximas etapas
+      // consultas
+      {
+        path: 'consultas/relatorio',
+        canActivate: [perfilGuard('GESTOR')],
+        loadComponent: () => import('./features/consultas/relatorio').then((m) => m.Relatorio),
+      },
+      {
+        path: 'consultas/indicadores',
+        canActivate: [perfilGuard('GESTOR')],
+        loadComponent: () => import('./features/consultas/indicadores').then((m) => m.Indicadores),
+      },
+
+      // meu histórico: próxima etapa
       // configuracao
       {
         path: 'parametros',
@@ -128,8 +140,6 @@ export const routes: Routes = [
           import('./features/configuracao/avisos-vencimento').then((m) => m.AvisosVencimento),
       },
 
-      emConstrucao('consultas/relatorio', 'Relatório de aplicação de recursos', 'GESTOR'),
-      emConstrucao('consultas/indicadores', 'Indicadores', 'GESTOR'),
       emConstrucao('meu-historico', 'Meu histórico', 'PRODUTOR'),
 
       { path: 'acesso-negado', component: AcessoNegado },

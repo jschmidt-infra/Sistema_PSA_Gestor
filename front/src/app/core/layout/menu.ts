@@ -80,13 +80,11 @@ export const MENU: GrupoMenu[] = [
         rotulo: 'Relatório de aplicação',
         rota: '/consultas/relatorio',
         perfis: ['GESTOR'],
-        emConstrucao: true,
       },
       {
         rotulo: 'Indicadores',
         rota: '/consultas/indicadores',
         perfis: ['GESTOR'],
-        emConstrucao: true,
       },
       { rotulo: 'Meu histórico', rota: '/meu-historico', perfis: ['PRODUTOR'], emConstrucao: true },
     ],
