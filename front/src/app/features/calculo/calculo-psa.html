@@ -1,0 +1,219 @@
+<div class="cabecalho-pagina">
+  <div>
+    <div class="migalhas">
+      <a routerLink="/propriedades">Propriedades</a> ›
+      @if (propriedade(); as p) {
+        <a [routerLink]="['/propriedades', p.id]">{{ p.nome }}</a> ›
+      }
+      <a [routerLink]="['/diagnosticos', id()]">Diagnóstico</a> ›
+    </div>
+    <h1>Cálculo do PSA e croqui</h1>
+  </div>
+</div>
+
+<app-mensagem-erro [falha]="falhaCarga()" />
+
+@if (diagnostico(); as d) {
+  @if (propriedade(); as prop) {
+    <div class="cartao">
+      <h2>Base do cálculo</h2>
+      <dl class="detalhes">
+        <div>
+          <dt>Pontuação do diagnóstico</dt>
+          <dd>{{ d.pontuacao?.replace('.', ',') ?? '—' }} · revisão {{ d.revisao }}</dd>
+        </div>
+        <div>
+          <dt>Área total da propriedade</dt>
+          <dd>{{ formatarArea(prop.areaTotal) }}</dd>
+        </div>
+        @if (parametros(); as par) {
+          <div>
+            <dt>Valor da terra (vigente)</dt>
+            <dd>{{ formatarMoeda(par.valorHectare) }}/ha</dd>
+          </div>
+          <div>
+            <dt>Percentual (vigente)</dt>
+            <dd>{{ percentualVigente() }}</dd>
+          </div>
+          <div>
+            <dt>Versão dos valores</dt>
+            <dd>Parâmetros nº {{ par.id }} (versão {{ par.versao }})</dd>
+          </div>
+        }
+      </dl>
+      <p class="ajuda">
+        A pontuação vem do diagnóstico concluído. Valor da terra e percentual são os vigentes no
+        projeto no momento do cálculo; cada cálculo guarda os valores que usou, e mudanças
+        posteriores não o alteram.
+      </p>
+
+      @if (!apto()) {
+        <div class="aviso alerta" role="note">
+          O diagnóstico precisa estar concluído, com pontuação apurada, para calcular o PSA.
+          <a [routerLink]="['/diagnosticos', d.id]">Ir para o diagnóstico</a>.
+        </div>
+      } @else if (!parametros()) {
+        <div class="aviso alerta" role="note">
+          O projeto não tem parâmetros configurados. Solicite a configuração ao administrador.
+        </div>
+      } @else if (podeCalcular) {
+        <form class="painel-form" (ngSubmit)="calcular()" novalidate>
+          <h3>Novo cálculo</h3>
+          <div class="formulario">
+            <div class="campo">
+              <label for="areaContratada" class="obrigatorio">Área contratada (ha)</label>
+              <input
+                id="areaContratada"
+                name="areaContratada"
+                inputmode="decimal"
+                [(ngModel)]="area"
+                aria-describedby="ajuda-area"
+              />
+              <span id="ajuda-area" class="ajuda"
+                >Maior que zero e até {{ formatarArea(prop.areaTotal) }}, com até 4 casas
+                decimais.</span
+              >
+              @if (tentou() && erroArea(); as e) {
+                <span class="erro-campo" role="alert">{{ e }}</span>
+              }
+            </div>
+          </div>
+          @if (mensagem()) {
+            <div class="aviso sucesso" role="status">{{ mensagem() }}</div>
+          }
+          <app-mensagem-erro [falha]="falha()" />
+          <div class="acoes">
+            <button type="submit" class="botao" [disabled]="calculando()">
+              {{ calculando() ? 'Calculando…' : 'Calcular e registrar' }}
+            </button>
+          </div>
+        </form>
+      }
+    </div>
+
+    @if (selecionado(); as c) {
+      <div class="cartao" aria-labelledby="titulo-resultado">
+        <h2 id="titulo-resultado">Cálculo nº {{ c.id }}</h2>
+        <p class="valor-anual">{{ formatarMoeda(c.valorAnual) }} por ano</p>
+        <p class="formula">
+          ({{ formatarMoeda(c.valorHectare) }}/ha × {{ percentual(c.percentual) }}) ×
+          {{ c.pontuacao.replace('.', ',') }} × {{ formatarArea(c.areaContratada) }}
+        </p>
+        <p class="ajuda">
+          Registrado em {{ formatarInstante(c.criadoEm) }} com os parâmetros nº
+          {{ c.parametroId }} e a revisão {{ c.revisaoDiagnostico }} do diagnóstico. Pagamentos são
+          simulados; este cálculo não gera transferência bancária.
+        </p>
+
+        @if (memoria(); as m) {
+          <details>
+            <summary>Memória da pontuação</summary>
+            <p class="ajuda">
+              Apuração da versão de parâmetros nº {{ m.parametroId ?? '—' }}, revisão
+              {{ m.revisao ?? '—' }}.
+              @if (m.metodologia === 'DEMONSTRACAO_SOMA_PONDERADA') {
+                Metodologia demonstrativa: soma de peso × valor da alternativa.
+              }
+            </p>
+            <div class="tabela-envoltorio">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Grupo</th>
+                    <th>Pergunta</th>
+                    <th>Resposta</th>
+                    <th class="numero">Peso</th>
+                    <th class="numero">Valor</th>
+                    <th class="numero">Contribuição</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (l of m.linhas; track $index) {
+                    <tr>
+                      <td data-rotulo="Grupo">{{ l.grupo }}</td>
+                      <td data-rotulo="Pergunta">{{ l.pergunta }}</td>
+                      <td data-rotulo="Resposta">{{ l.alternativa ?? 'Sem resposta' }}</td>
+                      <td data-rotulo="Peso" class="numero">{{ l.peso.replace('.', ',') }}</td>
+                      <td data-rotulo="Valor" class="numero">
+                        {{ l.valor?.replace('.', ',') ?? '—' }}
+                      </td>
+                      <td data-rotulo="Contribuição" class="numero">
+                        {{ l.contribuicao.replace('.', ',') }}
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+            <p class="ajuda">
+              Soma das contribuições: {{ m.pontuacaoRecalculada.replace('.', ',') }} · pontuação
+              registrada: {{ c.pontuacao.replace('.', ',') }}.
+            </p>
+          </details>
+        }
+      </div>
+    }
+
+    <div class="cartao">
+      <h2>Cálculos registrados</h2>
+      @if (calculos() === null) {
+        <p class="vazio" role="status">Carregando…</p>
+      } @else if (calculos()!.length === 0) {
+        <p class="vazio">Nenhum cálculo registrado para este diagnóstico.</p>
+      } @else {
+        <div class="tabela-envoltorio">
+          <table>
+            <thead>
+              <tr>
+                <th>Nº</th>
+                <th>Registrado em</th>
+                <th class="numero">Área</th>
+                <th class="numero">Revisão</th>
+                <th class="numero">Valor anual</th>
+                <th><span class="visualmente-oculto">Ações</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (c of calculos(); track c.id) {
+                <tr [class.selecionado]="c.id === selecionado()?.id">
+                  <td data-rotulo="Nº">{{ c.id }}</td>
+                  <td data-rotulo="Registrado em">{{ formatarInstante(c.criadoEm) }}</td>
+                  <td data-rotulo="Área" class="numero">{{ formatarArea(c.areaContratada) }}</td>
+                  <td data-rotulo="Revisão" class="numero">{{ c.revisaoDiagnostico }}</td>
+                  <td data-rotulo="Valor anual" class="numero">
+                    {{ formatarMoeda(c.valorAnual) }}
+                  </td>
+                  <td>
+                    <button
+                      type="button"
+                      class="botao secundario pequeno"
+                      (click)="selecionar(c)"
+                      [attr.aria-pressed]="c.id === selecionado()?.id"
+                    >
+                      Ver detalhes
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        @if (d.revisao > (calculos()![0]?.revisaoDiagnostico ?? d.revisao)) {
+          <p class="ajuda">
+            Há cálculos de revisões anteriores do diagnóstico. Para o contrato em rascunho, use um
+            cálculo da revisão concluída atual.
+          </p>
+        }
+      }
+    </div>
+
+    <app-croquis-propriedade
+      [propriedadeId]="prop.id"
+      [areaTotal]="prop.areaTotal"
+      [podeEditar]="ehTecnico"
+      [areaReferencia]="selecionado()?.areaContratada ?? null"
+    />
+  }
+} @else if (!falhaCarga()) {
+  <p class="vazio" role="status">Carregando…</p>
+}

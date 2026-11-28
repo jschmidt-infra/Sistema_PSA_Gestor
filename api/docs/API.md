@@ -57,6 +57,7 @@ O perfil deve orientar as telas, mas a API continua sendo responsável por autor
 | `/diagnosticos/{id}/concluir`, `/reapurar`, `/abrir-correcao` | POST | T |
 | `/diagnosticos/{id}/questionario` | GET | G,T |
 | `/calculos` | POST | G,T |
+| `/diagnosticos/{id}/calculos` | GET | G,T,P |
 | `/calculos/{id}` | GET | G,T,P |
 | `/propriedades/{id}/croquis` | GET / POST | G,T,P / T |
 | `/croquis/{id}` | PUT | T |
@@ -154,6 +155,8 @@ Criar diagnóstico: `{"projetoId":1,"dataVisita":"2026-10-16"}`.
 Salvar respostas: `{"respostas":[{"perguntaId":"p1","alternativaId":"a1"}]}`. A lista substitui atomicamente o conjunto salvo; envie também as respostas que deseja manter. Concluir e reapurar não exigem corpo. Abrir correção: `{"motivo":"Descrição da correção"}`.
 
 Criar cálculo: `{"diagnosticoId":1,"areaContratada":"1.0000"}`. Com os parâmetros demonstrativos acima e pontuação 1, o resultado é R$ 800,00 anuais. A área contratada não pode exceder a área total.
+
+Listar os cálculos de um diagnóstico: `GET /api/v1/diagnosticos/{id}/calculos?page=0&size=20`, mais recentes primeiro. Cada item traz os valores usados, a revisão do diagnóstico e o valor anual, como em `GET /calculos/{id}`. O produtor só consulta cálculos das próprias propriedades.
 
 ### Arquivos, contrato e aprovação
 

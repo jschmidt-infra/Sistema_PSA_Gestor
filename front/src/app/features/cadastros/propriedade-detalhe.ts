@@ -11,12 +11,20 @@ import { NOMES_CAR, Produtor, Propriedade } from './cadastros.modelos';
 import { CadastrosService } from './cadastros.service';
 import { FontesHidricas } from './fontes-hidricas';
 import { Visitas } from './visitas';
+import { CroquisPropriedade } from '../calculo/croquis-propriedade';
 import { DiagnosticosPropriedade } from '../diagnostico/diagnosticos-propriedade';
 
 /** Visão da propriedade: dados cadastrais, fontes hídricas, diagnósticos e visitas técnicas. */
 @Component({
   selector: 'app-propriedade-detalhe',
-  imports: [RouterLink, MensagemErro, FontesHidricas, Visitas, DiagnosticosPropriedade],
+  imports: [
+    RouterLink,
+    MensagemErro,
+    FontesHidricas,
+    Visitas,
+    DiagnosticosPropriedade,
+    CroquisPropriedade,
+  ],
   template: `
     <div class="cabecalho-pagina">
       <div>
@@ -80,11 +88,17 @@ import { DiagnosticosPropriedade } from '../diagnostico/diagnosticos-propriedade
 
       <app-diagnosticos-propriedade [propriedadeId]="p.id" [podeIniciar]="ehTecnico" />
 
+      <app-croquis-propriedade
+        [propriedadeId]="p.id"
+        [areaTotal]="p.areaTotal"
+        [podeEditar]="ehTecnico"
+      />
+
       <div class="cartao">
-        <h2>Cálculo, croqui e contrato</h2>
+        <h2>Contrato</h2>
         <p class="ajuda">
-          O cálculo do PSA, o envio do croqui e o contrato desta propriedade estarão disponíveis nas
-          próximas etapas do frontend.
+          O cálculo do PSA é feito a partir de um diagnóstico concluído. O contrato desta
+          propriedade estará disponível na próxima etapa do frontend.
         </p>
       </div>
 

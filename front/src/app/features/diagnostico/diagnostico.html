@@ -77,10 +77,11 @@
       @if (metodologia() === 'DEMONSTRACAO_SOMA_PONDERADA') {
         <p class="ajuda">Resultado demonstrativo: perguntas e pesos não são oficiais.</p>
       }
-      <p class="ajuda">
-        O cálculo do valor anual do PSA a partir desta pontuação será feito na tela de cálculo
-        (TL07).
-      </p>
+      <div class="acoes">
+        <a [routerLink]="['/diagnosticos', d.id, 'calculos']" class="botao">
+          Calcular PSA e croqui
+        </a>
+      </div>
       @if (ehTecnico) {
         <div class="acoes">
           <button

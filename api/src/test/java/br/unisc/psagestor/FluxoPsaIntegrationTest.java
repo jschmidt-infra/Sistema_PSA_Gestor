@@ -1362,6 +1362,7 @@ class FluxoPsaIntegrationTest {
             "/pagamentos/" + pagamento1,
             "/propriedades/" + propriedade1 + "/diagnosticos",
             "/diagnosticos/" + diag1,
+            "/diagnosticos/" + diag1 + "/calculos",
             "/calculos/" + calc1
         };
         String[] segundas = {
@@ -1376,6 +1377,7 @@ class FluxoPsaIntegrationTest {
             "/pagamentos/" + pagamento2,
             "/propriedades/" + propriedade + "/diagnosticos",
             "/diagnosticos/" + diag2,
+            "/diagnosticos/" + diag2 + "/calculos",
             "/calculos/" + calc2
         };
         for (int i = 0; i < primeiras.length; i++) {
@@ -2157,6 +2159,14 @@ class FluxoPsaIntegrationTest {
                 Map.of("diagnosticoId", diagnostico, "areaContratada", "1.0"),
                 409);
         assertThat(chamar(get("/api/v1/calculos/" + calc), gestor, null, 200)).isEqualTo(anterior);
+        var lista =
+                chamar(
+                        get("/api/v1/diagnosticos/" + diagnostico + "/calculos"),
+                        tecnico,
+                        null,
+                        200);
+        assertThat(lista.get("totalItems").asLong()).isEqualTo(1);
+        assertThat(lista.get("items").get(0)).isEqualTo(anterior);
     }
 
     @Test

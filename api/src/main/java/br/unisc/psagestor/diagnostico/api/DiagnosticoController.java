@@ -106,6 +106,15 @@ public class DiagnosticoController {
         return criado("calculos", service.calcular(c));
     }
 
+    @GetMapping("/diagnosticos/{id}/calculos")
+    @PreAuthorize("hasAnyRole('GESTOR','TECNICO','PRODUTOR')")
+    public Object calculos(
+            @PathVariable long id,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
+        return service.listarCalculos(id, page, size);
+    }
+
     @GetMapping("/calculos/{id}")
     @PreAuthorize("hasAnyRole('GESTOR','TECNICO','PRODUTOR')")
     public Object calculo(@PathVariable long id) {

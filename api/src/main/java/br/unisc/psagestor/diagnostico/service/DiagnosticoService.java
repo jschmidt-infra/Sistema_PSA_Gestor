@@ -404,6 +404,11 @@ public class DiagnosticoService {
         return consultas.buscar(id);
     }
 
+    public Object listarCalculos(long diagnostico, int page, int size) {
+        verificarTitular(Dados.numero(diagnosticoRepo.obterMapa(diagnostico), "propriedade_id"));
+        return consultas.calculos(diagnostico, page, size);
+    }
+
     public Object consultarCalculo(long id) {
         var calculo = calculoPsaRepo.obterMapa(id);
         verificarTitular(

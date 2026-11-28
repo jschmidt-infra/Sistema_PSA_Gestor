@@ -70,6 +70,14 @@ export const routes: Routes = [
           import('./features/diagnostico/diagnostico').then((m) => m.Diagnostico),
       },
 
+      // calculo
+      {
+        path: 'diagnosticos/:id/calculos',
+        canActivate: [perfilGuard('GESTOR', 'TECNICO')],
+        loadComponent: () =>
+          import('./features/calculo/calculo-psa').then((m) => m.CalculoPsaPagina),
+      },
+
       // contratos, financeiro e consultas: próximas etapas
       // configuracao
       {

@@ -43,6 +43,7 @@ Inventário: **61 combinações de método e rota de negócio**. A matriz de tes
 | `POST /api/v1/diagnosticos/{id}/reapurar` | Não | Não | Sim | Não |
 | `POST /api/v1/diagnosticos/{id}/abrir-correcao` | Não | Não | Sim | Não |
 | `POST /api/v1/calculos` | Não | Sim | Sim | Não |
+| `GET /api/v1/diagnosticos/{id}/calculos` | Não | Sim | Sim | Sim |
 | `GET /api/v1/calculos/{id}` | Não | Sim | Sim | Sim |
 | `GET /api/v1/propriedades/{id}/croquis` | Não | Sim | Sim | Sim |
 | `POST /api/v1/propriedades/{id}/croquis` | Não | Não | Sim | Não |
