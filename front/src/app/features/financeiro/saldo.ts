@@ -1,0 +1,106 @@
+import { Component, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
+import { catchError, firstValueFrom, of } from 'rxjs';
+import { FalhaExibivel, interpretarErro } from '../../core/api/erros';
+import { formatarInstante } from '../../shared/formatos';
+import { MensagemErro } from '../../shared/ui/mensagem-erro';
+import { CadastrosService } from '../cadastros/cadastros.service';
+import { SaldoFinanceiro } from './financeiro.modelos';
+import { FinanceiroService } from './financeiro.service';
+import { ResumoSaldo } from './resumo-saldo';
+
+const MSG14 =
+  'O serviço está indisponível. Os valores não foram atualizados; tente consultar novamente.';
+
+/** TL09 / UC08 — saldo, montante comprometido e conferência, global ou por projeto. */
+@Component({
+  selector: 'app-saldo',
+  imports: [FormsModule, RouterLink, MensagemErro, ResumoSaldo],
+  template: `
+    <div class="cabecalho-pagina">
+      <div>
+        <div class="migalhas">Financeiro ›</div>
+        <h1>Saldo e conferência</h1>
+      </div>
+      <a routerLink="/financeiro/aportes" class="botao secundario">Registrar aporte</a>
+    </div>
+
+    <div class="cartao">
+      <div class="formulario">
+        <div class="campo">
+          <label for="saldoProjeto">Projeto</label>
+          <select
+            id="saldoProjeto"
+            [ngModel]="projetoId()"
+            (ngModelChange)="projetoId.set($event); consultar()"
+          >
+            <option [ngValue]="undefined">Todos os projetos</option>
+            @for (p of projetos(); track p.id) {
+              <option [ngValue]="p.id">{{ p.nome }}</option>
+            }
+          </select>
+        </div>
+      </div>
+      <div class="acoes">
+        <button
+          type="button"
+          class="botao secundario"
+          (click)="consultar()"
+          [disabled]="carregando()"
+        >
+          {{ carregando() ? 'Consultando…' : 'Atualizar' }}
+        </button>
+      </div>
+    </div>
+
+    <app-mensagem-erro [falha]="falha()" />
+    <div class="cartao" [attr.aria-busy]="carregando()">
+      @if (saldo(); as s) {
+        <app-resumo-saldo [saldo]="s" [global]="projetoId() === undefined" />
+        @if (consultadoEm()) {
+          <p class="ajuda">Consultado em {{ formatarInstante(consultadoEm()) }}.</p>
+        }
+      } @else if (carregando()) {
+        <p class="vazio" role="status">Carregando…</p>
+      } @else {
+        <p class="vazio">Não foi possível obter os valores.</p>
+      }
+    </div>
+  `,
+})
+export class Saldo {
+  private readonly service = inject(FinanceiroService);
+  private readonly cadastros = inject(CadastrosService);
+
+  protected readonly formatarInstante = formatarInstante;
+  protected readonly projetos = toSignal(this.cadastros.projetos().pipe(catchError(() => of([]))), {
+    initialValue: [],
+  });
+  protected readonly projetoId = signal<number | undefined>(undefined);
+  protected readonly saldo = signal<SaldoFinanceiro | null>(null);
+  protected readonly carregando = signal(false);
+  protected readonly falha = signal<FalhaExibivel | null>(null);
+  protected readonly consultadoEm = signal<string | null>(null);
+
+  constructor() {
+    void this.consultar();
+  }
+
+  protected async consultar(): Promise<void> {
+    this.carregando.set(true);
+    this.falha.set(null);
+    try {
+      this.saldo.set(await firstValueFrom(this.service.saldo(this.projetoId())));
+      this.consultadoEm.set(new Date().toISOString());
+    } catch (erro) {
+      const f = interpretarErro(erro);
+      // Falha do banco nunca é substituída por zeros (TL09).
+      this.saldo.set(null);
+      this.falha.set(f.status === 503 || f.status === 0 ? { ...f, mensagem: MSG14 } : f);
+    } finally {
+      this.carregando.set(false);
+    }
+  }
+}

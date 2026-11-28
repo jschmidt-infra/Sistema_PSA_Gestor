@@ -25,3 +25,30 @@ export interface SaldoFinanceiro {
   quantidadeInconsistencias: number;
   inconsistencias: Inconsistencia[];
 }
+
+/** UC10: o primeiro lançamento do projeto pode ser o saldo inicial; os demais são aportes. */
+export type TipoAporte = 'SALDO_INICIAL' | 'APORTE';
+
+export const NOMES_TIPO_APORTE: Record<TipoAporte, string> = {
+  SALDO_INICIAL: 'Saldo inicial',
+  APORTE: 'Aporte',
+};
+
+export interface Aporte {
+  id: number;
+  projetoId: number;
+  tipo: TipoAporte;
+  dataAporte: string;
+  valor: Decimal;
+  descricao: string;
+  criadoEm: string;
+  criadoPor: number;
+}
+
+export interface AporteEntrada {
+  tipo: TipoAporte;
+  dataAporte: string;
+  valor: Decimal;
+  /** Origem do recurso (ex.: repasse do Fundo Municipal). */
+  descricao: string;
+}

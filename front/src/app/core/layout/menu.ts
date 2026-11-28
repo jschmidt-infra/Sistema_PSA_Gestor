@@ -64,9 +64,8 @@ export const MENU: GrupoMenu[] = [
         rotulo: 'Saldo e conferência',
         rota: '/financeiro/saldo',
         perfis: ['GESTOR'],
-        emConstrucao: true,
       },
-      { rotulo: 'Aportes', rota: '/financeiro/aportes', perfis: ['GESTOR'], emConstrucao: true },
+      { rotulo: 'Aportes', rota: '/financeiro/aportes', perfis: ['GESTOR'] },
       {
         rotulo: 'Pagamentos',
         rota: '/financeiro/pagamentos',

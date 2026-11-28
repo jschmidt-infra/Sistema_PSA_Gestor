@@ -86,7 +86,20 @@ export const routes: Routes = [
           import('./features/contratos/contratos.routes').then((m) => m.CONTRATOS_ROUTES),
       },
 
-      // financeiro e consultas: próximas etapas
+      // financeiro
+      {
+        path: 'financeiro/saldo',
+        canActivate: [perfilGuard('GESTOR')],
+        loadComponent: () => import('./features/financeiro/saldo').then((m) => m.Saldo),
+      },
+      {
+        path: 'financeiro/aportes',
+        canActivate: [perfilGuard('GESTOR')],
+        canDeactivate: [confirmarSaidaGuard],
+        loadComponent: () => import('./features/financeiro/aportes').then((m) => m.Aportes),
+      },
+
+      // pagamentos e consultas: próximas etapas
       // configuracao
       {
         path: 'parametros',
@@ -101,8 +114,6 @@ export const routes: Routes = [
           import('./features/configuracao/avisos-vencimento').then((m) => m.AvisosVencimento),
       },
 
-      emConstrucao('financeiro/saldo', 'Saldo e conferência', 'GESTOR'),
-      emConstrucao('financeiro/aportes', 'Aportes', 'GESTOR'),
       emConstrucao('financeiro/pagamentos', 'Pagamentos', 'GESTOR'),
       emConstrucao('consultas/relatorio', 'Relatório de aplicação de recursos', 'GESTOR'),
       emConstrucao('consultas/indicadores', 'Indicadores', 'GESTOR'),
