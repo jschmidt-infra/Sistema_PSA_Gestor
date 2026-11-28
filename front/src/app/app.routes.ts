@@ -78,7 +78,15 @@ export const routes: Routes = [
           import('./features/calculo/calculo-psa').then((m) => m.CalculoPsaPagina),
       },
 
-      // contratos, financeiro e consultas: próximas etapas
+      // contratos
+      {
+        path: 'contratos',
+        canActivate: [perfilGuard('GESTOR', 'TECNICO')],
+        loadChildren: () =>
+          import('./features/contratos/contratos.routes').then((m) => m.CONTRATOS_ROUTES),
+      },
+
+      // financeiro e consultas: próximas etapas
       // configuracao
       {
         path: 'parametros',
@@ -93,7 +101,6 @@ export const routes: Routes = [
           import('./features/configuracao/avisos-vencimento').then((m) => m.AvisosVencimento),
       },
 
-      emConstrucao('contratos', 'Contratos', 'GESTOR', 'TECNICO'),
       emConstrucao('financeiro/saldo', 'Saldo e conferência', 'GESTOR'),
       emConstrucao('financeiro/aportes', 'Aportes', 'GESTOR'),
       emConstrucao('financeiro/pagamentos', 'Pagamentos', 'GESTOR'),

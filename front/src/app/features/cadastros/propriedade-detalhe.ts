@@ -97,8 +97,8 @@ import { DiagnosticosPropriedade } from '../diagnostico/diagnosticos-propriedade
       <div class="cartao">
         <h2>Contrato</h2>
         <p class="ajuda">
-          O cálculo do PSA é feito a partir de um diagnóstico concluído. O contrato desta
-          propriedade estará disponível na próxima etapa do frontend.
+          O contrato é preparado pelo gestor a partir de um cálculo do PSA de diagnóstico concluído.
+          Consulte os contratos existentes em <a routerLink="/contratos">Contratos</a>.
         </p>
       </div>
 

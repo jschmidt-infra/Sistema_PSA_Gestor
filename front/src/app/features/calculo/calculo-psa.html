@@ -104,6 +104,17 @@
           {{ c.parametroId }} e a revisão {{ c.revisaoDiagnostico }} do diagnóstico. Pagamentos são
           simulados; este cálculo não gera transferência bancária.
         </p>
+        @if (ehGestor && c.revisaoDiagnostico === d.revisao && apto()) {
+          <div class="acoes">
+            <a
+              [routerLink]="['/contratos', 'novo']"
+              [queryParams]="{ calculoId: c.id }"
+              class="botao"
+            >
+              Preparar contrato com este cálculo
+            </a>
+          </div>
+        }
 
         @if (memoria(); as m) {
           <details>

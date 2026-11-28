@@ -64,6 +64,7 @@ export class CalculoPsaPagina {
   protected readonly formatarInstante = formatarInstante;
   protected readonly podeCalcular = this.auth.temPerfil('GESTOR', 'TECNICO');
   protected readonly ehTecnico = this.auth.temPerfil('TECNICO');
+  protected readonly ehGestor = this.auth.temPerfil('GESTOR');
 
   protected readonly diagnostico = signal<Diagnostico | null>(null);
   protected readonly propriedade = signal<Propriedade | null>(null);

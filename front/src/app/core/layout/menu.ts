@@ -54,7 +54,6 @@ export const MENU: GrupoMenu[] = [
         rotulo: 'Contratos',
         rota: '/contratos',
         perfis: ['GESTOR', 'TECNICO'],
-        emConstrucao: true,
       },
     ],
   },
