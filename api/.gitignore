@@ -1,6 +1,8 @@
 /target/
 /tmp/
 /output/
+# Arquivos do perfil arquivos-local.
+/data/
 # Credenciais e ambientes privados, inclusive em subpastas.
 .env
 .env.*

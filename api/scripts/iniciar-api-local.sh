@@ -2,6 +2,8 @@
 # Equivalente Linux/macOS de Iniciar-ApiLocal.ps1: executa o jar com os perfis locais.
 # Uso: scripts/iniciar-api-local.sh [--criar-administrador]
 # JAVA_HOME deve apontar para um JDK 25.
+# Arquivos: usa o R2 quando config/application-r2-local.yml existe; caso contrário,
+# grava em ./data/arquivos (perfil arquivos-local). ARMAZENAMENTO=r2|local força a escolha.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -44,8 +46,19 @@ if [[ "$criar_admin" == true ]]; then
     export BOOTSTRAP_ADMIN_ENABLED=true
 fi
 
+armazenamento="${ARMAZENAMENTO:-}"
+if [[ -z "$armazenamento" ]]; then
+    if [[ -f config/application-r2-local.yml ]]; then armazenamento=r2; else armazenamento=local; fi
+fi
+case "$armazenamento" in
+    r2) perfis=local,demonstracao,r2,r2-local ;;
+    local) perfis=local,demonstracao,arquivos-local ;;
+    *) echo 'ARMAZENAMENTO deve ser r2 ou local.' >&2; exit 2 ;;
+esac
+echo "Perfis: $perfis"
+
 "$JAVA_HOME/bin/java" -jar target/psa-gestor-api.jar \
-    --spring.profiles.active=local,demonstracao,r2,r2-local || {
+    --spring.profiles.active="$perfis" || {
         echo 'A API terminou com erro. Consulte a mensagem acima.' >&2
         exit 1
     }
