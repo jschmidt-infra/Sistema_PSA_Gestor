@@ -2,17 +2,7 @@ import { Routes } from '@angular/router';
 import { anonimoGuard, autenticadoGuard, perfilGuard } from './core/auth/guards';
 import { Shell } from './core/layout/shell';
 import { confirmarSaidaGuard } from './shared/alteracoes-pendentes';
-import {
-  AcessoNegado,
-  EmConstrucao,
-  Indisponivel,
-  NaoEncontrada,
-} from './shared/ui/paginas-status';
-
-/** Funcionalidade com API pronta e tela ainda não implementada. */
-function emConstrucao(path: string, titulo: string, ...perfis: Parameters<typeof perfilGuard>) {
-  return { path, component: EmConstrucao, canActivate: [perfilGuard(...perfis)], data: { titulo } };
-}
+import { AcessoNegado, Indisponivel, NaoEncontrada } from './shared/ui/paginas-status';
 
 /**
  * Rotas organizadas pelos módulos do backend. Cada módulo é carregado sob demanda,
@@ -125,7 +115,12 @@ export const routes: Routes = [
         loadComponent: () => import('./features/consultas/indicadores').then((m) => m.Indicadores),
       },
 
-      // meu histórico: próxima etapa
+      {
+        path: 'meu-historico',
+        canActivate: [perfilGuard('PRODUTOR')],
+        loadComponent: () =>
+          import('./features/consultas/meu-historico').then((m) => m.MeuHistorico),
+      },
       // configuracao
       {
         path: 'parametros',
@@ -139,8 +134,6 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/configuracao/avisos-vencimento').then((m) => m.AvisosVencimento),
       },
-
-      emConstrucao('meu-historico', 'Meu histórico', 'PRODUTOR'),
 
       { path: 'acesso-negado', component: AcessoNegado },
       { path: '**', component: NaoEncontrada },
