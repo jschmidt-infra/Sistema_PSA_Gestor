@@ -52,3 +52,39 @@ export interface AporteEntrada {
   /** Origem do recurso (ex.: repasse do Fundo Municipal). */
   descricao: string;
 }
+
+/** Pagamento simulado (RF10/UC07); não há transferência bancária. */
+export interface Pagamento {
+  id: number;
+  compromissoId: number;
+  dataPagamento: string;
+  valor: Decimal;
+  referencia: string;
+  chaveOperacao: string;
+  observacao: string | null;
+  criadoEm: string;
+  criadoPor: number;
+  /** Presentes na listagem, derivados do compromisso (RN10). */
+  contratoId?: number;
+  projetoId?: number;
+  produtorId?: number;
+}
+
+export interface PagamentoEntrada {
+  compromissoId: number;
+  projetoId: number;
+  valor: Decimal;
+  dataPagamento: string;
+  referencia: string;
+  /** DT02: 16–64 caracteres [A-Za-z0-9_-], uma por operação lógica. */
+  chaveOperacao: string;
+  observacao: string | null;
+}
+
+export interface FiltrosPagamento {
+  projetoId?: number;
+  contratoId?: number;
+  dataInicio?: string;
+  dataFim?: string;
+  chaveOperacao?: string;
+}

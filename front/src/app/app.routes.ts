@@ -99,7 +99,21 @@ export const routes: Routes = [
         loadComponent: () => import('./features/financeiro/aportes').then((m) => m.Aportes),
       },
 
-      // pagamentos e consultas: próximas etapas
+      {
+        path: 'financeiro/pagamentos',
+        canActivate: [perfilGuard('GESTOR')],
+        loadComponent: () =>
+          import('./features/financeiro/pagamentos-lista').then((m) => m.PagamentosLista),
+      },
+      {
+        path: 'financeiro/pagamentos/novo',
+        canActivate: [perfilGuard('GESTOR')],
+        canDeactivate: [confirmarSaidaGuard],
+        loadComponent: () =>
+          import('./features/financeiro/pagamento-novo').then((m) => m.PagamentoNovo),
+      },
+
+      // consultas: próximas etapas
       // configuracao
       {
         path: 'parametros',
@@ -114,7 +128,6 @@ export const routes: Routes = [
           import('./features/configuracao/avisos-vencimento').then((m) => m.AvisosVencimento),
       },
 
-      emConstrucao('financeiro/pagamentos', 'Pagamentos', 'GESTOR'),
       emConstrucao('consultas/relatorio', 'Relatório de aplicação de recursos', 'GESTOR'),
       emConstrucao('consultas/indicadores', 'Indicadores', 'GESTOR'),
       emConstrucao('meu-historico', 'Meu histórico', 'PRODUTOR'),

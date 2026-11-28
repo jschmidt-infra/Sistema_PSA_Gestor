@@ -371,9 +371,15 @@
                   </tbody>
                 </table>
               </div>
-              <p class="ajuda">
-                Os pagamentos simulados deste compromisso serão registrados na tela de pagamentos.
-              </p>
+              <div class="acoes">
+                <a
+                  routerLink="/financeiro/pagamentos/novo"
+                  [queryParams]="{ contratoId: c.id }"
+                  class="botao"
+                  >Registrar pagamento simulado</a
+                >
+                <a routerLink="/financeiro/pagamentos" class="botao secundario">Ver pagamentos</a>
+              </div>
             }
           }
         </div>

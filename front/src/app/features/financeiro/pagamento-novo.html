@@ -1,0 +1,283 @@
+<div class="cabecalho-pagina">
+  <div>
+    <div class="migalhas"><a routerLink="/financeiro/pagamentos">Pagamentos</a> ›</div>
+    <h1>Novo pagamento simulado</h1>
+  </div>
+</div>
+
+<div class="aviso alerta" role="note">
+  <strong>Este registro não executa transferência bancária.</strong> Ele documenta um repasse
+  simulado, vinculado ao contrato, ao produtor e ao projeto de origem.
+</div>
+
+@if (contratoId() === undefined) {
+  <div class="cartao">
+    <div class="formulario">
+      <div class="campo">
+        <label for="pgContrato" class="obrigatorio">Contrato aprovado</label>
+        <select id="pgContrato" (change)="escolherContrato($any($event.target).value)">
+          <option value="">Selecione…</option>
+          @for (c of aprovados(); track c.id) {
+            <option [value]="c.id">{{ nomeAprovado(c) }}</option>
+          }
+        </select>
+        @if (!aprovados().length) {
+          <span class="ajuda">Nenhum contrato aprovado. Aprove um contrato antes de pagar.</span>
+        }
+      </div>
+    </div>
+  </div>
+}
+
+<app-mensagem-erro [falha]="falhaCarga()" />
+
+@if (contrato(); as c) {
+  @if (compromisso(); as co) {
+    <div class="cartao">
+      <h2>Origem e beneficiário</h2>
+      <dl class="detalhes">
+        <div>
+          <dt>Contrato</dt>
+          <dd>
+            <a [routerLink]="['/contratos', c.id]">{{ c.numero }}</a>
+          </dd>
+        </div>
+        <div>
+          <dt>Produtor beneficiado</dt>
+          <dd>{{ produtor()?.nome ?? 'Produtor ' + c.produtorId }}</dd>
+        </div>
+        <div>
+          <dt>Projeto de origem</dt>
+          <dd>{{ nomeProjeto() }}</dd>
+        </div>
+        <div>
+          <dt>Compromisso</dt>
+          <dd>Exercício {{ co.exercicio }} · {{ formatarMoeda(co.valor) }}</dd>
+        </div>
+        <div>
+          <dt>Já registrado</dt>
+          <dd>{{ formatarMoeda(totalPago()) }} em {{ pagos().length }} pagamento(s)</dd>
+        </div>
+        <div>
+          <dt>Restante da obrigação</dt>
+          <dd>
+            <strong>{{ formatarMoeda(restante()) }}</strong>
+          </dd>
+        </div>
+        @if (saldo(); as s) {
+          <div>
+            <dt>Saldo em caixa do projeto</dt>
+            <dd>{{ formatarMoeda(s.saldoCaixa) }}</dd>
+          </div>
+        }
+      </dl>
+      @if (saldo(); as s) {
+        @if (!s.consolidacaoCompleta) {
+          <div class="aviso alerta" role="note">
+            Consolidação financeira incompleta. Os totais são indicativos; revise os registros
+            identificados antes de utilizá-los.
+          </div>
+        }
+      }
+      <p class="ajuda">
+        Produtor e projeto derivam do compromisso e não podem ser alterados. Valores consultados no
+        servidor; a API confere novamente o restante ao registrar.
+      </p>
+    </div>
+
+    @if (quitado() && etapa() !== 'concluido') {
+      <div class="aviso info" role="status">
+        Compromisso quitado. Não há valor restante para novos pagamentos.
+      </div>
+    } @else {
+      <div class="cartao">
+        <h2>Dados do pagamento</h2>
+        <app-mensagem-erro [falha]="falha()" />
+        @if (aviso()) {
+          <div class="aviso info" role="status">{{ aviso() }}</div>
+        }
+
+        @if (etapa() === 'editar') {
+          <form (ngSubmit)="revisar()" novalidate>
+            <div class="formulario">
+              <div class="campo">
+                <label for="pgValor" class="obrigatorio">Valor pago (R$)</label>
+                <input
+                  id="pgValor"
+                  name="valor"
+                  inputmode="decimal"
+                  [(ngModel)]="form.valor"
+                  aria-describedby="ajuda-valor"
+                />
+                <span id="ajuda-valor" class="ajuda"
+                  >Até {{ formatarMoeda(restante()) }}. Pagamentos parciais são permitidos.</span
+                >
+                @if (tentou() && erros().valor; as e) {
+                  <span class="erro-campo">{{ e }}</span>
+                }
+              </div>
+              <div class="campo">
+                <label for="pgData" class="obrigatorio">Data</label>
+                <input
+                  id="pgData"
+                  type="date"
+                  name="data"
+                  [max]="hoje"
+                  [(ngModel)]="form.dataPagamento"
+                />
+                @if (tentou() && erros().dataPagamento; as e) {
+                  <span class="erro-campo">{{ e }}</span>
+                }
+              </div>
+              <div class="campo">
+                <label for="pgReferencia" class="obrigatorio">Referência do repasse</label>
+                <input
+                  id="pgReferencia"
+                  name="referencia"
+                  maxlength="100"
+                  [(ngModel)]="form.referencia"
+                />
+                @if (tentou() && erros().referencia; as e) {
+                  <span class="erro-campo">{{ e }}</span>
+                }
+              </div>
+              <div class="campo largo">
+                <label for="pgObs">Observação</label>
+                <textarea
+                  id="pgObs"
+                  name="observacao"
+                  maxlength="2000"
+                  [(ngModel)]="form.observacao"
+                ></textarea>
+              </div>
+            </div>
+            <div class="acoes">
+              <button type="submit" class="botao">Revisar</button>
+              <a [routerLink]="['/contratos', c.id]" class="botao secundario">Cancelar</a>
+            </div>
+          </form>
+        } @else {
+          <dl class="detalhes">
+            <div>
+              <dt>Valor</dt>
+              <dd>{{ formatarMoeda(entrada().valor) }}</dd>
+            </div>
+            <div>
+              <dt>Data</dt>
+              <dd>{{ formatarData(entrada().dataPagamento) }}</dd>
+            </div>
+            <div>
+              <dt>Referência</dt>
+              <dd>{{ entrada().referencia }}</dd>
+            </div>
+            <div>
+              <dt>Restante após o registro</dt>
+              <dd>
+                {{ etapa() === 'concluido' ? formatarMoeda(restante()) : 'A confirmar pela API' }}
+              </dd>
+            </div>
+            <div>
+              <dt>Chave da operação</dt>
+              <dd>
+                <code>{{ chave() }}</code>
+              </dd>
+            </div>
+          </dl>
+          @if (entrada().observacao; as o) {
+            <p class="ajuda">Observação: {{ o }}</p>
+          }
+
+          @switch (etapa()) {
+            @case ('revisar') {
+              <div class="acoes">
+                <button type="button" class="botao" (click)="confirmar()">
+                  Confirmar registro
+                </button>
+                <button type="button" class="botao secundario" (click)="corrigir()">
+                  Voltar e corrigir
+                </button>
+              </div>
+            }
+            @case ('enviando') {
+              <p role="status">Registrando… não feche esta tela.</p>
+            }
+            @case ('desconhecido') {
+              <p class="ajuda">
+                O pagamento pode ter sido registrado. Os dados e a chave acima foram preservados;
+                consulte antes de qualquer nova tentativa.
+              </p>
+              <div class="acoes">
+                <button type="button" class="botao" (click)="consultarPelaChave()">
+                  Consultar pela chave
+                </button>
+                <button type="button" class="botao secundario" (click)="reenviar()">
+                  Reenviar a mesma operação
+                </button>
+              </div>
+            }
+            @case ('conflito') {
+              <div class="acoes">
+                <button type="button" class="botao secundario" (click)="consultarPelaChave()">
+                  Consultar o registro desta chave
+                </button>
+                <button type="button" class="botao secundario" (click)="novaOperacao(true)">
+                  Iniciar nova operação com estes dados
+                </button>
+              </div>
+            }
+            @case ('concluido') {
+              @if (registrado(); as r) {
+                <div class="aviso sucesso" role="status">
+                  @if (r.reenvio) {
+                    Este pagamento já estava registrado (nº {{ r.pagamento.id }}). Nenhuma nova
+                    parcela foi criada.
+                  } @else {
+                    Pagamento simulado registrado (nº {{ r.pagamento.id }}).
+                  }
+                </div>
+              }
+              <div class="acoes">
+                <a [routerLink]="['/contratos', c.id]" class="botao">Voltar ao contrato</a>
+                @if (!quitado()) {
+                  <button type="button" class="botao secundario" (click)="novaOperacao()">
+                    Registrar outro pagamento
+                  </button>
+                }
+              </div>
+            }
+          }
+        }
+      </div>
+    }
+
+    @if (pagos().length) {
+      <div class="cartao">
+        <h2>Pagamentos deste compromisso</h2>
+        <div class="tabela-envoltorio">
+          <table>
+            <thead>
+              <tr>
+                <th>Data</th>
+                <th>Referência</th>
+                <th class="numero">Valor</th>
+                <th>Registrado em</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (p of pagos(); track p.id) {
+                <tr>
+                  <td data-rotulo="Data">{{ formatarData(p.dataPagamento) }}</td>
+                  <td data-rotulo="Referência">{{ p.referencia }}</td>
+                  <td data-rotulo="Valor" class="numero">{{ formatarMoeda(p.valor) }}</td>
+                  <td data-rotulo="Registrado em">{{ formatarInstante(p.criadoEm) }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    }
+  }
+} @else if (contratoId() !== undefined && !falhaCarga()) {
+  <p class="vazio" role="status">Carregando…</p>
+}

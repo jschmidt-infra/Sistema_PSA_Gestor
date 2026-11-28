@@ -70,7 +70,6 @@ export const MENU: GrupoMenu[] = [
         rotulo: 'Pagamentos',
         rota: '/financeiro/pagamentos',
         perfis: ['GESTOR'],
-        emConstrucao: true,
       },
     ],
   },
