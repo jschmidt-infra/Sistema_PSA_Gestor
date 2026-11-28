@@ -32,13 +32,11 @@ export const MENU: GrupoMenu[] = [
         rotulo: 'Parâmetros dos projetos',
         rota: '/parametros',
         perfis: ['ADMINISTRADOR'],
-        emConstrucao: true,
       },
       {
         rotulo: 'Avisos de vencimento',
         rota: '/configuracoes/vencimento',
         perfis: ['ADMINISTRADOR'],
-        emConstrucao: true,
       },
     ],
   },

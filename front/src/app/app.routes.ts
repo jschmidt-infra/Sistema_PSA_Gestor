@@ -60,9 +60,20 @@ export const routes: Routes = [
           import('./features/cadastros/cadastros.routes').then((m) => m.PROPRIEDADES_ROUTES),
       },
 
-      // configuracao, contratos, financeiro e consultas: próximas etapas
-      emConstrucao('parametros', 'Parâmetros dos projetos', 'ADMINISTRADOR'),
-      emConstrucao('configuracoes/vencimento', 'Avisos de vencimento', 'ADMINISTRADOR'),
+      // contratos, financeiro e consultas: próximas etapas
+      // configuracao
+      {
+        path: 'parametros',
+        canActivate: [perfilGuard('ADMINISTRADOR')],
+        loadComponent: () => import('./features/configuracao/parametros').then((m) => m.Parametros),
+      },
+      {
+        path: 'configuracoes/vencimento',
+        canActivate: [perfilGuard('ADMINISTRADOR')],
+        loadComponent: () =>
+          import('./features/configuracao/avisos-vencimento').then((m) => m.AvisosVencimento),
+      },
+
       emConstrucao('contratos', 'Contratos', 'GESTOR', 'TECNICO'),
       emConstrucao('financeiro/saldo', 'Saldo e conferência', 'GESTOR'),
       emConstrucao('financeiro/aportes', 'Aportes', 'GESTOR'),
