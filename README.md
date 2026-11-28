@@ -288,7 +288,7 @@ Os guias de cada módulo complementam esses documentos:
 
 - Implementadas todas as telas da Entrega 4 (TL01–TL12): acesso, cadastros, parâmetros e avisos, diagnóstico com salvamento progressivo, cálculo do PSA e croquis, contratos com assinatura simulada e aprovação com reserva, saldo e aportes, pagamentos idempotentes, relatório, indicadores e histórico do produtor.
 - A API ganhou `GET /api/v1/diagnosticos/{id}/calculos` para listar os cálculos de um diagnóstico.
-- A validação manual segue `front/TESTES_MANUAIS.md`.
+- A validação manual segue `testes/TESTES_MANUAIS.md`.
 
 ### Pendências externas
 
@@ -298,7 +298,7 @@ Os guias de cada módulo complementam esses documentos:
 
 ### Próximas etapas
 
-1. Executar os testes manuais das telas e do fluxo completo (`front/TESTES_MANUAIS.md`).
+1. Executar os testes manuais das telas e do fluxo completo (`testes/TESTES_MANUAIS.md`).
 2. Criar a infraestrutura em `vps/`: Docker Compose, Nginx estático, proxy e backups.
 3. Publicar e homologar o protótipo na VPS.
 4. Executar os testes de sistema e aceitação e atualizar as evidências.

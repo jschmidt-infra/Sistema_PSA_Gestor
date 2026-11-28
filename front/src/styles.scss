@@ -192,7 +192,7 @@ h2 {
     font-size: 0.9rem;
   }
 
-  input,
+  input:not([type='checkbox'], [type='radio']),
   select,
   textarea {
     width: 100%;
@@ -219,6 +219,31 @@ h2 {
   .ajuda {
     font-size: 0.8rem;
     color: var(--texto-suave);
+  }
+
+  /* Caixa de seleção com o texto ao lado, na altura de um campo de texto. */
+  label.marcacao {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.5rem;
+    font-weight: 600;
+    font-size: 0.9rem;
+    cursor: pointer;
+
+    input {
+      flex: none;
+      width: 1.1rem;
+      height: 1.1rem;
+      margin: 0;
+      accent-color: var(--primaria);
+      cursor: inherit;
+    }
+  }
+
+  /* Na grade do formulário, alinha a caixa com a linha dos campos vizinhos. */
+  &:has(> label.marcacao:first-child) {
+    justify-content: flex-end;
   }
 
   .erro-campo {
@@ -275,7 +300,7 @@ table.tabela {
   th,
   td {
     text-align: left;
-    padding: 0.6rem 0.75rem;
+    padding: 0.65rem 1rem;
     border-bottom: 1px solid var(--borda);
     vertical-align: top;
   }
@@ -286,6 +311,11 @@ table.tabela {
     letter-spacing: 0.04em;
     color: var(--texto-suave);
     background: var(--fundo);
+    white-space: nowrap;
+  }
+
+  td.numero {
+    white-space: nowrap;
   }
 
   .numero {

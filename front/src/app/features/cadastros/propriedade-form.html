@@ -88,9 +88,23 @@
         @if (possuiCar()) {
           <div class="campo">
             <label for="carNumero" class="obrigatorio">Número do CAR</label>
-            <input id="carNumero" formControlName="carNumero" maxlength="100" />
-            @if (form.controls.carNumero.touched && form.controls.carNumero.invalid) {
-              <span class="erro-campo">Informe o número do CAR.</span>
+            <input
+              id="carNumero"
+              formControlName="carNumero"
+              appMascara="car"
+              autocapitalize="characters"
+              spellcheck="false"
+              placeholder="UF-0000000-…"
+            />
+            <span class="ajuda"
+              >Como no recibo do SICAR: UF, código do município e 32 caracteres.</span
+            >
+            @if (form.controls.carNumero.touched && form.controls.carNumero.errors; as e) {
+              <span class="erro-campo">{{
+                e['required']
+                  ? 'Informe o número do CAR.'
+                  : 'Número incompleto ou fora do formato UF-0000000-XXXX….'
+              }}</span>
             }
           </div>
         }

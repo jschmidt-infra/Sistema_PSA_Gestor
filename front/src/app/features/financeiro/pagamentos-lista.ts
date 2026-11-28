@@ -77,7 +77,7 @@ import { FinanceiroService } from './financeiro.service';
           <p class="vazio">Nenhum pagamento encontrado para o recorte selecionado.</p>
         } @else {
           <div class="tabela-envoltorio">
-            <table>
+            <table class="tabela">
               <thead>
                 <tr>
                   <th>Data</th>

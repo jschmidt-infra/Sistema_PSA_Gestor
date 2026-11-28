@@ -6,6 +6,7 @@ import { FalhaExibivel, interpretarErro } from '../../core/api/erros';
 import { AuthService } from '../../core/auth/auth.service';
 import { formatarArea, somenteDigitos, vazioParaNulo } from '../../shared/formatos';
 import { idOpcional } from '../../shared/rotas';
+import { Mascara, telefoneValido } from '../../shared/mascaras';
 import { MensagemErro } from '../../shared/ui/mensagem-erro';
 import { Propriedade } from './cadastros.modelos';
 import { CadastrosService } from './cadastros.service';
@@ -19,7 +20,7 @@ const DOCUMENTO = /^(\d{11}|\d{14}|\d{3}\.\d{3}\.\d{3}-\d{2}|\d{2}\.\d{3}\.\d{3}
  */
 @Component({
   selector: 'app-produtor-form',
-  imports: [ReactiveFormsModule, RouterLink, MensagemErro],
+  imports: [ReactiveFormsModule, RouterLink, MensagemErro, Mascara],
   templateUrl: './produtor-form.html',
 })
 export class ProdutorForm {
@@ -37,7 +38,7 @@ export class ProdutorForm {
     nome: ['', [Validators.required, Validators.maxLength(150)]],
     documento: ['', Validators.pattern(DOCUMENTO)],
     endereco: ['', Validators.maxLength(255)],
-    telefone: ['', Validators.maxLength(30)],
+    telefone: ['', [Validators.maxLength(30), telefoneValido]],
     email: ['', [Validators.email, Validators.maxLength(254)]],
   });
 

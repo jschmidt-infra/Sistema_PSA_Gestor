@@ -65,7 +65,7 @@ import { NOMES_INCONSISTENCIA, semMovimentacao } from './financeiro.regras';
       @if (s.inconsistencias.length) {
         <h3>Ocorrências ({{ s.quantidadeInconsistencias }})</h3>
         <div class="tabela-envoltorio">
-          <table>
+          <table class="tabela">
             <thead>
               <tr>
                 <th>Ocorrência</th>

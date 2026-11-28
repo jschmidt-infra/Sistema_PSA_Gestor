@@ -29,7 +29,13 @@
         </div>
         <div class="campo">
           <label for="documento">CPF ou CNPJ</label>
-          <input id="documento" formControlName="documento" inputmode="numeric" />
+          <input
+            id="documento"
+            formControlName="documento"
+            appMascara="cpfCnpj"
+            inputmode="numeric"
+            autocomplete="off"
+          />
           <span class="ajuda">Pode ser informado depois, mas é exigido para o contrato.</span>
           @if (form.controls.documento.touched && form.controls.documento.invalid) {
             <span class="erro-campo">Use 11 dígitos (CPF) ou 14 dígitos (CNPJ).</span>
@@ -37,7 +43,17 @@
         </div>
         <div class="campo">
           <label for="telefone">Telefone</label>
-          <input id="telefone" type="tel" formControlName="telefone" maxlength="30" />
+          <input
+            id="telefone"
+            type="tel"
+            formControlName="telefone"
+            appMascara="telefone"
+            autocomplete="tel-national"
+            placeholder="(51) 99999-9999"
+          />
+          @if (form.controls.telefone.touched && form.controls.telefone.invalid) {
+            <span class="erro-campo">Informe o DDD e o número, com 10 ou 11 dígitos.</span>
+          }
         </div>
         <div class="campo">
           <label for="email">E-mail</label>

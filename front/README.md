@@ -4,7 +4,7 @@ Interface web responsiva do PSA Gestor, em Angular 21. Ela consome a API REST em
 
 ## Estado atual
 
-Todas as telas especificadas na Entrega 4 (TL01–TL12) estão implementadas. A validação no navegador e a aceitação seguem o [roteiro de testes](TESTES_MANUAIS.md).
+Todas as telas especificadas na Entrega 4 (TL01–TL12) estão implementadas. A validação no navegador e a aceitação seguem o [roteiro de testes](../testes/TESTES_MANUAIS.md).
 
 | Área | Telas | Entrega 4 |
 | --- | --- | --- |
@@ -96,6 +96,6 @@ Segue `api/docs/AUTENTICACAO_FRONTEND.md`:
 
 ## Próximos passos sugeridos
 
-1. Executar o [roteiro de testes](TESTES_MANUAIS.md) nos quatro perfis, em computador e celular.
+1. Executar o [roteiro de testes](../testes/TESTES_MANUAIS.md) nos quatro perfis, em computador e celular.
 2. Dockerfile do Nginx estático e configuração do proxy na VPS.
 3. Testes de ponta a ponta automatizados (Playwright), a partir do roteiro manual.

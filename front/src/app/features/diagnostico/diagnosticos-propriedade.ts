@@ -71,7 +71,7 @@ import { DiagnosticoService } from './diagnostico.service';
         <p class="vazio">Nenhum diagnóstico registrado para esta propriedade.</p>
       } @else {
         <div class="tabela-envoltorio">
-          <table>
+          <table class="tabela">
             <thead>
               <tr>
                 <th>Data da visita</th>

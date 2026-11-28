@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Cria as contas de técnico e gestor usadas no roteiro de testes manuais
-# (front/TESTES_MANUAIS.md), pela API local e com a sessão do administrador.
+# (testes/TESTES_MANUAIS.md), pela API local e com a sessão do administrador.
 # Uso: scripts/preparar-contas-teste.sh [URL da API, padrão http://127.0.0.1:8080]
 # As senhas geradas ficam em tmp/contas-teste.txt (ignorado pelo Git, permissão 600).
 set -euo pipefail

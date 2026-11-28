@@ -147,9 +147,16 @@
             das alternativas vão de 0 a 1, com até 6 casas decimais.
           </p>
 
+          <p class="visualmente-oculto" aria-live="polite">{{ anuncio() }}</p>
           <div formArrayName="grupos">
             @for (g of grupos.controls; track g; let gi = $index) {
-              <div class="grupo" [formGroupName]="gi">
+              <div
+                class="grupo"
+                [formGroupName]="gi"
+                [class.alvo-arraste]="arrastando() && alvo()?.gi === gi"
+                (dragover)="sobreGrupo($event, gi)"
+                (drop)="soltar($event)"
+              >
                 <div class="titulo-bloco">
                   <h4>Grupo {{ gi + 1 }}</h4>
                   <div class="acoes" style="margin: 0">
@@ -196,10 +203,45 @@
 
                 <div formArrayName="perguntas">
                   @for (p of perguntas(g).controls; track p; let pi = $index) {
-                    <div class="pergunta" [formGroupName]="pi">
+                    <div
+                      class="pergunta"
+                      [formGroupName]="pi"
+                      [class.arrastada]="arrastando()?.gi === gi && arrastando()?.pi === pi"
+                      [class.soltar-antes]="alvo()?.gi === gi && alvo()?.pi === pi"
+                      [class.soltar-depois]="
+                        alvo()?.gi === gi && alvo()?.pi === pi + 1 && pi === perguntas(g).length - 1
+                      "
+                      (dragover)="sobrePergunta($event, gi, pi)"
+                    >
                       <div class="titulo-bloco">
-                        <strong>Pergunta {{ pi + 1 }}</strong>
+                        <strong>
+                          <span
+                            class="alca"
+                            draggable="true"
+                            aria-hidden="true"
+                            title="Arraste para mover a pergunta, inclusive para outro grupo"
+                            (dragstart)="iniciarArraste($event, gi, pi)"
+                            (dragend)="encerrarArraste()"
+                            >⠿</span
+                          >
+                          Pergunta {{ pi + 1 }}
+                        </strong>
                         <div class="acoes" style="margin: 0">
+                          @if (grupos.length > 1) {
+                            <label class="mover-grupo" [for]="'g' + gi + 'p' + pi + '-grupo'">
+                              Grupo
+                              <select
+                                [id]="'g' + gi + 'p' + pi + '-grupo'"
+                                (change)="escolherGrupo(gi, pi, $any($event.target))"
+                              >
+                                @for (o of grupos.controls; track o; let oi = $index) {
+                                  <option [value]="oi" [selected]="oi === gi">
+                                    {{ oi + 1 }}{{ o.value.nome ? ' — ' + o.value.nome : '' }}
+                                  </option>
+                                }
+                              </select>
+                            </label>
+                          }
                           <button
                             type="button"
                             class="botao secundario pequeno"
@@ -265,7 +307,7 @@
                           }
                         </div>
                         <div class="campo">
-                          <label>
+                          <label class="marcacao">
                             <input type="checkbox" formControlName="obrigatoria" />
                             Resposta obrigatória
                           </label>

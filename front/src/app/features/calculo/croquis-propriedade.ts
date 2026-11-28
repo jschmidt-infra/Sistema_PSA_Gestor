@@ -124,7 +124,7 @@ const MENSAGENS_ARQUIVO = {
         <p class="vazio">Nenhum croqui registrado. O croqui é obrigatório para gerar o contrato.</p>
       } @else {
         <div class="tabela-envoltorio">
-          <table>
+          <table class="tabela">
             <thead>
               <tr>
                 <th>Arquivo</th>

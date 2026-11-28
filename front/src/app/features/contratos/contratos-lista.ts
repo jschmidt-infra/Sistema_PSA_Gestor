@@ -89,7 +89,7 @@ import { ContratosService } from './contratos.service';
           <p class="vazio">Nenhum contrato encontrado para o recorte selecionado.</p>
         } @else {
           <div class="tabela-envoltorio">
-            <table>
+            <table class="tabela">
               <thead>
                 <tr>
                   <th>Número</th>

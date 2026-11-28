@@ -47,7 +47,7 @@ import { FiltrosConsultaForm } from './filtros-consulta';
           <p class="vazio">Não há registros para o recorte selecionado.</p>
         } @else {
           <div class="tabela-envoltorio">
-            <table>
+            <table class="tabela">
               <thead>
                 <tr>
                   <th>Data</th>

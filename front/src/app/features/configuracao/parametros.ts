@@ -122,6 +122,45 @@ function paraCampo(valor: string | null): string {
     .resumo-pesos {
       font-weight: 600;
     }
+    .grupo.alvo-arraste {
+      border-color: var(--primaria);
+      background: var(--primaria-clara);
+    }
+    .pergunta.soltar-antes {
+      box-shadow: 0 -3px 0 var(--primaria);
+    }
+    .pergunta.soltar-depois {
+      box-shadow: 0 3px 0 var(--primaria);
+    }
+    .pergunta.arrastada {
+      opacity: 0.5;
+    }
+    .alca {
+      cursor: grab;
+      user-select: none;
+      padding: 0 0.35rem;
+      font-size: 1.2rem;
+      line-height: 1;
+      color: var(--texto-suave);
+    }
+    .alca:active {
+      cursor: grabbing;
+    }
+    .mover-grupo {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.85rem;
+    }
+    .mover-grupo select {
+      min-height: 2rem;
+      max-width: 14rem;
+      padding: 0.2rem 0.4rem;
+      border: 1px solid var(--borda);
+      border-radius: var(--raio);
+      background: var(--superficie);
+      font: inherit;
+    }
   `,
 })
 export class Parametros implements ComAlteracoesPendentes {
@@ -163,6 +202,12 @@ export class Parametros implements ComAlteracoesPendentes {
   protected readonly falha = signal<FalhaExibivel | null>(null);
   protected readonly mensagem = signal<string | null>(null);
   protected readonly errosQuestionario = signal<string[]>([]);
+  /** Aviso para leitores de tela depois de mover uma pergunta de grupo. */
+  protected readonly anuncio = signal('');
+
+  /** Pergunta sendo arrastada e o ponto de inserção sob o cursor. */
+  protected readonly arrastando = signal<{ gi: number; pi: number } | null>(null);
+  protected readonly alvo = signal<{ gi: number; pi: number } | null>(null);
 
   protected readonly form = this.fb.group({
     valorHectare: ['', [Validators.required, valorHectareValido]],
@@ -353,6 +398,88 @@ export class Parametros implements ComAlteracoesPendentes {
     lista.removeAt(indice, { emitEvent: false });
     lista.insert(destino, item);
     this.form.markAsDirty();
+  }
+
+  /**
+   * Move a pergunta para outro grupo (ou outra posição do mesmo), na posição
+   * `destinoPi` contada antes da remoção. A pergunta mantém id, peso e alternativas.
+   */
+  protected moverPergunta(gi: number, pi: number, destinoGi: number, destinoPi: number): void {
+    const origem = this.perguntas(this.grupos.at(gi));
+    const destino = this.perguntas(this.grupos.at(destinoGi));
+    let indice = destinoPi;
+    if (origem === destino && pi < destinoPi) indice--;
+    indice = Math.max(0, Math.min(indice, destino.length - (origem === destino ? 1 : 0)));
+    if (origem === destino && indice === pi) return;
+
+    const item = origem.at(pi);
+    origem.removeAt(pi, { emitEvent: false });
+    destino.insert(indice, item);
+    origem.updateValueAndValidity();
+    this.form.markAsDirty();
+
+    const nome = (this.grupos.at(destinoGi).value.nome as string)?.trim();
+    this.anuncio.set(
+      `Pergunta movida para o grupo ${destinoGi + 1}${nome ? ` (${nome})` : ''}, posição ${indice + 1}.`,
+    );
+  }
+
+  /** Alternativa ao arraste, pelo seletor: leva a pergunta para o fim do grupo escolhido. */
+  protected escolherGrupo(gi: number, pi: number, select: HTMLSelectElement): void {
+    const destinoGi = Number(select.value);
+    if (destinoGi === gi) return;
+    const destinoPi = this.perguntas(this.grupos.at(destinoGi)).length;
+    this.moverPergunta(gi, pi, destinoGi, destinoPi);
+    this.focar(`#g${destinoGi}p${destinoPi}-grupo`);
+  }
+
+  // Arrastar e soltar (HTML nativo). Teclado e telas de toque usam o seletor de grupo.
+
+  protected iniciarArraste(evento: DragEvent, gi: number, pi: number): void {
+    const cartao = (evento.target as HTMLElement).closest<HTMLElement>('.pergunta');
+    if (evento.dataTransfer) {
+      evento.dataTransfer.effectAllowed = 'move';
+      evento.dataTransfer.setData('text/plain', `pergunta ${gi}-${pi}`);
+      if (cartao) evento.dataTransfer.setDragImage(cartao, 24, 24);
+    }
+    this.arrastando.set({ gi, pi });
+  }
+
+  /** Sobre uma pergunta: insere antes ou depois conforme a metade em que está o cursor. */
+  protected sobrePergunta(evento: DragEvent, gi: number, pi: number): void {
+    if (!this.arrastando()) return;
+    evento.preventDefault();
+    evento.stopPropagation();
+    const caixa = (evento.currentTarget as HTMLElement).getBoundingClientRect();
+    const depois = evento.clientY > caixa.top + caixa.height / 2;
+    this.definirAlvo(gi, depois ? pi + 1 : pi);
+  }
+
+  /** Sobre o grupo, fora das perguntas: insere no fim. */
+  protected sobreGrupo(evento: DragEvent, gi: number): void {
+    if (!this.arrastando()) return;
+    evento.preventDefault();
+    const a = this.alvo();
+    if (a?.gi !== gi) this.definirAlvo(gi, this.perguntas(this.grupos.at(gi)).length);
+  }
+
+  private definirAlvo(gi: number, pi: number): void {
+    const a = this.alvo();
+    if (a?.gi !== gi || a.pi !== pi) this.alvo.set({ gi, pi });
+  }
+
+  protected soltar(evento: DragEvent): void {
+    const de = this.arrastando();
+    const para = this.alvo();
+    if (!de || !para) return;
+    evento.preventDefault();
+    this.encerrarArraste();
+    this.moverPergunta(de.gi, de.pi, para.gi, para.pi);
+  }
+
+  protected encerrarArraste(): void {
+    this.arrastando.set(null);
+    this.alvo.set(null);
   }
 
   private montarEntrada(): ParametrosEntrada {
