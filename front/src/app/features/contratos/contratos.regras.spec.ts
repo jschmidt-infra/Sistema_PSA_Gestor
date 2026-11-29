@@ -2,7 +2,7 @@ import { avisoVencimento, exercicioInicial, vigenciaValida } from './contratos.r
 
 describe('aviso de vencimento (RN21)', () => {
   it('usa a classificação da API, com singular e plural', () => {
-    expect(avisoVencimento('VENCIDO', -3)).toEqual({ texto: 'Vencido há 3 dias', tom: 'inativo' });
+    expect(avisoVencimento('VENCIDO', -3)).toEqual({ texto: 'Vencido há 3 dias', tom: 'perigo' });
     expect(avisoVencimento('VENCIDO', -1)?.texto).toBe('Vencido há 1 dia');
     expect(avisoVencimento('VENCE_HOJE', 0)?.texto).toBe('Vence hoje');
     expect(avisoVencimento('PROXIMO_DO_VENCIMENTO', 30)?.texto).toBe('Vence em 30 dias');

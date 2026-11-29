@@ -31,6 +31,7 @@
           <span
             class="selo"
             [class.ok]="d.status === 'CONCLUIDO'"
+            [class.info]="d.status === 'RASCUNHO'"
             [class.alerta]="d.status === 'EM_CORRECAO'"
             >{{ nomesStatus[d.status] }}</span
           >
@@ -191,7 +192,7 @@
               <span class="ajuda">Obrigatória</span>
             }
             @if (naoSalvas().has(p.id) && fila.estado() === 'erro') {
-              <span class="selo inativo">Não salvo</span>
+              <span class="selo perigo">Não salvo</span>
             }
             @if (!p.obrigatoria && respostas().has(p.id) && podeResponder()) {
               <button type="button" class="botao secundario pequeno" (click)="escolher(p.id, null)">

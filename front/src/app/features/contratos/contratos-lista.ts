@@ -112,9 +112,12 @@ import { ContratosService } from './contratos.service';
                       {{ formatarData(c.inicio) }} a {{ formatarData(c.fim) }}
                     </td>
                     <td data-rotulo="Situação">
-                      <span class="selo" [class.ok]="c.status === 'APROVADO'">{{
-                        nomesStatus[c.status]
-                      }}</span>
+                      <span
+                        class="selo"
+                        [class.ok]="c.status === 'APROVADO'"
+                        [class.info]="c.status === 'RASCUNHO'"
+                        >{{ nomesStatus[c.status] }}</span
+                      >
                     </td>
                     <td data-rotulo="Aviso">
                       @if (aviso(c); as a) {

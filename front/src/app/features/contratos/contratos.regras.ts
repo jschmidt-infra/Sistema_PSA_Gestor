@@ -5,8 +5,8 @@ import { SituacaoVencimento } from './contratos.modelos';
 
 export interface AvisoVencimento {
   texto: string;
-  /** Classe do selo: alerta, inativo (vencido) ou ok. */
-  tom: 'alerta' | 'inativo' | 'ok';
+  /** Classe do selo: alerta, perigo (vencido) ou ok. */
+  tom: 'alerta' | 'perigo' | 'ok';
 }
 
 /** Texto sugerido em ALERTAS_VENCIMENTO.md; rascunhos não têm aviso. */
@@ -18,7 +18,7 @@ export function avisoVencimento(
   const plural = n === 1 ? 'dia' : 'dias';
   switch (situacao) {
     case 'VENCIDO':
-      return { texto: `Vencido há ${n} ${plural}`, tom: 'inativo' };
+      return { texto: `Vencido há ${n} ${plural}`, tom: 'perigo' };
     case 'VENCE_HOJE':
       return { texto: 'Vence hoje', tom: 'alerta' };
     case 'PROXIMO_DO_VENCIMENTO':

@@ -41,7 +41,7 @@
               <td data-rotulo="Tipo">{{ nomesTipo[f.tipo] }}</td>
               <td data-rotulo="Proteção">{{ nomesProtecao[f.protecao] }}</td>
               <td data-rotulo="Situação">
-                <span class="selo" [class.ok]="f.ativo" [class.inativo]="!f.ativo">
+                <span class="selo" [class.ok]="f.ativo" [class.perigo]="!f.ativo">
                   {{ f.ativo ? 'Ativa' : 'Inativa' }}
                 </span>
               </td>

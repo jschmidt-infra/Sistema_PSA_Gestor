@@ -91,6 +91,7 @@ import { DiagnosticoService } from './diagnostico.service';
                     <span
                       class="selo"
                       [class.ok]="d.status === 'CONCLUIDO'"
+                      [class.info]="d.status === 'RASCUNHO'"
                       [class.alerta]="d.status === 'EM_CORRECAO'"
                     >
                       {{ nomesStatus[d.status] }}
