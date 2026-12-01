@@ -209,8 +209,8 @@ A VPS executará backend, frontend, MariaDB, Redis e Nginx Proxy Manager em cont
 
 | Finalidade | Endereço previsto |
 | --- | --- |
-| Aplicação web | `https://psagestor.duckdns.org` |
-| Acesso técnico à API | `https://api-psagestor.duckdns.org` |
+| Aplicação web | `https://psagestor.josueschmidt.com.br` |
+| Acesso técnico à API | `https://api-josueschmidt.com.br` |
 
 O navegador acessará a API por `/api/v1` no domínio do frontend, com encaminhamento pelo Nginx Proxy Manager.
 
