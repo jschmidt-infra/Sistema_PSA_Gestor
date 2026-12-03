@@ -211,6 +211,12 @@
   },
   {
     "metodo": "GET",
+    "rota": "/api/v1/diagnosticos/{id}/calculos",
+    "perfis": "GTP",
+    "corpo": ""
+  },
+  {
+    "metodo": "GET",
     "rota": "/api/v1/calculos/{id}",
     "perfis": "GTP",
     "corpo": ""

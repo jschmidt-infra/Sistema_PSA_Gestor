@@ -1,6 +1,7 @@
 package br.unisc.psagestor.diagnostico.repository;
 
 import br.unisc.psagestor.cadastros.repository.PropriedadeRepository;
+import br.unisc.psagestor.calculo.model.CalculoPsa;
 import br.unisc.psagestor.calculo.repository.CalculoPsaRepository;
 import br.unisc.psagestor.comum.api.Dados;
 import br.unisc.psagestor.comum.repository.Paginas;
@@ -33,6 +34,15 @@ public class DiagnosticoConsultaRepository {
 
     public Object buscar(long id) {
         return Dados.saida(diagnosticoRepo.obterMapa(id));
+    }
+
+    /** Cálculos do diagnóstico, mais recentes primeiro; o histórico não é alterado. */
+    public Object calculos(long diagnostico, int page, int size) {
+        return Paginas.saida(
+                calculoPsaRepo.findAll(
+                        (r, q, b) -> b.equal(r.get("diagnosticoId"), diagnostico),
+                        Paginas.pedido(page, size)),
+                CalculoPsa::dados);
     }
 
     public Object calculo(long id) {

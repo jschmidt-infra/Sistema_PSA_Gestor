@@ -30,6 +30,32 @@ O provisionamento não altera a senha de uma conta já existente. A senha deve c
 
 Os logs aparecem no terminal. Para encerrar a API, pressione Ctrl+C. O banco e seu volume continuam sob gerenciamento do Portainer. Reiniciar ou reconstruir a API preserva os dados do MariaDB, mas encerra as sessões HTTP.
 
+## Linux e macOS
+
+`docker-compose.dev.yml` sobe MariaDB 13.0.2 e Redis 8.2.2 publicados somente em `127.0.0.1` (portas 3306 e 6379), com volume persistente para o banco. O Redis segue o ADR-004: 32 MiB, `allkeys-lru`, sem persistência.
+
+1. Copie `.env.example` para `.env` e preencha `DB_PASSWORD`, `DB_ROOT_PASSWORD` e `REDIS_PASSWORD`.
+2. Copie `config/application-local.example.yml` para `config/application-local.yml`, com as mesmas senhas de `DB_PASSWORD` e `REDIS_PASSWORD`.
+3. Execute, na pasta `api/`:
+
+```bash
+docker compose -f docker-compose.dev.yml up -d --wait
+export JAVA_HOME=/caminho/do/jdk-25
+
+# Testa em um MariaDB descartável (não usa o banco do compose) e gera o jar.
+scripts/testar-mariadb.sh
+
+# Primeira execução: solicita nome, e-mail e senha do administrador.
+scripts/iniciar-api-local.sh --criar-administrador
+
+# Execuções seguintes:
+scripts/iniciar-api-local.sh
+```
+
+Para encerrar os serviços, use `docker compose -f docker-compose.dev.yml down`. Com a opção `-v`, o volume do banco também é apagado.
+
+O script usa o R2 quando existe `config/application-r2-local.yml`. Sem esse arquivo, grava os arquivos em `./data/arquivos`, pelo perfil `arquivos-local`, ignorado pelo Git. Para forçar a escolha, use `ARMAZENAMENTO=r2` ou `ARMAZENAMENTO=local`.
+
 ## Dados e perfis
 
 O banco H2 anterior foi descontinuado; suas contas não são migradas. Crie o administrador no MariaDB. O Flyway cria e versiona as tabelas; o Hibernate somente valida o esquema.
@@ -37,6 +63,7 @@ O banco H2 anterior foi descontinuado; suas contas não são migradas. Crie o ad
 - `local`: HTTP local, Swagger e migrações habilitados.
 - `demonstracao`: referências fictícias e metodologia demonstrativa, enquanto questionário e pesos oficiais estão pendentes.
 - `r2,r2-local`: arquivos privados no Cloudflare R2; referências no MariaDB.
+- `arquivos-local`: arquivos em disco local (`app.storage.directory`, padrão `./data/arquivos`), para desenvolvimento sem R2. Não tem efeito em `prod`, que recusa esse perfil, e é ignorado quando `r2` também está ativo.
 - `test`: somente testes automatizados, com arquivos locais temporários e banco isolado.
 
 O Redis local está ativado em `127.0.0.1:6379`, com senha no arquivo privado `config/application-local.yml`. Nenhum serviço da VPS é acessado. Consulte [Redis local](REDIS_LOCAL.md) para testar e entender o cache.

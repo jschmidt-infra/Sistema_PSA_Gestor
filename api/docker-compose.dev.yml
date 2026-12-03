@@ -1,0 +1,50 @@
+# Serviços de apoio para desenvolvimento local: MariaDB e Redis.
+# A API roda fora do Docker (scripts/iniciar-api-local.sh) e acessa 127.0.0.1.
+# Senhas vêm do arquivo .env desta pasta (ignorado pelo Git); modelo em .env.example.
+#
+#   docker compose -f docker-compose.dev.yml up -d
+#   docker compose -f docker-compose.dev.yml down        # mantém os dados
+#   docker compose -f docker-compose.dev.yml down -v     # apaga os dados
+name: psa-gestor-dev
+
+services:
+  mariadb:
+    image: mariadb:13.0.2
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?Defina DB_ROOT_PASSWORD no .env}
+      MARIADB_DATABASE: psa_gestor
+      MARIADB_USER: psa_app
+      MARIADB_PASSWORD: ${DB_PASSWORD:?Defina DB_PASSWORD no .env}
+    ports:
+      - "127.0.0.1:3306:3306"
+    volumes:
+      - mariadb-dados:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  # Cache descartável (Arquitetura, ADR-004): 32 MiB, allkeys-lru, sem persistência.
+  redis:
+    image: redis:8.2.2-alpine
+    restart: unless-stopped
+    command:
+      - redis-server
+      - --requirepass
+      - ${REDIS_PASSWORD:?Defina REDIS_PASSWORD no .env}
+      - --maxmemory
+      - 32mb
+      - --maxmemory-policy
+      - allkeys-lru
+      - --save
+      - ""
+      - --appendonly
+      - "no"
+    ports:
+      - "127.0.0.1:6379:6379"
+    mem_limit: 64m
+
+volumes:
+  mariadb-dados:

@@ -11,7 +11,7 @@ public class AmbienteSeguro {
     ApplicationRunner validarAmbiente(Environment env) {
         return args -> {
             if (env.matchesProfiles("prod")
-                    && (env.matchesProfiles("test", "demonstracao")
+                    && (env.matchesProfiles("test", "demonstracao", "arquivos-local")
                             || !env.getProperty("spring.datasource.url", "")
                                     .startsWith("jdbc:mariadb:")))
                 throw new IllegalStateException(

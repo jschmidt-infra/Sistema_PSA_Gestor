@@ -1,0 +1,428 @@
+<div class="cabecalho-pagina">
+  <div>
+    <div class="migalhas">Administração ›</div>
+    <h1>Parâmetros dos projetos</h1>
+  </div>
+</div>
+
+<app-mensagem-erro [falha]="falhaProjetos()" />
+
+<div class="cartao">
+  <div class="formulario">
+    <div class="campo">
+      <label for="projeto" class="obrigatorio">Projeto</label>
+      <select
+        id="projeto"
+        [disabled]="projetos() === undefined || salvando()"
+        (change)="trocarProjeto($any($event.target))"
+      >
+        <option value="" [selected]="projetoId() === null">
+          {{ projetos() === undefined ? 'Carregando…' : 'Selecione…' }}
+        </option>
+        @for (p of projetos() ?? []; track p.id) {
+          <option [value]="p.id" [selected]="p.id === projetoId()">{{ p.nome }}</option>
+        }
+      </select>
+      @if (projetos()?.length === 0 && !falhaProjetos()) {
+        <span class="ajuda"
+          >Nenhum projeto ativo. Os projetos são carregados pela administração.</span
+        >
+      }
+    </div>
+  </div>
+</div>
+
+@if (projetoId() !== null) {
+  @if (carregando()) {
+    <p class="vazio" role="status">Carregando parâmetros…</p>
+  } @else {
+    @if (mensagem()) {
+      <div id="mensagem-sucesso" class="aviso sucesso" role="status">{{ mensagem() }}</div>
+    }
+    <app-mensagem-erro [falha]="falha()" />
+
+    <div class="cartao">
+      <h2>Versão vigente</h2>
+      @if (atual(); as a) {
+        <dl class="detalhes">
+          <div>
+            <dt>Versão</dt>
+            <dd>{{ a.versao }}</dd>
+          </div>
+          <div>
+            <dt>Valor da terra</dt>
+            <dd>{{ formatarMoeda(a.valorHectare) }}/ha</dd>
+          </div>
+          <div>
+            <dt>Percentual</dt>
+            <dd>{{ percentualAtual() }}%</dd>
+          </div>
+          <div>
+            <dt>Metodologia</dt>
+            <dd>{{ nomesMetodologia[metodologiaAtual()!] }}</dd>
+          </div>
+          <div>
+            <dt>Registrada em</dt>
+            <dd>{{ formatarInstante(a.criadoEm) }}</dd>
+          </div>
+        </dl>
+        <p class="ajuda">
+          Versões anteriores não são alteradas. Diagnósticos e cálculos já registrados continuam com
+          a versão que utilizaram.
+        </p>
+      } @else {
+        <p class="ajuda">
+          Este projeto ainda não tem parâmetros. Sem eles não é possível calcular o PSA.
+        </p>
+      }
+    </div>
+
+    <form class="cartao" [formGroup]="form" (ngSubmit)="salvar()" novalidate>
+      <h2>Nova versão</h2>
+
+      @if (metodologia() === 'PENDENTE') {
+        <div class="aviso alerta" role="note">
+          <strong>Metodologia pendente: a apuração do diagnóstico fica bloqueada.</strong>
+          Salve apenas os valores monetários até que o questionário e os pesos oficiais sejam
+          definidos.
+        </div>
+      } @else {
+        <div class="aviso alerta" role="note">
+          <strong>Perguntas e pesos demonstrativos — não representam a metodologia oficial.</strong>
+          A API só aceita esta opção nos ambientes de demonstração e teste.
+        </div>
+      }
+
+      <div class="formulario">
+        <div class="campo">
+          <label for="valorHectare" class="obrigatorio">Valor da terra (R$/ha)</label>
+          <input
+            id="valorHectare"
+            formControlName="valorHectare"
+            inputmode="decimal"
+            aria-describedby="ajuda-valor"
+          />
+          <span id="ajuda-valor" class="ajuda">Valor positivo, até 2 casas decimais.</span>
+          @if (form.controls.valorHectare.touched && form.controls.valorHectare.invalid) {
+            <span class="erro-campo">Informe um valor maior que zero, por exemplo 20000,00.</span>
+          }
+        </div>
+        <div class="campo">
+          <label for="percentual" class="obrigatorio">Percentual (%)</label>
+          <input
+            id="percentual"
+            formControlName="percentual"
+            inputmode="decimal"
+            aria-describedby="ajuda-percentual"
+          />
+          <span id="ajuda-percentual" class="ajuda"
+            >Entre 0 e 100, até 4 casas decimais. 4 corresponde a 4%. Percentual zero gera valor
+            anual zero e impede a aprovação de contratos.</span
+          >
+          @if (form.controls.percentual.touched && form.controls.percentual.invalid) {
+            <span class="erro-campo">Informe um percentual entre 0 e 100.</span>
+          }
+        </div>
+        <div class="campo">
+          <label for="metodologia" class="obrigatorio">Metodologia</label>
+          <select id="metodologia" formControlName="metodologia">
+            @for (m of metodologias; track m) {
+              <option [ngValue]="m">{{ nomesMetodologia[m] }}</option>
+            }
+          </select>
+        </div>
+      </div>
+
+      @if (metodologia() !== 'PENDENTE') {
+        <section aria-labelledby="titulo-questionario">
+          <div class="titulo-bloco" style="margin-top: 1.5rem">
+            <h3 id="titulo-questionario">Questionário por grupos de indicadores</h3>
+            <span class="resumo-pesos" aria-live="polite">
+              {{ totalPerguntas() }} de {{ limites.perguntas }} perguntas · soma dos pesos:
+              {{ somaAtualPesos() }} (deve ser 1)
+            </span>
+          </div>
+          <p class="ajuda">
+            A ordem dos grupos e das perguntas é a ordem apresentada no diagnóstico. Pesos e valores
+            das alternativas vão de 0 a 1, com até 6 casas decimais.
+          </p>
+
+          <p class="visualmente-oculto" aria-live="polite">{{ anuncio() }}</p>
+          <div formArrayName="grupos">
+            @for (g of grupos.controls; track g; let gi = $index) {
+              <div
+                class="grupo"
+                [formGroupName]="gi"
+                [class.alvo-arraste]="arrastando() && alvo()?.gi === gi"
+                (dragover)="sobreGrupo($event, gi)"
+                (drop)="soltar($event)"
+              >
+                <div class="titulo-bloco">
+                  <h4>Grupo {{ gi + 1 }}</h4>
+                  <div class="acoes" style="margin: 0">
+                    <button
+                      type="button"
+                      class="botao secundario pequeno"
+                      (click)="mover(grupos, gi, -1)"
+                      [disabled]="gi === 0"
+                      [attr.aria-label]="'Mover grupo ' + (gi + 1) + ' para cima'"
+                    >
+                      ↑
+                    </button>
+                    <button
+                      type="button"
+                      class="botao secundario pequeno"
+                      (click)="mover(grupos, gi, 1)"
+                      [disabled]="gi === grupos.length - 1"
+                      [attr.aria-label]="'Mover grupo ' + (gi + 1) + ' para baixo'"
+                    >
+                      ↓
+                    </button>
+                    <button
+                      type="button"
+                      class="botao secundario pequeno"
+                      (click)="remover(grupos, gi)"
+                    >
+                      Remover grupo
+                    </button>
+                  </div>
+                </div>
+                <div class="formulario">
+                  <div class="campo">
+                    <label [for]="'g' + gi + '-id'" class="obrigatorio">Identificador</label>
+                    <input [id]="'g' + gi + '-id'" formControlName="id" maxlength="60" />
+                  </div>
+                  <div class="campo">
+                    <label [for]="'g' + gi + '-nome'" class="obrigatorio">Nome do grupo</label>
+                    <input [id]="'g' + gi + '-nome'" formControlName="nome" maxlength="200" />
+                    @if (g.get('nome')?.touched && g.get('nome')?.invalid) {
+                      <span class="erro-campo">Informe o nome do grupo.</span>
+                    }
+                  </div>
+                </div>
+
+                <div formArrayName="perguntas">
+                  @for (p of perguntas(g).controls; track p; let pi = $index) {
+                    <div
+                      class="pergunta"
+                      [formGroupName]="pi"
+                      [class.arrastada]="arrastando()?.gi === gi && arrastando()?.pi === pi"
+                      [class.soltar-antes]="alvo()?.gi === gi && alvo()?.pi === pi"
+                      [class.soltar-depois]="
+                        alvo()?.gi === gi && alvo()?.pi === pi + 1 && pi === perguntas(g).length - 1
+                      "
+                      (dragover)="sobrePergunta($event, gi, pi)"
+                    >
+                      <div class="titulo-bloco">
+                        <strong>
+                          <span
+                            class="alca"
+                            draggable="true"
+                            aria-hidden="true"
+                            title="Arraste para mover a pergunta, inclusive para outro grupo"
+                            (dragstart)="iniciarArraste($event, gi, pi)"
+                            (dragend)="encerrarArraste()"
+                            >⠿</span
+                          >
+                          Pergunta {{ pi + 1 }}
+                        </strong>
+                        <div class="acoes" style="margin: 0">
+                          @if (grupos.length > 1) {
+                            <label class="mover-grupo" [for]="'g' + gi + 'p' + pi + '-grupo'">
+                              Grupo
+                              <select
+                                [id]="'g' + gi + 'p' + pi + '-grupo'"
+                                (change)="escolherGrupo(gi, pi, $any($event.target))"
+                              >
+                                @for (o of grupos.controls; track o; let oi = $index) {
+                                  <option [value]="oi" [selected]="oi === gi">
+                                    {{ oi + 1 }}{{ o.value.nome ? ' — ' + o.value.nome : '' }}
+                                  </option>
+                                }
+                              </select>
+                            </label>
+                          }
+                          <button
+                            type="button"
+                            class="botao secundario pequeno"
+                            (click)="mover(perguntas(g), pi, -1)"
+                            [disabled]="pi === 0"
+                            [attr.aria-label]="'Mover pergunta ' + (pi + 1) + ' para cima'"
+                          >
+                            ↑
+                          </button>
+                          <button
+                            type="button"
+                            class="botao secundario pequeno"
+                            (click)="mover(perguntas(g), pi, 1)"
+                            [disabled]="pi === perguntas(g).length - 1"
+                            [attr.aria-label]="'Mover pergunta ' + (pi + 1) + ' para baixo'"
+                          >
+                            ↓
+                          </button>
+                          <button
+                            type="button"
+                            class="botao secundario pequeno"
+                            (click)="remover(perguntas(g), pi)"
+                          >
+                            Remover pergunta
+                          </button>
+                        </div>
+                      </div>
+                      <div class="formulario">
+                        <div class="campo">
+                          <label [for]="'g' + gi + 'p' + pi + '-id'" class="obrigatorio"
+                            >Identificador</label
+                          >
+                          <input
+                            [id]="'g' + gi + 'p' + pi + '-id'"
+                            formControlName="id"
+                            maxlength="60"
+                          />
+                        </div>
+                        <div class="campo">
+                          <label [for]="'g' + gi + 'p' + pi + '-texto'" class="obrigatorio"
+                            >Texto</label
+                          >
+                          <input
+                            [id]="'g' + gi + 'p' + pi + '-texto'"
+                            formControlName="texto"
+                            maxlength="500"
+                          />
+                          @if (p.get('texto')?.touched && p.get('texto')?.invalid) {
+                            <span class="erro-campo">Informe o texto da pergunta.</span>
+                          }
+                        </div>
+                        <div class="campo">
+                          <label [for]="'g' + gi + 'p' + pi + '-peso'" class="obrigatorio"
+                            >Peso</label
+                          >
+                          <input
+                            [id]="'g' + gi + 'p' + pi + '-peso'"
+                            formControlName="peso"
+                            inputmode="decimal"
+                          />
+                          @if (p.get('peso')?.touched && p.get('peso')?.invalid) {
+                            <span class="erro-campo">Entre 0,000001 e 1.</span>
+                          }
+                        </div>
+                        <div class="campo">
+                          <label class="marcacao">
+                            <input type="checkbox" formControlName="obrigatoria" />
+                            Resposta obrigatória
+                          </label>
+                        </div>
+                      </div>
+
+                      <div formArrayName="alternativas">
+                        @for (a of alternativas(p).controls; track a; let ai = $index) {
+                          <div class="linha-alternativa" [formGroupName]="ai">
+                            <div class="campo">
+                              <label
+                                [for]="'g' + gi + 'p' + pi + 'a' + ai + '-id'"
+                                class="obrigatorio"
+                                >Alternativa</label
+                              >
+                              <input
+                                [id]="'g' + gi + 'p' + pi + 'a' + ai + '-id'"
+                                formControlName="id"
+                                maxlength="60"
+                              />
+                            </div>
+                            <div class="campo">
+                              <label
+                                [for]="'g' + gi + 'p' + pi + 'a' + ai + '-texto'"
+                                class="obrigatorio"
+                                >Texto</label
+                              >
+                              <input
+                                [id]="'g' + gi + 'p' + pi + 'a' + ai + '-texto'"
+                                formControlName="texto"
+                                maxlength="300"
+                              />
+                            </div>
+                            <div class="campo">
+                              <label
+                                [for]="'g' + gi + 'p' + pi + 'a' + ai + '-valor'"
+                                class="obrigatorio"
+                                >Valor</label
+                              >
+                              <input
+                                [id]="'g' + gi + 'p' + pi + 'a' + ai + '-valor'"
+                                formControlName="valor"
+                                inputmode="decimal"
+                              />
+                              @if (a.get('valor')?.touched && a.get('valor')?.invalid) {
+                                <span class="erro-campo">Entre 0 e 1.</span>
+                              }
+                            </div>
+                            <button
+                              type="button"
+                              class="botao secundario pequeno"
+                              (click)="remover(alternativas(p), ai)"
+                              [attr.aria-label]="'Remover alternativa ' + (ai + 1)"
+                            >
+                              Remover
+                            </button>
+                          </div>
+                        }
+                      </div>
+                      <button
+                        type="button"
+                        class="botao secundario pequeno"
+                        style="margin-top: 0.5rem"
+                        (click)="adicionarAlternativa(p)"
+                        [disabled]="alternativas(p).length >= limites.alternativas"
+                      >
+                        Adicionar alternativa
+                      </button>
+                    </div>
+                  }
+                </div>
+                <button
+                  type="button"
+                  class="botao secundario pequeno"
+                  style="margin-top: 0.75rem"
+                  (click)="adicionarPergunta(g)"
+                  [disabled]="totalPerguntas() >= limites.perguntas"
+                >
+                  Adicionar pergunta
+                </button>
+              </div>
+            }
+          </div>
+          <div class="acoes">
+            <button type="button" class="botao secundario" (click)="adicionarGrupo()">
+              Adicionar grupo
+            </button>
+          </div>
+        </section>
+      }
+
+      @if (errosQuestionario().length) {
+        <div id="erros-questionario" class="aviso erro" role="alert" style="margin-top: 1rem">
+          <strong>Revise o questionário antes de salvar.</strong>
+          <ul>
+            @for (e of errosQuestionario(); track e) {
+              <li>{{ e }}</li>
+            }
+          </ul>
+        </div>
+      }
+
+      <div class="acoes">
+        <button type="submit" class="botao" [disabled]="salvando()">
+          {{ salvando() ? 'Salvando…' : 'Salvar nova versão' }}
+        </button>
+        <button
+          type="button"
+          class="botao secundario"
+          (click)="descartar()"
+          [disabled]="salvando()"
+        >
+          Descartar alterações
+        </button>
+      </div>
+    </form>
+  }
+}

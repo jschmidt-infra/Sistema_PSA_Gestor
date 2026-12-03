@@ -1,17 +1,8 @@
 import { Routes } from '@angular/router';
 import { anonimoGuard, autenticadoGuard, perfilGuard } from './core/auth/guards';
 import { Shell } from './core/layout/shell';
-import {
-  AcessoNegado,
-  EmConstrucao,
-  Indisponivel,
-  NaoEncontrada,
-} from './shared/ui/paginas-status';
-
-/** Funcionalidade com API pronta e tela ainda não implementada. */
-function emConstrucao(path: string, titulo: string, ...perfis: Parameters<typeof perfilGuard>) {
-  return { path, component: EmConstrucao, canActivate: [perfilGuard(...perfis)], data: { titulo } };
-}
+import { confirmarSaidaGuard } from './shared/alteracoes-pendentes';
+import { AcessoNegado, Indisponivel, NaoEncontrada } from './shared/ui/paginas-status';
 
 /**
  * Rotas organizadas pelos módulos do backend. Cada módulo é carregado sob demanda,
@@ -60,16 +51,89 @@ export const routes: Routes = [
           import('./features/cadastros/cadastros.routes').then((m) => m.PROPRIEDADES_ROUTES),
       },
 
-      // configuracao, contratos, financeiro e consultas: próximas etapas
-      emConstrucao('parametros', 'Parâmetros dos projetos', 'ADMINISTRADOR'),
-      emConstrucao('configuracoes/vencimento', 'Avisos de vencimento', 'ADMINISTRADOR'),
-      emConstrucao('contratos', 'Contratos', 'GESTOR', 'TECNICO'),
-      emConstrucao('financeiro/saldo', 'Saldo e conferência', 'GESTOR'),
-      emConstrucao('financeiro/aportes', 'Aportes', 'GESTOR'),
-      emConstrucao('financeiro/pagamentos', 'Pagamentos', 'GESTOR'),
-      emConstrucao('consultas/relatorio', 'Relatório de aplicação de recursos', 'GESTOR'),
-      emConstrucao('consultas/indicadores', 'Indicadores', 'GESTOR'),
-      emConstrucao('meu-historico', 'Meu histórico', 'PRODUTOR'),
+      // diagnostico
+      {
+        path: 'diagnosticos/:id',
+        canActivate: [perfilGuard('GESTOR', 'TECNICO')],
+        canDeactivate: [confirmarSaidaGuard],
+        loadComponent: () =>
+          import('./features/diagnostico/diagnostico').then((m) => m.Diagnostico),
+      },
+
+      // calculo
+      {
+        path: 'diagnosticos/:id/calculos',
+        canActivate: [perfilGuard('GESTOR', 'TECNICO')],
+        loadComponent: () =>
+          import('./features/calculo/calculo-psa').then((m) => m.CalculoPsaPagina),
+      },
+
+      // contratos
+      {
+        path: 'contratos',
+        canActivate: [perfilGuard('GESTOR', 'TECNICO')],
+        loadChildren: () =>
+          import('./features/contratos/contratos.routes').then((m) => m.CONTRATOS_ROUTES),
+      },
+
+      // financeiro
+      {
+        path: 'financeiro/saldo',
+        canActivate: [perfilGuard('GESTOR')],
+        loadComponent: () => import('./features/financeiro/saldo').then((m) => m.Saldo),
+      },
+      {
+        path: 'financeiro/aportes',
+        canActivate: [perfilGuard('GESTOR')],
+        canDeactivate: [confirmarSaidaGuard],
+        loadComponent: () => import('./features/financeiro/aportes').then((m) => m.Aportes),
+      },
+
+      {
+        path: 'financeiro/pagamentos',
+        canActivate: [perfilGuard('GESTOR')],
+        loadComponent: () =>
+          import('./features/financeiro/pagamentos-lista').then((m) => m.PagamentosLista),
+      },
+      {
+        path: 'financeiro/pagamentos/novo',
+        canActivate: [perfilGuard('GESTOR')],
+        canDeactivate: [confirmarSaidaGuard],
+        loadComponent: () =>
+          import('./features/financeiro/pagamento-novo').then((m) => m.PagamentoNovo),
+      },
+
+      // consultas
+      {
+        path: 'consultas/relatorio',
+        canActivate: [perfilGuard('GESTOR')],
+        loadComponent: () => import('./features/consultas/relatorio').then((m) => m.Relatorio),
+      },
+      {
+        path: 'consultas/indicadores',
+        canActivate: [perfilGuard('GESTOR')],
+        loadComponent: () => import('./features/consultas/indicadores').then((m) => m.Indicadores),
+      },
+
+      {
+        path: 'meu-historico',
+        canActivate: [perfilGuard('PRODUTOR')],
+        loadComponent: () =>
+          import('./features/consultas/meu-historico').then((m) => m.MeuHistorico),
+      },
+      // configuracao
+      {
+        path: 'parametros',
+        canActivate: [perfilGuard('ADMINISTRADOR')],
+        canDeactivate: [confirmarSaidaGuard],
+        loadComponent: () => import('./features/configuracao/parametros').then((m) => m.Parametros),
+      },
+      {
+        path: 'configuracoes/vencimento',
+        canActivate: [perfilGuard('ADMINISTRADOR')],
+        loadComponent: () =>
+          import('./features/configuracao/avisos-vencimento').then((m) => m.AvisosVencimento),
+      },
 
       { path: 'acesso-negado', component: AcessoNegado },
       { path: '**', component: NaoEncontrada },

@@ -1,0 +1,193 @@
+<div class="cabecalho-pagina">
+  <div>
+    <div class="migalhas">Financeiro ›</div>
+    <h1>Aportes e saldo inicial</h1>
+    <p>Recursos do Fundo Municipal registrados manualmente. Não há integração automática.</p>
+  </div>
+  <a routerLink="/financeiro/saldo" class="botao secundario">Saldo e conferência</a>
+</div>
+
+<div class="cartao">
+  <div class="formulario">
+    <div class="campo">
+      <label for="aporteProjeto" class="obrigatorio">Projeto</label>
+      <select
+        id="aporteProjeto"
+        [disabled]="projetos() === undefined || enviando()"
+        (change)="trocarProjeto($any($event.target))"
+      >
+        <option value="" [selected]="projetoId() === null">
+          {{ projetos() === undefined ? 'Carregando…' : 'Selecione…' }}
+        </option>
+        @for (p of projetos() ?? []; track p.id) {
+          <option [value]="p.id" [selected]="p.id === projetoId()">{{ p.nome }}</option>
+        }
+      </select>
+      @if (projeto(); as p) {
+        <span class="ajuda">Origem dos recursos do projeto: {{ p.origemRecursos }}</span>
+      }
+    </div>
+  </div>
+</div>
+
+@if (projetoId() !== null) {
+  @if (mensagem()) {
+    <div class="aviso sucesso" role="status">{{ mensagem() }}</div>
+  }
+  <app-mensagem-erro [falha]="falha()" />
+
+  <div class="cartao">
+    <h2>Situação do projeto</h2>
+    @if (saldo()) {
+      <app-resumo-saldo [saldo]="saldo()" />
+    } @else if (!falha()) {
+      <p class="vazio" role="status">Carregando…</p>
+    }
+  </div>
+
+  <div class="cartao">
+    <div class="cartao-cabecalho">
+      <h2>Lançamentos</h2>
+      @if (etapa() === null) {
+        <button type="button" class="botao secundario pequeno" (click)="novo()">
+          Novo lançamento
+        </button>
+      }
+    </div>
+
+    @if (etapa() === 'editar') {
+      <form class="painel-form" (ngSubmit)="revisar()" novalidate>
+        <h3>Novo lançamento</h3>
+        <app-mensagem-erro [falha]="falhaForm()" />
+        <div class="formulario">
+          <div class="campo">
+            <label for="apTipo" class="obrigatorio">Tipo</label>
+            <select id="apTipo" name="tipo" [(ngModel)]="form.tipo">
+              <option [ngValue]="null" disabled>Selecione…</option>
+              <option [ngValue]="'SALDO_INICIAL'" [disabled]="temSaldoInicial()">
+                Saldo inicial{{ temSaldoInicial() ? ' (já registrado)' : '' }}
+              </option>
+              <option [ngValue]="'APORTE'">Aporte</option>
+            </select>
+            @if (tentou() && erros().tipo; as e) {
+              <span class="erro-campo">{{ e }}</span>
+            }
+          </div>
+          <div class="campo">
+            <label for="apData" class="obrigatorio">Data</label>
+            <input id="apData" type="date" name="data" [max]="hoje" [(ngModel)]="form.dataAporte" />
+            @if (tentou() && erros().dataAporte; as e) {
+              <span class="erro-campo">{{ e }}</span>
+            }
+          </div>
+          <div class="campo">
+            <label for="apValor" class="obrigatorio">Valor (R$)</label>
+            <input id="apValor" name="valor" inputmode="decimal" [(ngModel)]="form.valor" />
+            @if (tentou() && erros().valor; as e) {
+              <span class="erro-campo">{{ e }}</span>
+            }
+          </div>
+          <div class="campo largo">
+            <label for="apDescricao" class="obrigatorio">Origem / descrição</label>
+            <input
+              id="apDescricao"
+              name="descricao"
+              maxlength="255"
+              [(ngModel)]="form.descricao"
+              placeholder="Ex.: repasse do Fundo Municipal de Preservação Ambiental"
+            />
+            @if (tentou() && erros().descricao; as e) {
+              <span class="erro-campo">{{ e }}</span>
+            }
+          </div>
+        </div>
+        <div class="acoes">
+          <button type="submit" class="botao">Revisar</button>
+          <button type="button" class="botao secundario" (click)="cancelar()">Cancelar</button>
+        </div>
+      </form>
+    }
+
+    @if (etapa() === 'revisar') {
+      <div class="painel-form" role="region" aria-labelledby="titulo-resumo">
+        <h3 id="titulo-resumo">Confira antes de confirmar</h3>
+        <dl class="detalhes">
+          <div>
+            <dt>Projeto</dt>
+            <dd>{{ projeto()?.nome }}</dd>
+          </div>
+          <div>
+            <dt>Tipo</dt>
+            <dd>{{ nomesTipo[entrada().tipo] }}</dd>
+          </div>
+          <div>
+            <dt>Data</dt>
+            <dd>{{ formatarData(entrada().dataAporte) }}</dd>
+          </div>
+          <div>
+            <dt>Valor</dt>
+            <dd>{{ formatarMoeda(entrada().valor) }}</dd>
+          </div>
+          <div>
+            <dt>Origem</dt>
+            <dd>{{ entrada().descricao }}</dd>
+          </div>
+        </dl>
+        <p class="ajuda">
+          O lançamento é acrescentado ao histórico e não substitui os anteriores. Registro simulado:
+          não comprova ingresso real de dinheiro.
+        </p>
+        <div class="acoes">
+          <button type="button" class="botao" (click)="confirmar()" [disabled]="enviando()">
+            {{ enviando() ? 'Registrando…' : 'Confirmar lançamento' }}
+          </button>
+          <button
+            type="button"
+            class="botao secundario"
+            (click)="corrigir()"
+            [disabled]="enviando()"
+          >
+            Voltar e corrigir
+          </button>
+        </div>
+      </div>
+    }
+
+    @if (pagina(); as p) {
+      @if (p.items.length === 0) {
+        <p class="vazio">Nenhum lançamento registrado para este projeto.</p>
+      } @else {
+        <div class="tabela-envoltorio">
+          <table class="tabela">
+            <thead>
+              <tr>
+                <th>Data</th>
+                <th>Tipo</th>
+                <th>Origem / descrição</th>
+                <th class="numero">Valor</th>
+                <th>Registrado em</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (a of p.items; track a.id) {
+                <tr>
+                  <td data-rotulo="Data">{{ formatarData(a.dataAporte) }}</td>
+                  <td data-rotulo="Tipo">{{ nomesTipo[a.tipo] }}</td>
+                  <td data-rotulo="Origem">{{ a.descricao }}</td>
+                  <td data-rotulo="Valor" class="numero">{{ formatarMoeda(a.valor) }}</td>
+                  <td data-rotulo="Registrado em">{{ formatarInstante(a.criadoEm) }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <app-paginacao
+          [pagina]="p.page"
+          [tamanho]="tamanho"
+          [total]="p.totalItems"
+          (mudar)="atualizar($event)"
+        />
+      }
+    }
+  </div>
+}

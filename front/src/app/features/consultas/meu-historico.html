@@ -1,0 +1,207 @@
+<div class="cabecalho-pagina">
+  <div>
+    <h1>Meu histórico</h1>
+    @if (nomeProdutor()) {
+      <p>{{ nomeProdutor() }} · sua conta</p>
+    }
+  </div>
+</div>
+
+@if (semVinculo()) {
+  <div class="aviso alerta" role="alert">
+    Sua conta não está vinculada a um cadastro de produtor. Procure o administrador do sistema.
+  </div>
+} @else {
+  <div class="aviso info" role="note">
+    Os pagamentos do PSA são registros simulados do programa; este sistema não realiza
+    transferências bancárias.
+  </div>
+
+  <section class="cartao" aria-labelledby="titulo-contratos">
+    <div class="cartao-cabecalho">
+      <h2 id="titulo-contratos">Meus contratos</h2>
+    </div>
+    <div class="formulario">
+      <div class="campo">
+        <label for="mhFiltro">Situação de vencimento</label>
+        <select id="mhFiltro" [(ngModel)]="filtro" (ngModelChange)="aplicarFiltro()">
+          <option [ngValue]="undefined">Todos</option>
+          @for (s of situacoes; track s.valor) {
+            <option [ngValue]="s.valor">{{ s.nome }}</option>
+          }
+        </select>
+      </div>
+    </div>
+
+    <app-mensagem-erro [falha]="falha()" />
+    @if (contratosPagina(); as p) {
+      @if (p.items.length === 0) {
+        <p class="vazio">
+          {{
+            filtro ? 'Nenhum contrato nesta situação.' : 'Você ainda não tem contratos no programa.'
+          }}
+        </p>
+      } @else {
+        @for (c of p.items; track c.id) {
+          <article class="contrato">
+            <div class="cartao-cabecalho">
+              <h3>Contrato {{ c.numero }}</h3>
+              <div>
+                <span
+                  class="selo"
+                  [class.ok]="c.status === 'APROVADO'"
+                  [class.info]="c.status === 'RASCUNHO'"
+                  >{{ nomesStatus[c.status] }}</span
+                >
+                @if (aviso(c); as a) {
+                  <span [class]="'selo ' + a.tom">{{ a.texto }}</span>
+                }
+              </div>
+            </div>
+            <dl class="detalhes">
+              <div>
+                <dt>Vigência</dt>
+                <dd>{{ formatarData(c.inicio) }} a {{ formatarData(c.fim) }}</dd>
+              </div>
+              <div>
+                <dt>Valor anual apurado</dt>
+                <dd>{{ formatarMoeda(c.valorAnual) }}</dd>
+              </div>
+              <div>
+                <dt>Já registrado</dt>
+                <dd>{{ formatarMoeda(c.totalPago) }}</dd>
+              </div>
+              <div>
+                <dt>Restante da obrigação</dt>
+                <dd>
+                  {{ restante(c) ? formatarMoeda(restante(c)) : 'Contrato ainda não aprovado' }}
+                </dd>
+              </div>
+              <div>
+                <dt>Área contratada</dt>
+                <dd>{{ formatarArea(c.areaContratada) }}</dd>
+              </div>
+              <div>
+                <dt>Pontuação ambiental</dt>
+                <dd>{{ c.pontuacao.replace('.', ',') }}</dd>
+              </div>
+            </dl>
+            <div class="acoes">
+              <button
+                type="button"
+                class="botao secundario pequeno"
+                (click)="alternar(c.id)"
+                [attr.aria-expanded]="aberto() === c.id"
+              >
+                {{ aberto() === c.id ? 'Ocultar detalhes' : 'Ver contrato' }}
+              </button>
+            </div>
+
+            @if (aberto() === c.id) {
+              <div class="painel-form">
+                <app-mensagem-erro [falha]="falhaDetalhe()" />
+                @if (detalhe(); as d) {
+                  <dl class="detalhes">
+                    <div>
+                      <dt>Propriedade</dt>
+                      <dd>
+                        {{ d.propriedade?.nome ?? 'Propriedade ' + d.contrato.propriedadeId }}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Assinatura</dt>
+                      <dd>
+                        {{
+                          d.contrato.assinaturaEm
+                            ? 'Registrada em ' +
+                              formatarData(d.contrato.assinaturaEm) +
+                              ' (simulada)'
+                            : 'Não registrada'
+                        }}
+                      </dd>
+                    </div>
+                  </dl>
+                  <div class="acoes">
+                    @if (d.contrato.documentoDisponivel) {
+                      <a
+                        class="botao secundario pequeno"
+                        [href]="urlDocumento(d.contrato.id)"
+                        download
+                        >Baixar documento</a
+                      >
+                    } @else {
+                      <span class="ajuda">Documento ainda não disponível.</span>
+                    }
+                    @if (d.contrato.croquiId) {
+                      <a
+                        class="botao secundario pequeno"
+                        [href]="urlCroqui(d.contrato.croquiId)"
+                        download
+                        >Baixar croqui</a
+                      >
+                    }
+                  </div>
+                } @else if (!falhaDetalhe()) {
+                  <p class="ajuda" role="status">Carregando…</p>
+                }
+              </div>
+            }
+          </article>
+        }
+        <app-paginacao
+          [pagina]="p.page"
+          [tamanho]="tamanho"
+          [total]="p.totalItems"
+          (mudar)="carregarContratos($event)"
+        />
+        <p class="ajuda">
+          Avisos calculados em {{ formatarData(p.items[0].dataReferenciaVencimento) }}. Avisos não
+          renovam contratos.
+        </p>
+      }
+    } @else if (!falha()) {
+      <p class="vazio" role="status">Carregando…</p>
+    }
+  </section>
+
+  <section class="cartao" aria-labelledby="titulo-repasses">
+    <h2 id="titulo-repasses">Meus repasses</h2>
+    <app-mensagem-erro [falha]="falhaPagamentos()" />
+    @if (pagamentos(); as p) {
+      @if (p.items.length === 0) {
+        <p class="vazio">Nenhum repasse registrado.</p>
+      } @else {
+        <div class="tabela-envoltorio">
+          <table class="tabela">
+            <thead>
+              <tr>
+                <th>Data</th>
+                <th>Referência do repasse</th>
+                <th>Contrato</th>
+                <th class="numero">Valor</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (pg of p.items; track pg.id) {
+                <tr>
+                  <td data-rotulo="Data">{{ formatarData(pg.dataPagamento) }}</td>
+                  <td data-rotulo="Referência">{{ pg.referencia }}</td>
+                  <td data-rotulo="Contrato">{{ pg.numero }}</td>
+                  <td data-rotulo="Valor" class="numero">{{ formatarMoeda(pg.valor) }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <app-paginacao
+          [pagina]="p.page"
+          [tamanho]="tamanho"
+          [total]="p.totalItems"
+          (mudar)="carregarPagamentos($event)"
+        />
+      }
+    } @else if (!falhaPagamentos()) {
+      <p class="vazio" role="status">Carregando…</p>
+    }
+  </section>
+}

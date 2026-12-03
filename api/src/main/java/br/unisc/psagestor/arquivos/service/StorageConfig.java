@@ -24,8 +24,9 @@ import software.amazon.awssdk.services.s3.S3Configuration;
 
 @Configuration
 public class StorageConfig {
+    /** Disco local: testes automatizados e desenvolvimento sem R2 (perfil arquivos-local). */
     @Bean
-    @Profile("test & !prod & !r2")
+    @Profile("(test | arquivos-local) & !prod & !r2")
     ArquivoStorage local(Environment env) {
         Path raiz =
                 Path.of(env.getProperty("app.storage.directory", "./data/arquivos"))
@@ -72,7 +73,7 @@ public class StorageConfig {
     }
 
     @Bean
-    @Profile("r2 | !test")
+    @Profile("r2 | prod | !(test | arquivos-local)")
     ArquivoStorage r2(Environment env) {
         return new ArquivoStorage() {
             private volatile S3Client client;

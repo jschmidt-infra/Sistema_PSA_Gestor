@@ -6,6 +6,7 @@ import { catchError, firstValueFrom, map, of } from 'rxjs';
 import { FalhaExibivel, interpretarErro } from '../../core/api/erros';
 import { normalizarDecimal, vazioParaNulo } from '../../shared/formatos';
 import { idOpcional } from '../../shared/rotas';
+import { Mascara, carValido } from '../../shared/mascaras';
 import { MensagemErro } from '../../shared/ui/mensagem-erro';
 import { CarSituacao, NOMES_CAR, PropriedadeEntrada } from './cadastros.modelos';
 import { CadastrosService } from './cadastros.service';
@@ -16,7 +17,7 @@ const AREA = /^\d{1,8}([.,]\d{1,4})?$/;
 /** UC01 — cadastro e edição da propriedade (área total e CAR). */
 @Component({
   selector: 'app-propriedade-form',
-  imports: [ReactiveFormsModule, RouterLink, MensagemErro],
+  imports: [ReactiveFormsModule, RouterLink, MensagemErro, Mascara],
   templateUrl: './propriedade-form.html',
 })
 export class PropriedadeForm {
@@ -82,9 +83,7 @@ export class PropriedadeForm {
     const possui = situacao === 'POSSUI';
     this.possuiCar.set(possui);
     const numero = this.form.controls.carNumero;
-    numero.setValidators(
-      possui ? [Validators.required, Validators.maxLength(100)] : [Validators.maxLength(100)],
-    );
+    numero.setValidators(possui ? [Validators.required, carValido] : [Validators.maxLength(100)]);
     numero.updateValueAndValidity();
   }
 

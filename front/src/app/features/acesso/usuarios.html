@@ -39,7 +39,7 @@
                   <td data-rotulo="E-mail">{{ u.email }}</td>
                   <td data-rotulo="Perfil">{{ nomesPerfis[u.perfil] }}</td>
                   <td data-rotulo="Situação">
-                    <span class="selo" [class.ok]="u.ativo" [class.inativo]="!u.ativo">
+                    <span class="selo" [class.ok]="u.ativo" [class.perigo]="!u.ativo">
                       {{ u.ativo ? 'Ativa' : 'Inativa' }}
                     </span>
                   </td>
@@ -123,7 +123,7 @@
           </div>
         }
         <div class="campo">
-          <label>
+          <label class="marcacao">
             <input type="checkbox" formControlName="ativo" />
             Conta ativa
           </label>

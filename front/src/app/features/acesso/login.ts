@@ -39,8 +39,10 @@ export class Login {
       await this.auth.entrar(email.trim(), senha);
       const retorno = this.rota.snapshot.queryParamMap.get('retorno');
       // Só aceita retorno interno, evitando redirecionamento para outro site.
+      // Sem retorno, o produtor segue ao próprio histórico (TL01).
+      const inicio = this.auth.perfil() === 'PRODUTOR' ? '/meu-historico' : '/';
       await this.router.navigateByUrl(
-        retorno?.startsWith('/') && !retorno.startsWith('//') ? retorno : '/',
+        retorno?.startsWith('/') && !retorno.startsWith('//') ? retorno : inicio,
       );
     } catch (erro) {
       this.falha.set(this.mensagemLogin(erro));

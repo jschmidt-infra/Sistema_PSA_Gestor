@@ -11,11 +11,20 @@ import { NOMES_CAR, Produtor, Propriedade } from './cadastros.modelos';
 import { CadastrosService } from './cadastros.service';
 import { FontesHidricas } from './fontes-hidricas';
 import { Visitas } from './visitas';
+import { CroquisPropriedade } from '../calculo/croquis-propriedade';
+import { DiagnosticosPropriedade } from '../diagnostico/diagnosticos-propriedade';
 
-/** Visão da propriedade: dados cadastrais, fontes hídricas e visitas técnicas. */
+/** Visão da propriedade: dados cadastrais, fontes hídricas, diagnósticos e visitas técnicas. */
 @Component({
   selector: 'app-propriedade-detalhe',
-  imports: [RouterLink, MensagemErro, FontesHidricas, Visitas],
+  imports: [
+    RouterLink,
+    MensagemErro,
+    FontesHidricas,
+    Visitas,
+    DiagnosticosPropriedade,
+    CroquisPropriedade,
+  ],
   template: `
     <div class="cabecalho-pagina">
       <div>
@@ -77,11 +86,19 @@ import { Visitas } from './visitas';
         (alterado)="recarregarPropriedade()"
       />
 
+      <app-diagnosticos-propriedade [propriedadeId]="p.id" [podeIniciar]="ehTecnico" />
+
+      <app-croquis-propriedade
+        [propriedadeId]="p.id"
+        [areaTotal]="p.areaTotal"
+        [podeEditar]="ehTecnico"
+      />
+
       <div class="cartao">
-        <h2>Diagnóstico, croqui e contrato</h2>
+        <h2>Contrato</h2>
         <p class="ajuda">
-          O diagnóstico ambiental, o cálculo do PSA e o envio do croqui desta propriedade estarão
-          disponíveis nas próximas etapas do frontend.
+          O contrato é preparado pelo gestor a partir de um cálculo do PSA de diagnóstico concluído.
+          Consulte os contratos existentes em <a routerLink="/contratos">Contratos</a>.
         </p>
       </div>
 
