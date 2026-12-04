@@ -2,7 +2,7 @@
 
 Projeto acadêmico desenvolvido na disciplina de **Análise e Projeto de Sistemas**, voltado à gestão de um programa de Pagamento por Serviços Ambientais (PSA).
 
-O sistema reúne cadastro de produtores e propriedades, diagnóstico ambiental, cálculo de incentivos, contratação e acompanhamento financeiro simulado. A interface web será responsiva, acessível pelo navegador em computadores e celulares.
+O sistema reúne cadastro de produtores e propriedades, diagnóstico ambiental, cálculo de incentivos, contratação e acompanhamento financeiro simulado. A interface web é responsiva, acessível pelo navegador em computadores e celulares.
 
 O objetivo é entregar um **protótipo funcional**, acompanhado de documentação de requisitos, arquitetura, diagramas UML e testes.
 
@@ -31,9 +31,9 @@ Integração bancária, assinatura digital com validade jurídica, sistema compl
 
 O backend adota uma arquitetura de **monólito modular**: uma aplicação Spring Boot organizada por módulos de negócio, com separação entre API, serviços, persistência e modelos.
 
-O frontend Angular consumirá a API REST. A publicação será realizada em uma VPS, com serviços em contêineres Docker e acesso HTTPS pelo Nginx Proxy Manager.
+O frontend Angular consome a API REST. A implantação atual utiliza um servidor local, com backend, frontend, MariaDB, Redis e Cloudflare Tunnel em contêineres Docker exclusivos do projeto. O Nginx serve o frontend e encaminha `/api/` para a API, mantendo a mesma origem no navegador. O acesso público HTTPS é realizado pelo Cloudflare Tunnel.
 
-### Organização prevista do repositório
+### Organização do repositório
 
 ```text
 Sistema_PSA_Gestor/
@@ -42,11 +42,10 @@ Sistema_PSA_Gestor/
 │   └── README.md           # Execução, endpoints, segurança e testes
 ├── front/                  # Frontend Angular
 │   └── README.md           # Execução, telas, rotas e integração
-└── vps/                    # Infraestrutura e publicação (a criar)
-    └── README.md           # Contêineres, rede, configurações e backups
+└── testes/                 # Roteiros de testes manuais e aceitação
 ```
 
-A pasta `vps/` ainda não existe no repositório.
+Os arquivos da implantação atual são mantidos separadamente no servidor. A pasta `vps/` da área de trabalho local reúne as stacks de apoio; ela não integra necessariamente esta cópia do repositório.
 
 ### Módulos do backend
 
@@ -82,10 +81,10 @@ A existência de um módulo na estrutura não significa que todas as suas funcio
 | Build do backend | Maven Wrapper | 3.9.11 |
 | Testes | JUnit Jupiter, Spring Test e MockMvc | Testes unitários e de integração |
 | Banco de teste | MariaDB descartável | Contêiner isolado para os testes de integração |
-| Cache | Redis | Indicadores não financeiros; desativado por padrão |
+| Cache | Redis | 8.2.2-alpine; ativo na implantação atual |
 | Arquivos | Cloudflare R2 | Bucket privado, compatível com a API S3 |
-| Contêineres | Docker | Execução dos serviços na VPS |
-| Proxy reverso | Nginx Proxy Manager | Entrada HTTPS e encaminhamento das requisições |
+| Contêineres | Docker | Execução dos serviços no servidor local |
+| Acesso público | Cloudflare Tunnel | Túnel exclusivo do PSA Gestor e entrada HTTPS |
 | Arquivos estáticos | Nginx | Publicação do frontend |
 
 As versões das dependências gerenciadas são herdadas do Spring Boot. As definições efetivamente utilizadas devem ser consultadas no `pom.xml`, no Maven Wrapper e nos arquivos de dependências do frontend.
@@ -94,7 +93,7 @@ A documentação interativa com **OpenAPI/Swagger UI** (springdoc) está habilit
 
 ## 🔐 Autenticação e permissões
 
-Não haverá cadastro público de usuários. O administrador inicial será provisionado previamente, e a criação das demais contas será realizada pelo administrador.
+Não há cadastro público de usuários. O administrador inicial já foi provisionado; as demais contas são gerenciadas pelo administrador. Existem contas de demonstração para os quatro perfis, com credenciais fornecidas separadamente ao professor.
 
 | Perfil | Responsabilidades previstas |
 | --- | --- |
@@ -115,7 +114,7 @@ A autenticação utiliza:
 - Verificação da situação da conta, do perfil e da validade da sessão.
 - Autorização por operação e por vínculo com os dados acessados.
 
-O frontend utilizará caminhos relativos, como `/api/v1`, na mesma origem da aplicação web. Em desenvolvimento, essa comunicação será encaminhada pelo proxy do Angular.
+O frontend utiliza caminhos relativos, como `/api/v1`, na mesma origem da aplicação web. Em desenvolvimento, essa comunicação será encaminhada pelo proxy do Angular.
 
 ## 🧮 Cálculo do PSA
 
@@ -142,9 +141,9 @@ O questionário definitivo, seus pesos e os valores oficiais dos parâmetros nã
 
 ## 💰 Gestão financeira simulada
 
-O módulo financeiro deverá registrar os recursos disponíveis, o comprometimento decorrente dos contratos aprovados e os pagamentos simulados.
+O módulo financeiro registra os recursos disponíveis, o comprometimento decorrente dos contratos aprovados e os pagamentos simulados.
 
-Uma obrigação anual poderá receber pagamento integral ou vários pagamentos parciais. Cada lançamento deverá permanecer vinculado ao contrato, ao produtor beneficiado e ao projeto de origem.
+Uma obrigação anual poderá receber pagamento integral ou vários pagamentos parciais. Cada lançamento permanece vinculado ao contrato, ao produtor beneficiado e ao projeto de origem.
 
 O acompanhamento financeiro considera:
 
@@ -156,7 +155,7 @@ Comprometido pendente = valores reservados ainda não pagos
 Saldo disponível = saldo em caixa − comprometido pendente
 ```
 
-O processamento deverá garantir:
+O processamento implementa:
 
 - Reserva do valor correspondente na aprovação do contrato.
 - Validação do saldo e dos limites da obrigação.
@@ -165,15 +164,15 @@ O processamento deverá garantir:
 - Proteção contra pagamentos duplicados por reenvio de requisições.
 - Controle de concorrência nas operações financeiras.
 
-O MariaDB será a fonte dos dados financeiros. Saldos, reservas e pagamentos não dependerão do Redis.
+O MariaDB é a fonte dos dados financeiros. Saldos, reservas e pagamentos não dependem do Redis.
 
 ## 📁 Arquivos e documentos
 
-Croquis e documentos contratuais serão armazenados em **bucket privado do Cloudflare R2**.
+Croquis e documentos contratuais são armazenados em **bucket privado do Cloudflare R2**.
 
-O MariaDB manterá os metadados, a chave do objeto e o vínculo com o registro correspondente. As credenciais do armazenamento ficarão exclusivamente no backend.
+O MariaDB mantém os metadados, a chave do objeto e o vínculo com o registro correspondente. As credenciais do armazenamento ficam exclusivamente no backend.
 
-O fluxo previsto inclui:
+O fluxo implementado inclui:
 
 - Upload e download controlados pela API.
 - Validação de perfil e permissão sobre o documento.
@@ -186,7 +185,7 @@ A integração utiliza a interface compatível com S3 do Cloudflare R2. URLs tem
 
 ## ⚡ Cache
 
-O Redis está previsto como recurso opcional para indicadores não financeiros, como contagens e áreas agregadas.
+O Redis está ativo na implantação atual (`CACHE_ENABLED=true`) e atende somente indicadores não financeiros, como contagens e áreas agregadas.
 
 A estratégia definida contempla:
 
@@ -196,29 +195,33 @@ A estratégia definida contempla:
 
 Permissões, sessões, documentos, saldos e pagamentos não serão armazenados nesse cache.
 
-A integração com Redis está implementada e testada, inclusive em cenário de indisponibilidade, mas permanece desativada por padrão (`CACHE_ENABLED=false`).
+O contêiner Redis é exclusivo do PSA Gestor, exige senha e não publica porta externa. O cache possui limite de 32 MiB, política `allkeys-lru` e expiração de 60 segundos; o contêiner tem limite de 64 MiB. Foram confirmadas gravação, leitura com acerto e expiração configurada no servidor. O padrão do código continua desativado quando não configurado; nesta implantação ele está explicitamente ativado.
 
 ## 🚀 Infraestrutura
 
-A hospedagem prevista é uma **VPS da Loophost, em Taquara/RS**, com:
+A implantação atual utiliza o servidor local `192.168.1.240`, com serviços exclusivos do PSA Gestor:
 
-- **2 vCPU**
-- **2 GB de RAM**
-- **70 GB de armazenamento**
-- **IP público fixo**
+- Backend Java/Spring Boot e frontend Angular servido pelo Nginx.
+- MariaDB **13.0.2**, com volume próprio e sem porta externa publicada.
+- Redis **8.2.2-alpine**, com autenticação e acesso pela rede interna.
+- Cloudflare Tunnel em contêiner exclusivo, `psa-gestor-cloudflared`.
+- Cloudflare R2 privado para croquis e documentos, com referências no MariaDB.
 
-A VPS executará backend, frontend, MariaDB, Redis e Nginx Proxy Manager em contêineres Docker. O armazenamento dos arquivos permanecerá no Cloudflare R2.
+O projeto Docker `psagestor-local` utiliza rede e banco independentes. Os serviços de outras aplicações do servidor não são reutilizados. O frontend publica a porta `18080` no endereço local; a API e os bancos permanecem sem portas externas próprias.
 
-| Finalidade | Endereço previsto |
+| Finalidade | Endereço definido |
 | --- | --- |
 | Aplicação web | `https://psagestor.josueschmidt.com.br` |
-| Acesso técnico à API | `https://api-josueschmidt.com.br` |
+| Base da API | `https://psagestor.josueschmidt.com.br/api/v1` |
+| Exemplo de consulta da sessão | `https://psagestor.josueschmidt.com.br/api/v1/auth/me` |
 
-O navegador acessará a API por `/api/v1` no domínio do frontend, com encaminhamento pelo Nginx Proxy Manager.
+No painel do Tunnel, o hostname público deve apontar para **HTTP → `front:80`**, sem restringir o caminho. O Nginx encaminha `/api/` ao backend. Não é necessário outro subdomínio para a API. Esses são os endereços definidos; a validação do domínio público e do fluxo pelo navegador ainda precisa ser registrada.
 
-Esses endereços representam o planejamento de publicação; não indicam que o sistema já esteja disponível.
+Os cookies de sessão estão configurados como seguros; o acesso autenticado deve ocorrer por **HTTPS**. A API utiliza o perfil `demonstracao`, permitindo testar a metodologia demonstrativa sem apresentá-la como metodologia oficial. O Swagger não está habilitado nesta implantação.
 
-MariaDB e Redis deverão permanecer em rede privada. O planejamento de operação inclui persistência dos dados, configurações externas ao código, backups e testes de restauração.
+A instalação fica em `/home/sysadmin/psagestor-local-20261203`, com a stack do Tunnel na subpasta `tunnel/`. Segredos ficam em arquivos privados, fora do repositório. O provisionamento inicial do administrador foi desativado após a criação da conta.
+
+Backups e testes de restauração continuam pendentes. A implantação atual em servidor local substitui o planejamento anterior de publicação na VPS Loophost com Nginx Proxy Manager para este ambiente.
 
 ## 🧪 Desenvolvimento e testes
 
@@ -258,17 +261,17 @@ Os guias de cada módulo complementam esses documentos:
 | --- | --- |
 | `api/README.md` | Configuração local, autenticação, endpoints e testes. |
 | `front/README.md` | Execução, telas, rotas e integração com a API. |
-| `vps/README.md` | Contêineres, rede, publicação, persistência e recuperação de backups. |
+| `testes/TESTES_MANUAIS.md` | Roteiro de testes manuais e aceitação. |
 
 ## 🚦 Estado do desenvolvimento
 
-*Atualizado em 28/11/2026.*
+*Atualizado em 03/12/2026.*
 
 | Camada | Situação |
 | --- | --- |
-| Backend (`api/`) | Funcionalidades de RF01–RF18 implementadas; aceitação em andamento. |
+| Backend (`api/`) | Implantado no servidor; fluxos principais testados; aceitação em andamento. |
 | Frontend (`front/`) | Telas TL01–TL12 implementadas; validação no navegador em andamento. |
-| Infraestrutura (`vps/`) | Não iniciada. |
+| Infraestrutura | Backend, frontend, MariaDB, Redis e Tunnel executando em Docker no servidor local; R2 configurado. |
 
 ### Backend
 
@@ -292,17 +295,31 @@ Os guias de cada módulo complementam esses documentos:
 
 ### Pendências externas
 
-- Questionário, pesos e metodologia oficiais; texto definitivo do contrato e regras de renovação.
-- Homologação no MariaDB, no Redis e no proxy HTTPS da VPS.
+- Questionário, pesos e metodologia oficiais; texto definitivo do contrato.
+- Esclarecer eventual fluxo de renovação: os alertas não renovam contratos automaticamente.
+- Validação final do domínio HTTPS, cookies e navegação pelo Cloudflare Tunnel.
+- Backup e restauração do ambiente implantado.
 - Validação manual de usabilidade e aceitação com os quatro perfis.
+
+### Implantação e verificações realizadas
+
+- Imagens do backend e frontend construídas e executadas no servidor.
+- Migrações aplicadas no MariaDB exclusivo; banco saudável.
+- Login e sessão testados nos quatro perfis.
+- Diagnóstico e cálculo demonstrativos executados pela API.
+- Upload e download de croqui no R2 confirmados.
+- Contrato preliminar PDF gerado, armazenado no R2 e baixado com sucesso.
+- Redis saudável; consultas de indicadores confirmaram utilização e TTL do cache.
+- Novo Cloudflare Tunnel conectado; destino interno definido como `http://front:80`.
+
+Essas verificações de implantação não substituem uma nova execução integral da suíte automatizada nem a aceitação visual de todas as telas. Os dados fictícios utilizados permanecem identificáveis no ambiente de demonstração.
 
 ### Próximas etapas
 
-1. Executar os testes manuais das telas e do fluxo completo (`testes/TESTES_MANUAIS.md`).
-2. Criar a infraestrutura em `vps/`: Docker Compose, Nginx estático, proxy e backups.
-3. Publicar e homologar o protótipo na VPS.
-4. Executar os testes de sistema e aceitação e atualizar as evidências.
-5. Incorporar a metodologia e o modelo contratual oficiais quando definidos.
+1. Confirmar o hostname no Tunnel e validar o domínio HTTPS no navegador.
+2. Executar os testes manuais completos dos quatro perfis e atualizar as evidências.
+3. Configurar backups e comprovar a restauração dos dados e referências dos arquivos.
+4. Incorporar a metodologia e o modelo contratual oficiais quando definidos.
 
 ---
 
