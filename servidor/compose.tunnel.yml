@@ -1,0 +1,15 @@
+name: psa-gestor-tunnel
+services:
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: psa-gestor-cloudflared
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:?Configure o token exclusivo do PSA Gestor}
+    networks:
+      - psa_aplicacao
+networks:
+  psa_aplicacao:
+    external: true
+    name: psagestor-local_default
