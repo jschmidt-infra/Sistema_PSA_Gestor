@@ -25,6 +25,7 @@ import { decimalBr } from '../../shared/decimal';
 import { Carregando, Vazio } from '../../shared/ui/estados';
 import { CabecalhoPagina, Migalha } from '../../shared/ui/cabecalho-pagina';
 import { Aviso } from '../../shared/ui/aviso';
+import { MSG08 } from '../../core/mensagens';
 
 /**
  * TL07 — cálculo do valor anual do PSA (RF05/UC05) e croqui (RF07/US02).
@@ -126,9 +127,7 @@ export class CalculoPsaPagina {
     const p = this.propriedade();
     if (!p) return null;
     const problema = validarArea(normalizarDecimal(this.area), p.areaTotal);
-    // MSG08
-    if (problema === 'excede' || problema === 'zero')
-      return `A área contratada deve ser maior que zero e não exceder ${formatarArea(p.areaTotal)}.`;
+    if (problema === 'excede' || problema === 'zero') return MSG08(formatarArea(p.areaTotal));
     return problema ? 'Informe a área em hectares, com até 4 casas decimais.' : null;
   }
 

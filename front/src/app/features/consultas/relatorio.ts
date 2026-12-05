@@ -58,7 +58,7 @@ import { CabecalhoPagina } from '../../shared/ui/cabecalho-pagina';
           </div>
         </div>
         @if (r.totalItems === 0) {
-          <app-vazio>Não há registros para o recorte selecionado.</app-vazio>
+          <app-vazio />
         } @else {
           <div class="tabela-envoltorio">
             <table class="tabela">

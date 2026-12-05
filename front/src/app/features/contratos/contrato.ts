@@ -12,7 +12,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
-import { FalhaExibivel, interpretarErro } from '../../core/api/erros';
+import { falhaCliente, FalhaExibivel, interpretarErro } from '../../core/api/erros';
 import { AuthService } from '../../core/auth/auth.service';
 import { ComAlteracoesPendentes, avisarAoFecharAba } from '../../shared/alteracoes-pendentes';
 import { hoje } from '../../shared/formatos';
@@ -37,10 +37,7 @@ import { Selo } from '../../shared/ui/selo';
 import { Carregando, Vazio } from '../../shared/ui/estados';
 import { CabecalhoPagina } from '../../shared/ui/cabecalho-pagina';
 import { Aviso } from '../../shared/ui/aviso';
-
-const MSG09 =
-  'O documento está ausente ou os dados mudaram. Revise e gere novamente antes de aprovar.';
-const MSG10 = 'O projeto não possui saldo disponível para reservar o valor anual do contrato.';
+import { MSG09, MSG10 } from '../../core/mensagens';
 
 /** Formulário do rascunho: cálculo, croqui e vigência. */
 interface Rascunho {
@@ -207,13 +204,9 @@ export class ContratoPagina implements ComAlteracoesPendentes {
         calculoId = contrato.calculoId;
       }
       if (calculoId === undefined) {
-        this.falhaCarga.set({
-          status: 400,
-          codigo: 'CALCULO_AUSENTE',
-          mensagem: 'Abra esta tela a partir de um cálculo do PSA.',
-          campos: [],
-          requisicaoId: null,
-        });
+        this.falhaCarga.set(
+          falhaCliente('CALCULO_AUSENTE', 'Abra esta tela a partir de um cálculo do PSA.', 400),
+        );
         return;
       }
       const calc = await firstValueFrom(this.calculos.consultar(calculoId));

@@ -89,7 +89,7 @@ import { CabecalhoPagina } from '../../shared/ui/cabecalho-pagina';
     <div class="cartao">
       @if (pagina(); as p) {
         @if (p.items.length === 0) {
-          <app-vazio>Nenhum pagamento encontrado para o recorte selecionado.</app-vazio>
+          <app-vazio />
         } @else {
           <div class="tabela-envoltorio">
             <table class="tabela">

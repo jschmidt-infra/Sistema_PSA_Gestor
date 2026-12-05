@@ -14,9 +14,7 @@ import { UltimaCarga } from '../../shared/ultima-carga';
 import { InstantePipe } from '../../shared/pipes';
 import { Carregando, Vazio } from '../../shared/ui/estados';
 import { CabecalhoPagina } from '../../shared/ui/cabecalho-pagina';
-
-const MSG14 =
-  'O serviço está indisponível. Os valores não foram atualizados; tente consultar novamente.';
+import { MSG14 } from '../../core/mensagens';
 
 /** TL09 / UC08 — saldo, montante comprometido e conferência, global ou por projeto. */
 @Component({

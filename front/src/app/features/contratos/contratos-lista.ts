@@ -103,7 +103,7 @@ import { Aviso } from '../../shared/ui/aviso';
     <div class="cartao">
       @if (pagina(); as p) {
         @if (p.items.length === 0) {
-          <app-vazio>Nenhum contrato encontrado para o recorte selecionado.</app-vazio>
+          <app-vazio />
         } @else {
           <div class="tabela-envoltorio">
             <table class="tabela">

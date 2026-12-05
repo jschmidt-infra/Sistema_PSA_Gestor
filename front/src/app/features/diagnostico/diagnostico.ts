@@ -13,7 +13,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
-import { FalhaExibivel, interpretarErro } from '../../core/api/erros';
+import { falhaCliente, FalhaExibivel, interpretarErro } from '../../core/api/erros';
 import { AuthService } from '../../core/auth/auth.service';
 import { ComAlteracoesPendentes, avisarAoFecharAba } from '../../shared/alteracoes-pendentes';
 import { idObrigatorio } from '../../shared/rotas';
@@ -38,10 +38,7 @@ import { Selo } from '../../shared/ui/selo';
 import { Carregando, Vazio } from '../../shared/ui/estados';
 import { CabecalhoPagina, Migalha } from '../../shared/ui/cabecalho-pagina';
 import { Aviso } from '../../shared/ui/aviso';
-
-const MSG06 =
-  'Não foi possível apurar. Solicite a configuração válida da metodologia e dos pesos ao administrador.';
-const MSG07 = 'Responda às perguntas obrigatórias indicadas antes de concluir.';
+import { MSG06, MSG07 } from '../../core/mensagens';
 
 /**
  * TL06 — diagnóstico ambiental (RF03/RF04; UC03/UC04). O técnico responde por grupos
@@ -286,7 +283,7 @@ export class Diagnostico implements ComAlteracoesPendentes {
     const pendentes = this.progresso().pendentes;
     if (pendentes.length) {
       this.mostrarPendencias.set(true);
-      this.falha.set(this.falhaLocal('DIAGNOSTICO_INCOMPLETO', MSG07));
+      this.falha.set(falhaCliente('DIAGNOSTICO_INCOMPLETO', MSG07));
       this.focarPergunta(pendentes[0].perguntaId);
       return;
     }
@@ -348,10 +345,6 @@ export class Diagnostico implements ComAlteracoesPendentes {
     } finally {
       this.processando.set(false);
     }
-  }
-
-  private falhaLocal(codigo: string, mensagem: string): FalhaExibivel {
-    return { status: 422, codigo, mensagem, campos: [], requisicaoId: null };
   }
 
   private focarPergunta(perguntaId: string): void {

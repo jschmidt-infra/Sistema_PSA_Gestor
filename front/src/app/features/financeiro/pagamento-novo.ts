@@ -13,7 +13,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom, map } from 'rxjs';
-import { FalhaExibivel, interpretarErro } from '../../core/api/erros';
+import { falhaCliente, FalhaExibivel, interpretarErro } from '../../core/api/erros';
 import { ComAlteracoesPendentes, avisarAoFecharAba } from '../../shared/alteracoes-pendentes';
 import { formatarMoeda, hoje, normalizarDecimal, vazioParaNulo } from '../../shared/formatos';
 import { idOpcional } from '../../shared/rotas';
@@ -38,11 +38,7 @@ import { DataPipe, InstantePipe, MoedaPipe } from '../../shared/pipes';
 import { Carregando } from '../../shared/ui/estados';
 import { CabecalhoPagina } from '../../shared/ui/cabecalho-pagina';
 import { Aviso } from '../../shared/ui/aviso';
-
-const MSG12 =
-  'Esta chave já foi usada com outros dados ou usuário. Consulte o registro antes de prosseguir.';
-const MSG13 =
-  'Não foi possível confirmar o resultado. Mantenha a mesma chave e consulte o pagamento antes de reenviar.';
+import { MSG12, MSG13 } from '../../core/mensagens';
 
 type Etapa = 'editar' | 'revisar' | 'enviando' | 'desconhecido' | 'conflito' | 'concluido';
 
@@ -177,7 +173,9 @@ export class PagamentoNovo implements ComAlteracoesPendentes {
     try {
       const contrato = await firstValueFrom(this.contratos.consultar(id));
       if (contrato.status !== 'APROVADO') {
-        this.falhaCarga.set(this.falhaLocal('Pagamentos exigem contrato aprovado.'));
+        this.falhaCarga.set(
+          falhaCliente('ESTADO_INVALIDO', 'Pagamentos exigem contrato aprovado.', 409),
+        );
         return;
       }
       const [produtor, compromissos, saldo] = await Promise.all([
@@ -194,7 +192,9 @@ export class PagamentoNovo implements ComAlteracoesPendentes {
       this.saldo.set(saldo);
       await this.carregarPagos(id);
       if (!compromisso)
-        this.falhaCarga.set(this.falhaLocal('O contrato não tem compromisso anual.'));
+        this.falhaCarga.set(
+          falhaCliente('ESTADO_INVALIDO', 'O contrato não tem compromisso anual.', 409),
+        );
     } catch (erro) {
       this.falhaCarga.set(interpretarErro(erro));
     }
@@ -329,9 +329,5 @@ export class PagamentoNovo implements ComAlteracoesPendentes {
     this.tentou.set(false);
     if (!manterDados) this.form = { valor: '', dataPagamento: '', referencia: '', observacao: '' };
     this.etapa.set('editar');
-  }
-
-  private falhaLocal(mensagem: string): FalhaExibivel {
-    return { status: 409, codigo: 'ESTADO_INVALIDO', mensagem, campos: [], requisicaoId: null };
   }
 }
