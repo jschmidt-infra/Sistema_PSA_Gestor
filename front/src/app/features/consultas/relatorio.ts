@@ -13,6 +13,7 @@ import { ConsultasService } from './consultas.service';
 import { FiltrosConsultaForm } from './filtros-consulta';
 import { carregarTodas } from '../../core/api/paginacao';
 import { FalhaApoio } from '../../shared/falha-apoio';
+import { UltimaCarga } from '../../shared/ultima-carga';
 
 /**
  * TL11 / US04 — relatório de aplicação dos recursos por período, projeto ou sub-bacia.
@@ -113,6 +114,7 @@ import { FalhaApoio } from '../../shared/falha-apoio';
   `,
 })
 export class Relatorio {
+  private readonly carga = new UltimaCarga();
   private readonly service = inject(ConsultasService);
   private readonly cadastros = inject(CadastrosService);
   private readonly contratos = inject(ContratosService);
@@ -170,17 +172,21 @@ export class Relatorio {
   }
 
   protected async carregar(page: number): Promise<void> {
+    const atual = this.carga.iniciar();
     this.carregando.set(true);
     this.falha.set(null);
     try {
-      this.relatorio.set(
-        await firstValueFrom(this.service.relatorio(this.filtros, page, this.tamanho)),
+      const resposta = await firstValueFrom(
+        this.service.relatorio(this.filtros, page, this.tamanho),
       );
+      if (!atual()) return;
+      this.relatorio.set(resposta);
     } catch (erro) {
+      if (!atual()) return;
       this.relatorio.set(null);
       this.falha.set(interpretarErro(erro));
     } finally {
-      this.carregando.set(false);
+      if (atual()) this.carregando.set(false);
     }
   }
 }

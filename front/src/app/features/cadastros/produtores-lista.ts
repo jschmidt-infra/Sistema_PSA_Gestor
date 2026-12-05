@@ -8,6 +8,7 @@ import { MensagemErro } from '../../shared/ui/mensagem-erro';
 import { Paginacao } from '../../shared/ui/paginacao';
 import { Produtor } from './cadastros.modelos';
 import { CadastrosService } from './cadastros.service';
+import { UltimaCarga } from '../../shared/ultima-carga';
 
 @Component({
   selector: 'app-produtores-lista',
@@ -73,6 +74,7 @@ import { CadastrosService } from './cadastros.service';
   `,
 })
 export class ProdutoresLista {
+  private readonly carga = new UltimaCarga();
   private readonly service = inject(CadastrosService);
   protected readonly podeCriar = inject(AuthService).temPerfil('TECNICO');
   protected readonly tamanho = 20;
@@ -84,10 +86,14 @@ export class ProdutoresLista {
   }
 
   protected async carregar(page: number): Promise<void> {
+    const atual = this.carga.iniciar();
     this.falha.set(null);
     try {
-      this.pagina.set(await firstValueFrom(this.service.listarProdutores(page, this.tamanho)));
+      const resposta = await firstValueFrom(this.service.listarProdutores(page, this.tamanho));
+      if (!atual()) return;
+      this.pagina.set(resposta);
     } catch (erro) {
+      if (!atual()) return;
       this.falha.set(interpretarErro(erro));
     }
   }

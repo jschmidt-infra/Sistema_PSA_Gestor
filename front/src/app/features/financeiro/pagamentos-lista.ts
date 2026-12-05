@@ -15,6 +15,7 @@ import { FiltrosPagamento, Pagamento } from './financeiro.modelos';
 import { FinanceiroService } from './financeiro.service';
 import { carregarTodas } from '../../core/api/paginacao';
 import { FalhaApoio } from '../../shared/falha-apoio';
+import { UltimaCarga } from '../../shared/ultima-carga';
 
 /** TL10 — histórico de pagamentos simulados, rastreáveis a contrato, produtor e projeto (RN10). */
 @Component({
@@ -125,6 +126,7 @@ import { FalhaApoio } from '../../shared/falha-apoio';
   `,
 })
 export class PagamentosLista {
+  private readonly carga = new UltimaCarga();
   private readonly service = inject(FinanceiroService);
   private readonly cadastros = inject(CadastrosService);
   private readonly contratos = inject(ContratosService);
@@ -198,12 +200,16 @@ export class PagamentosLista {
   }
 
   protected async carregar(page: number): Promise<void> {
+    const atual = this.carga.iniciar();
     this.falha.set(null);
     try {
-      this.pagina.set(
-        await firstValueFrom(this.service.listarPagamentos(this.aplicados, page, this.tamanho)),
+      const resposta = await firstValueFrom(
+        this.service.listarPagamentos(this.aplicados, page, this.tamanho),
       );
+      if (!atual()) return;
+      this.pagina.set(resposta);
     } catch (erro) {
+      if (!atual()) return;
       this.falha.set(interpretarErro(erro));
     }
   }

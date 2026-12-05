@@ -40,6 +40,7 @@ import { FinanceiroService } from './financeiro.service';
 import { ResumoSaldo } from './resumo-saldo';
 import { carregarTodas } from '../../core/api/paginacao';
 import { FalhaApoio } from '../../shared/falha-apoio';
+import { UltimaCarga } from '../../shared/ultima-carga';
 
 interface FormAporte {
   tipo: TipoAporte | null;
@@ -60,6 +61,7 @@ const VAZIO: FormAporte = { tipo: null, dataAporte: '', valor: '', descricao: ''
   templateUrl: './aportes.html',
 })
 export class Aportes implements ComAlteracoesPendentes {
+  private readonly carga = new UltimaCarga();
   private readonly service = inject(FinanceiroService);
   private readonly cadastros = inject(CadastrosService);
 
@@ -137,6 +139,7 @@ export class Aportes implements ComAlteracoesPendentes {
   protected async atualizar(page: number): Promise<void> {
     const id = this.projetoId();
     if (id === null) return;
+    const atual = this.carga.iniciar();
     this.falha.set(null);
     try {
       const [pagina, saldo, todos] = await Promise.all([
@@ -144,10 +147,12 @@ export class Aportes implements ComAlteracoesPendentes {
         firstValueFrom(this.service.saldo(id)),
         firstValueFrom(carregarTodas((pg, size) => this.service.listarAportes(id, pg, size))),
       ]);
+      if (!atual()) return;
       this.pagina.set(pagina);
       this.saldo.set(saldo);
       this.temSaldoInicial.set(todos.some((a) => a.tipo === 'SALDO_INICIAL'));
     } catch (erro) {
+      if (!atual()) return;
       this.falha.set(interpretarErro(erro));
     }
   }

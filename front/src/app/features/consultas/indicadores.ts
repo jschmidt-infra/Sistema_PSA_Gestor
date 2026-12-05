@@ -13,6 +13,7 @@ import { MensagemErro } from '../../shared/ui/mensagem-erro';
 import { FiltrosConsulta, Indicadores as DadosIndicadores } from './consultas.modelos';
 import { ConsultasService } from './consultas.service';
 import { FiltrosConsultaForm } from './filtros-consulta';
+import { UltimaCarga } from '../../shared/ultima-carga';
 
 /**
  * TL11 / US05 — indicadores consolidados. Produtores e área podem vir do cache com até
@@ -120,6 +121,7 @@ import { FiltrosConsultaForm } from './filtros-consulta';
   `,
 })
 export class Indicadores {
+  private readonly carga = new UltimaCarga();
   private readonly service = inject(ConsultasService);
 
   protected readonly formatarArea = formatarArea;
@@ -146,17 +148,21 @@ export class Indicadores {
   }
 
   protected async carregar(): Promise<void> {
+    const atual = this.carga.iniciar();
     const referencia = this.dataReferencia || hoje();
     this.carregando.set(true);
     this.falha.set(null);
     try {
-      this.dados.set(await firstValueFrom(this.service.indicadores(this.filtros, referencia)));
+      const resposta = await firstValueFrom(this.service.indicadores(this.filtros, referencia));
+      if (!atual()) return;
+      this.dados.set(resposta);
       this.referenciaUsada.set(referencia);
     } catch (erro) {
+      if (!atual()) return;
       this.dados.set(null);
       this.falha.set(interpretarErro(erro));
     } finally {
-      this.carregando.set(false);
+      if (atual()) this.carregando.set(false);
     }
   }
 }

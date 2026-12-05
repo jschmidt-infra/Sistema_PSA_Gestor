@@ -11,6 +11,7 @@ import { Paginacao } from '../../shared/ui/paginacao';
 import { NOMES_CAR, NOMES_FONTES_SITUACAO, Propriedade } from './cadastros.modelos';
 import { CadastrosService } from './cadastros.service';
 import { FalhaApoio } from '../../shared/falha-apoio';
+import { UltimaCarga } from '../../shared/ultima-carga';
 
 @Component({
   selector: 'app-propriedades-lista',
@@ -85,6 +86,7 @@ import { FalhaApoio } from '../../shared/falha-apoio';
   `,
 })
 export class PropriedadesLista {
+  private readonly carga = new UltimaCarga();
   private readonly service = inject(CadastrosService);
   protected readonly podeCriar = inject(AuthService).temPerfil('TECNICO');
   protected readonly formatarArea = formatarArea;
@@ -114,10 +116,14 @@ export class PropriedadesLista {
   }
 
   protected async carregar(page: number): Promise<void> {
+    const atual = this.carga.iniciar();
     this.falha.set(null);
     try {
-      this.pagina.set(await firstValueFrom(this.service.listarPropriedades(page, this.tamanho)));
+      const resposta = await firstValueFrom(this.service.listarPropriedades(page, this.tamanho));
+      if (!atual()) return;
+      this.pagina.set(resposta);
     } catch (erro) {
+      if (!atual()) return;
       this.falha.set(interpretarErro(erro));
     }
   }

@@ -21,6 +21,7 @@ import { ContratosService } from '../contratos/contratos.service';
 import { restante } from '../financeiro/financeiro.regras';
 import { ContratoHistorico, PagamentoExtrato } from './consultas.modelos';
 import { ConsultasService } from './consultas.service';
+import { UltimaCarga } from '../../shared/ultima-carga';
 
 type FiltroVencimento = Exclude<SituacaoVencimento, 'NAO_APLICAVEL'> | undefined;
 
@@ -52,6 +53,8 @@ interface Detalhe {
   `,
 })
 export class MeuHistorico {
+  private readonly cargaPagamentos = new UltimaCarga();
+  private readonly cargaContratos = new UltimaCarga();
   private readonly service = inject(ConsultasService);
   private readonly contratos = inject(ContratosService);
   private readonly cadastros = inject(CadastrosService);
@@ -106,21 +109,29 @@ export class MeuHistorico {
   }
 
   protected async carregarContratos(page: number): Promise<void> {
+    const atual = this.cargaContratos.iniciar();
     this.falha.set(null);
     try {
-      this.contratosPagina.set(
-        await firstValueFrom(this.service.meuHistorico(this.filtro, page, this.tamanho)),
+      const resposta = await firstValueFrom(
+        this.service.meuHistorico(this.filtro, page, this.tamanho),
       );
+      if (!atual()) return;
+      this.contratosPagina.set(resposta);
     } catch (erro) {
+      if (!atual()) return;
       this.falha.set(interpretarErro(erro));
     }
   }
 
   protected async carregarPagamentos(page: number): Promise<void> {
+    const atual = this.cargaPagamentos.iniciar();
     this.falhaPagamentos.set(null);
     try {
-      this.pagamentos.set(await firstValueFrom(this.service.meusPagamentos(page, this.tamanho)));
+      const resposta = await firstValueFrom(this.service.meusPagamentos(page, this.tamanho));
+      if (!atual()) return;
+      this.pagamentos.set(resposta);
     } catch (erro) {
+      if (!atual()) return;
       this.falhaPagamentos.set(interpretarErro(erro));
     }
   }

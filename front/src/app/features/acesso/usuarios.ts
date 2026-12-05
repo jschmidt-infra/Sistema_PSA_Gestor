@@ -8,6 +8,7 @@ import { MensagemErro } from '../../shared/ui/mensagem-erro';
 import { Paginacao } from '../../shared/ui/paginacao';
 import { validarSenha } from './senha';
 import { BloqueioLogin, UsuariosService } from './usuarios.service';
+import { UltimaCarga } from '../../shared/ultima-carga';
 
 type Modo = { tipo: 'lista' } | { tipo: 'novo' } | { tipo: 'editar'; usuario: Usuario };
 
@@ -21,6 +22,7 @@ type Modo = { tipo: 'lista' } | { tipo: 'novo' } | { tipo: 'editar'; usuario: Us
   templateUrl: './usuarios.html',
 })
 export class Usuarios {
+  private readonly carga = new UltimaCarga();
   private readonly service = inject(UsuariosService);
   private readonly fb = inject(NonNullableFormBuilder);
 
@@ -61,14 +63,18 @@ export class Usuarios {
   }
 
   protected async carregar(page: number): Promise<void> {
+    const atual = this.carga.iniciar();
     this.carregando.set(true);
     this.falhaLista.set(null);
     try {
-      this.pagina.set(await firstValueFrom(this.service.listar(page, this.tamanho)));
+      const resposta = await firstValueFrom(this.service.listar(page, this.tamanho));
+      if (!atual()) return;
+      this.pagina.set(resposta);
     } catch (erro) {
+      if (!atual()) return;
       this.falhaLista.set(interpretarErro(erro));
     } finally {
-      this.carregando.set(false);
+      if (atual()) this.carregando.set(false);
     }
   }
 

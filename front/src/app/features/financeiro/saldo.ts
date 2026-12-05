@@ -11,6 +11,7 @@ import { SaldoFinanceiro } from './financeiro.modelos';
 import { FinanceiroService } from './financeiro.service';
 import { ResumoSaldo } from './resumo-saldo';
 import { FalhaApoio } from '../../shared/falha-apoio';
+import { UltimaCarga } from '../../shared/ultima-carga';
 
 const MSG14 =
   'O serviço está indisponível. Os valores não foram atualizados; tente consultar novamente.';
@@ -73,6 +74,7 @@ const MSG14 =
   `,
 })
 export class Saldo {
+  private readonly carga = new UltimaCarga();
   private readonly service = inject(FinanceiroService);
   private readonly cadastros = inject(CadastrosService);
 
@@ -95,18 +97,22 @@ export class Saldo {
   }
 
   protected async consultar(): Promise<void> {
+    const atual = this.carga.iniciar();
     this.carregando.set(true);
     this.falha.set(null);
     try {
-      this.saldo.set(await firstValueFrom(this.service.saldo(this.projetoId())));
+      const resposta = await firstValueFrom(this.service.saldo(this.projetoId()));
+      if (!atual()) return;
+      this.saldo.set(resposta);
       this.consultadoEm.set(new Date().toISOString());
     } catch (erro) {
+      if (!atual()) return;
       const f = interpretarErro(erro);
       // Falha do banco nunca é substituída por zeros (TL09).
       this.saldo.set(null);
       this.falha.set(f.status === 503 || f.status === 0 ? { ...f, mensagem: MSG14 } : f);
     } finally {
-      this.carregando.set(false);
+      if (atual()) this.carregando.set(false);
     }
   }
 }

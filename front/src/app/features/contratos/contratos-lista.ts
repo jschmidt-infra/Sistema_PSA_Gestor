@@ -21,6 +21,7 @@ import { avisoVencimento } from './contratos.regras';
 import { ContratosService } from './contratos.service';
 import { carregarTodas } from '../../core/api/paginacao';
 import { FalhaApoio } from '../../shared/falha-apoio';
+import { UltimaCarga } from '../../shared/ultima-carga';
 
 /**
  * TL08 / US06 — contratos com filtros de projeto, situação e vencimento. O aviso vem
@@ -153,6 +154,7 @@ import { FalhaApoio } from '../../shared/falha-apoio';
   `,
 })
 export class ContratosLista {
+  private readonly carga = new UltimaCarga();
   private readonly service = inject(ContratosService);
   private readonly cadastros = inject(CadastrosService);
 
@@ -214,12 +216,16 @@ export class ContratosLista {
   }
 
   protected async carregar(page: number): Promise<void> {
+    const atual = this.carga.iniciar();
     this.falha.set(null);
     try {
-      this.pagina.set(
-        await firstValueFrom(this.service.listar(this.aplicados, page, this.tamanho)),
+      const resposta = await firstValueFrom(
+        this.service.listar(this.aplicados, page, this.tamanho),
       );
+      if (!atual()) return;
+      this.pagina.set(resposta);
     } catch (erro) {
+      if (!atual()) return;
       this.falha.set(interpretarErro(erro));
     }
   }
