@@ -3,7 +3,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
-import { FalhaExibivel, interpretarErro } from '../../core/api/erros';
+import { FalhaExibivel, interpretarErro, servicoIndisponivel } from '../../core/api/erros';
 import { MensagemErro } from '../../shared/ui/mensagem-erro';
 import { CadastrosService } from '../cadastros/cadastros.service';
 import { SaldoFinanceiro } from './financeiro.modelos';
@@ -114,7 +114,7 @@ export class Saldo {
       const f = interpretarErro(erro);
       // Falha do banco nunca é substituída por zeros (TL09).
       this.saldo.set(null);
-      this.falha.set(f.status === 503 || f.status === 0 ? { ...f, mensagem: MSG14 } : f);
+      this.falha.set(servicoIndisponivel(f.status) ? { ...f, mensagem: MSG14 } : f);
     } finally {
       if (atual()) this.carregando.set(false);
     }

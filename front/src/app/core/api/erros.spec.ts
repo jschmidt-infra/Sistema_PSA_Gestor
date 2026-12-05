@@ -1,5 +1,5 @@
 import { HttpErrorResponse, HttpHeaders } from '@angular/common/http';
-import { interpretarErro } from './erros';
+import { interpretarErro, servicoIndisponivel } from './erros';
 
 describe('interpretarErro', () => {
   it('usa a mensagem e os campos do formato ErroApi', () => {
@@ -25,6 +25,15 @@ describe('interpretarErro', () => {
     expect(indisponivel.mensagem).toContain('indisponível');
     expect(rede.mensagem).toContain('servidor');
     expect(sessao.mensagem).toContain('sessão');
+  });
+
+  it('trata 502 e 504 do proxy como indisponibilidade (MSG14)', () => {
+    for (const status of [502, 504]) {
+      expect(interpretarErro(new HttpErrorResponse({ status })).mensagem).toContain('indisponível');
+      expect(servicoIndisponivel(status)).toBe(true);
+    }
+    expect(servicoIndisponivel(500)).toBe(false);
+    expect(servicoIndisponivel(422)).toBe(false);
   });
 
   it('usa o X-Request-ID do cabeçalho quando o corpo não é ErroApi', () => {

@@ -22,8 +22,18 @@ const MENSAGENS_PADRAO: Record<number, string> = {
   415: 'Tipo de arquivo não aceito.',
   422: 'Há dados inválidos ou incompletos.',
   429: 'Muitas tentativas. Aguarde antes de tentar novamente.',
+  502: MSG14,
   503: MSG14,
+  504: MSG14,
 };
+
+/**
+ * Falha de rede ou resposta do proxy sem a API por trás (502 do Nginx, 503, 504 por tempo esgotado).
+ * Nesses casos a operação pode não ter chegado ao banco: a tela mostra MSG14, nunca zeros.
+ */
+export function servicoIndisponivel(status: number): boolean {
+  return status === 0 || status === 502 || status === 503 || status === 504;
+}
 
 function ehErroApi(corpo: unknown): corpo is ErroApi {
   return typeof corpo === 'object' && corpo !== null && 'codigo' in corpo && 'mensagem' in corpo;
@@ -31,7 +41,7 @@ function ehErroApi(corpo: unknown): corpo is ErroApi {
 
 /**
  * Converte qualquer falha em mensagem para o usuário.
- * 401, 403 e 503 recebem textos distintos: indisponibilidade não é senha errada.
+ * 401, 403 e 502/503/504 recebem textos distintos: indisponibilidade não é senha errada.
  */
 export function interpretarErro(erro: unknown): FalhaExibivel {
   if (erro instanceof HttpErrorResponse) {
