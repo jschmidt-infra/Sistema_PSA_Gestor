@@ -2,10 +2,9 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { catchError, firstValueFrom, map, of } from 'rxjs';
+import { firstValueFrom, map } from 'rxjs';
 import { FalhaExibivel, interpretarErro } from '../../core/api/erros';
 import { Pagina } from '../../core/api/modelos';
-import { formatarData, formatarMoeda } from '../../shared/formatos';
 import { MensagemErro } from '../../shared/ui/mensagem-erro';
 import { Paginacao } from '../../shared/ui/paginacao';
 import { CadastrosService } from '../cadastros/cadastros.service';
@@ -13,20 +12,35 @@ import { ContratoResumo } from '../contratos/contratos.modelos';
 import { ContratosService } from '../contratos/contratos.service';
 import { FiltrosPagamento, Pagamento } from './financeiro.modelos';
 import { FinanceiroService } from './financeiro.service';
+import { carregarTodas } from '../../core/api/paginacao';
+import { FalhaApoio } from '../../shared/falha-apoio';
+import { UltimaCarga } from '../../shared/ultima-carga';
+import { DataPipe, MoedaPipe } from '../../shared/pipes';
+import { Carregando, Vazio } from '../../shared/ui/estados';
+import { CabecalhoPagina } from '../../shared/ui/cabecalho-pagina';
 
 /** TL10 — histórico de pagamentos simulados, rastreáveis a contrato, produtor e projeto (RN10). */
 @Component({
   selector: 'app-pagamentos-lista',
-  imports: [FormsModule, RouterLink, MensagemErro, Paginacao],
+  imports: [
+    FormsModule,
+    RouterLink,
+    MensagemErro,
+    Paginacao,
+    DataPipe,
+    MoedaPipe,
+    Carregando,
+    Vazio,
+    CabecalhoPagina,
+  ],
   template: `
-    <div class="cabecalho-pagina">
-      <div>
-        <div class="migalhas">Financeiro ›</div>
-        <h1>Pagamentos simulados</h1>
-        <p>Registros de repasse sem transferência bancária.</p>
-      </div>
+    <app-cabecalho-pagina
+      titulo="Pagamentos simulados"
+      [caminho]="[{ rotulo: 'Financeiro' }]"
+      descricao="Registros de repasse sem transferência bancária."
+    >
       <a routerLink="/financeiro/pagamentos/novo" class="botao">Novo pagamento</a>
-    </div>
+    </app-cabecalho-pagina>
 
     <form class="cartao" (ngSubmit)="aplicar()" novalidate>
       <div class="formulario">
@@ -70,11 +84,12 @@ import { FinanceiroService } from './financeiro.service';
       </div>
     </form>
 
+    <app-mensagem-erro [falha]="falhaApoio.falha()" />
     <app-mensagem-erro [falha]="falha()" />
     <div class="cartao">
       @if (pagina(); as p) {
         @if (p.items.length === 0) {
-          <p class="vazio">Nenhum pagamento encontrado para o recorte selecionado.</p>
+          <app-vazio />
         } @else {
           <div class="tabela-envoltorio">
             <table class="tabela">
@@ -91,7 +106,7 @@ import { FinanceiroService } from './financeiro.service';
               <tbody>
                 @for (pg of p.items; track pg.id) {
                   <tr>
-                    <td data-rotulo="Data">{{ formatarData(pg.dataPagamento) }}</td>
+                    <td data-rotulo="Data">{{ pg.dataPagamento | data }}</td>
                     <td data-rotulo="Produtor">{{ nomeProdutor(pg.produtorId) }}</td>
                     <td data-rotulo="Contrato">
                       @if (pg.contratoId) {
@@ -102,7 +117,7 @@ import { FinanceiroService } from './financeiro.service';
                     </td>
                     <td data-rotulo="Projeto">{{ nomeProjeto(pg.projetoId) }}</td>
                     <td data-rotulo="Referência">{{ pg.referencia }}</td>
-                    <td data-rotulo="Valor" class="numero">{{ formatarMoeda(pg.valor) }}</td>
+                    <td data-rotulo="Valor" class="numero">{{ pg.valor | moeda }}</td>
                   </tr>
                 }
               </tbody>
@@ -116,18 +131,17 @@ import { FinanceiroService } from './financeiro.service';
           />
         }
       } @else if (!falha()) {
-        <p class="vazio" role="status">Carregando…</p>
+        <app-carregando />
       }
     </div>
   `,
 })
 export class PagamentosLista {
+  private readonly carga = new UltimaCarga();
   private readonly service = inject(FinanceiroService);
   private readonly cadastros = inject(CadastrosService);
   private readonly contratos = inject(ContratosService);
 
-  protected readonly formatarData = formatarData;
-  protected readonly formatarMoeda = formatarMoeda;
   protected readonly tamanho = 20;
 
   protected filtros: FiltrosPagamento = {};
@@ -137,20 +151,22 @@ export class PagamentosLista {
   protected readonly pagina = signal<Pagina<Pagamento> | null>(null);
   protected readonly falha = signal<FalhaExibivel | null>(null);
 
-  protected readonly projetos = toSignal(this.cadastros.projetos().pipe(catchError(() => of([]))), {
-    initialValue: [],
-  });
+  protected readonly falhaApoio = new FalhaApoio();
+  protected readonly projetos = toSignal(
+    this.cadastros.projetos().pipe(this.falhaApoio.tratar([])),
+    {
+      initialValue: [],
+    },
+  );
   protected readonly aprovados = toSignal(
-    this.contratos.listar({ status: 'APROVADO' }, 0, 100).pipe(
-      map((p) => p.items),
-      catchError(() => of([] as ContratoResumo[])),
+    carregarTodas((page, size) => this.contratos.listar({ status: 'APROVADO' }, page, size)).pipe(
+      this.falhaApoio.tratar([] as ContratoResumo[]),
     ),
     { initialValue: [] as ContratoResumo[] },
   );
   private readonly produtores = toSignal(
-    this.cadastros.listarProdutores(0, 100).pipe(
-      map((p) => p.items),
-      catchError(() => of([])),
+    carregarTodas((page, size) => this.cadastros.listarProdutores(page, size)).pipe(
+      this.falhaApoio.tratar([]),
     ),
     { initialValue: [] },
   );
@@ -193,12 +209,16 @@ export class PagamentosLista {
   }
 
   protected async carregar(page: number): Promise<void> {
+    const atual = this.carga.iniciar();
     this.falha.set(null);
     try {
-      this.pagina.set(
-        await firstValueFrom(this.service.listarPagamentos(this.aplicados, page, this.tamanho)),
+      const resposta = await firstValueFrom(
+        this.service.listarPagamentos(this.aplicados, page, this.tamanho),
       );
+      if (!atual()) return;
+      this.pagina.set(resposta);
     } catch (erro) {
+      if (!atual()) return;
       this.falha.set(interpretarErro(erro));
     }
   }

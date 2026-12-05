@@ -1,8 +1,11 @@
 import { Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { formatarMoeda } from '../../shared/formatos';
 import { SaldoFinanceiro } from './financeiro.modelos';
 import { NOMES_INCONSISTENCIA, semMovimentacao } from './financeiro.regras';
+import { MoedaPipe } from '../../shared/pipes';
+import { Selo } from '../../shared/ui/selo';
+import { Indicador } from '../../shared/ui/indicador';
+import { Aviso } from '../../shared/ui/aviso';
 
 /**
  * Totais do UC08 com rótulos distintos (RN11) e o resultado da conferência. Quando a
@@ -10,56 +13,45 @@ import { NOMES_INCONSISTENCIA, semMovimentacao } from './financeiro.regras';
  */
 @Component({
   selector: 'app-resumo-saldo',
-  imports: [RouterLink],
+  imports: [RouterLink, MoedaPipe, Selo, Indicador, Aviso],
   template: `
     @if (saldo(); as s) {
       @if (!s.consolidacaoCompleta) {
-        <div class="aviso alerta" role="alert">
+        <app-aviso tipo="alerta" papel="alert">
           <strong>Consolidação financeira incompleta.</strong> Os totais são indicativos; revise os
           registros identificados antes de utilizá-los.
-        </div>
+        </app-aviso>
       } @else if (vazio()) {
-        <div class="aviso info" role="status">
+        <app-aviso tipo="info" papel="status">
           Ainda não existem registros financeiros{{ global() ? '' : ' para este projeto' }}.
-        </div>
+        </app-aviso>
       }
 
       <div class="indicadores">
-        <div class="indicador">
-          <span class="rotulo">Recursos registrados</span>
-          <strong>{{ formatarMoeda(s.recursos) }}</strong>
-          <span class="ajuda">Saldo inicial + aportes</span>
-        </div>
-        <div class="indicador">
-          <span class="rotulo">Total pago</span>
-          <strong>{{ formatarMoeda(s.totalPago) }}</strong>
-          <span class="ajuda">Pagamentos simulados registrados</span>
-        </div>
-        <div class="indicador">
-          <span class="rotulo">Saldo em caixa</span>
-          <strong>{{ formatarMoeda(s.saldoCaixa) }}</strong>
-          <span class="ajuda">Recursos − pagamentos</span>
-        </div>
-        <div class="indicador">
-          <span class="rotulo">Comprometido pendente</span>
-          <strong>{{ formatarMoeda(s.saldoComprometido) }}</strong>
-          <span class="ajuda">Reservas ainda não pagas</span>
-        </div>
-        <div class="indicador destaque">
-          <span class="rotulo">Saldo disponível</span>
-          <strong>{{ formatarMoeda(s.saldoDisponivel) }}</strong>
-          <span class="ajuda">Caixa − comprometido pendente</span>
-        </div>
+        <app-indicador rotulo="Recursos registrados" ajuda="Saldo inicial + aportes">{{
+          s.recursos | moeda
+        }}</app-indicador>
+        <app-indicador rotulo="Total pago" ajuda="Pagamentos simulados registrados">{{
+          s.totalPago | moeda
+        }}</app-indicador>
+        <app-indicador rotulo="Saldo em caixa" ajuda="Recursos − pagamentos">{{
+          s.saldoCaixa | moeda
+        }}</app-indicador>
+        <app-indicador rotulo="Comprometido pendente" ajuda="Reservas ainda não pagas">{{
+          s.saldoComprometido | moeda
+        }}</app-indicador>
+        <app-indicador
+          rotulo="Saldo disponível"
+          ajuda="Caixa − comprometido pendente"
+          [destaque]="true"
+          >{{ s.saldoDisponivel | moeda }}</app-indicador
+        >
       </div>
       <p class="ajuda">
         Valores consultados diretamente no banco de dados, sem cache. Situação da conferência:
-        <span
-          class="selo"
-          [class.ok]="s.consolidacaoCompleta"
-          [class.alerta]="!s.consolidacaoCompleta"
-        >
+        <app-selo [tom]="s.consolidacaoCompleta ? 'ok' : 'alerta'">
           {{ s.consolidacaoCompleta ? 'Completa' : 'Incompleta' }}
-        </span>
+        </app-selo>
       </p>
 
       @if (s.inconsistencias.length) {
@@ -97,40 +89,12 @@ import { NOMES_INCONSISTENCIA, semMovimentacao } from './financeiro.regras';
       }
     }
   `,
-  styles: `
-    .indicadores {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
-      gap: 0.75rem;
-      margin: 0.5rem 0 0.75rem;
-    }
-    .indicador {
-      display: flex;
-      flex-direction: column;
-      gap: 0.15rem;
-      padding: 0.75rem;
-      border: 1px solid var(--borda);
-      border-radius: var(--raio);
-    }
-    .indicador strong {
-      font-size: 1.25rem;
-    }
-    .indicador.destaque {
-      border-color: var(--primaria);
-      background: var(--primaria-clara);
-    }
-    .rotulo {
-      font-size: 0.85rem;
-      color: var(--texto-suave);
-    }
-  `,
 })
 export class ResumoSaldo {
   readonly saldo = input<SaldoFinanceiro | null>(null);
   /** Consulta sem filtro de projeto. */
   readonly global = input(false);
 
-  protected readonly formatarMoeda = formatarMoeda;
   protected readonly nomes = NOMES_INCONSISTENCIA;
   protected readonly vazio = computed(() => {
     const s = this.saldo();

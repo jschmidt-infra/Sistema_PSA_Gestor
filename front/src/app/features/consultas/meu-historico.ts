@@ -4,7 +4,6 @@ import { firstValueFrom } from 'rxjs';
 import { FalhaExibivel, interpretarErro } from '../../core/api/erros';
 import { Pagina } from '../../core/api/modelos';
 import { AuthService } from '../../core/auth/auth.service';
-import { formatarArea, formatarData, formatarMoeda } from '../../shared/formatos';
 import { MensagemErro } from '../../shared/ui/mensagem-erro';
 import { Paginacao } from '../../shared/ui/paginacao';
 import { CalculoService } from '../calculo/calculo.service';
@@ -21,6 +20,12 @@ import { ContratosService } from '../contratos/contratos.service';
 import { restante } from '../financeiro/financeiro.regras';
 import { ContratoHistorico, PagamentoExtrato } from './consultas.modelos';
 import { ConsultasService } from './consultas.service';
+import { UltimaCarga } from '../../shared/ultima-carga';
+import { AreaPipe, DataPipe, DecimalBrPipe, MoedaPipe } from '../../shared/pipes';
+import { Selo } from '../../shared/ui/selo';
+import { Carregando, Vazio } from '../../shared/ui/estados';
+import { CabecalhoPagina } from '../../shared/ui/cabecalho-pagina';
+import { Aviso } from '../../shared/ui/aviso';
 
 type FiltroVencimento = Exclude<SituacaoVencimento, 'NAO_APLICAVEL'> | undefined;
 
@@ -36,7 +41,20 @@ interface Detalhe {
  */
 @Component({
   selector: 'app-meu-historico',
-  imports: [FormsModule, MensagemErro, Paginacao],
+  imports: [
+    FormsModule,
+    MensagemErro,
+    Paginacao,
+    AreaPipe,
+    DataPipe,
+    DecimalBrPipe,
+    MoedaPipe,
+    Selo,
+    Carregando,
+    Vazio,
+    CabecalhoPagina,
+    Aviso,
+  ],
   templateUrl: './meu-historico.html',
   styles: `
     .contrato {
@@ -52,15 +70,14 @@ interface Detalhe {
   `,
 })
 export class MeuHistorico {
+  private readonly cargaPagamentos = new UltimaCarga();
+  private readonly cargaContratos = new UltimaCarga();
   private readonly service = inject(ConsultasService);
   private readonly contratos = inject(ContratosService);
   private readonly cadastros = inject(CadastrosService);
   private readonly calculos = inject(CalculoService);
   private readonly auth = inject(AuthService);
 
-  protected readonly formatarMoeda = formatarMoeda;
-  protected readonly formatarData = formatarData;
-  protected readonly formatarArea = formatarArea;
   protected readonly nomesStatus = NOMES_STATUS_CONTRATO;
   protected readonly situacoes = SITUACOES_FILTRO;
   protected readonly tamanho = 20;
@@ -106,21 +123,29 @@ export class MeuHistorico {
   }
 
   protected async carregarContratos(page: number): Promise<void> {
+    const atual = this.cargaContratos.iniciar();
     this.falha.set(null);
     try {
-      this.contratosPagina.set(
-        await firstValueFrom(this.service.meuHistorico(this.filtro, page, this.tamanho)),
+      const resposta = await firstValueFrom(
+        this.service.meuHistorico(this.filtro, page, this.tamanho),
       );
+      if (!atual()) return;
+      this.contratosPagina.set(resposta);
     } catch (erro) {
+      if (!atual()) return;
       this.falha.set(interpretarErro(erro));
     }
   }
 
   protected async carregarPagamentos(page: number): Promise<void> {
+    const atual = this.cargaPagamentos.iniciar();
     this.falhaPagamentos.set(null);
     try {
-      this.pagamentos.set(await firstValueFrom(this.service.meusPagamentos(page, this.tamanho)));
+      const resposta = await firstValueFrom(this.service.meusPagamentos(page, this.tamanho));
+      if (!atual()) return;
+      this.pagamentos.set(resposta);
     } catch (erro) {
+      if (!atual()) return;
       this.falhaPagamentos.set(interpretarErro(erro));
     }
   }

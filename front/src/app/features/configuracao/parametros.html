@@ -1,9 +1,7 @@
-<div class="cabecalho-pagina">
-  <div>
-    <div class="migalhas">Administração ›</div>
-    <h1>Parâmetros dos projetos</h1>
-  </div>
-</div>
+<app-cabecalho-pagina
+  titulo="Parâmetros dos projetos"
+  [caminho]="[{ rotulo: 'Administração' }]"
+></app-cabecalho-pagina>
 
 <app-mensagem-erro [falha]="falhaProjetos()" />
 
@@ -34,10 +32,10 @@
 
 @if (projetoId() !== null) {
   @if (carregando()) {
-    <p class="vazio" role="status">Carregando parâmetros…</p>
+    <app-carregando texto="Carregando parâmetros…" />
   } @else {
     @if (mensagem()) {
-      <div id="mensagem-sucesso" class="aviso sucesso" role="status">{{ mensagem() }}</div>
+      <app-aviso id="mensagem-sucesso" tipo="sucesso">{{ mensagem() }}</app-aviso>
     }
     <app-mensagem-erro [falha]="falha()" />
 
@@ -51,7 +49,7 @@
           </div>
           <div>
             <dt>Valor da terra</dt>
-            <dd>{{ formatarMoeda(a.valorHectare) }}/ha</dd>
+            <dd>{{ a.valorHectare | moeda }}/ha</dd>
           </div>
           <div>
             <dt>Percentual</dt>
@@ -63,7 +61,7 @@
           </div>
           <div>
             <dt>Registrada em</dt>
-            <dd>{{ formatarInstante(a.criadoEm) }}</dd>
+            <dd>{{ a.criadoEm | instante }}</dd>
           </div>
         </dl>
         <p class="ajuda">
@@ -81,16 +79,16 @@
       <h2>Nova versão</h2>
 
       @if (metodologia() === 'PENDENTE') {
-        <div class="aviso alerta" role="note">
+        <app-aviso tipo="alerta">
           <strong>Metodologia pendente: a apuração do diagnóstico fica bloqueada.</strong>
           Salve apenas os valores monetários até que o questionário e os pesos oficiais sejam
           definidos.
-        </div>
+        </app-aviso>
       } @else {
-        <div class="aviso alerta" role="note">
+        <app-aviso tipo="alerta">
           <strong>Perguntas e pesos demonstrativos — não representam a metodologia oficial.</strong>
           A API só aceita esta opção nos ambientes de demonstração e teste.
-        </div>
+        </app-aviso>
       }
 
       <div class="formulario">

@@ -1,11 +1,10 @@
-<div class="cabecalho-pagina">
-  <div>
-    <div class="migalhas">Financeiro ›</div>
-    <h1>Aportes e saldo inicial</h1>
-    <p>Recursos do Fundo Municipal registrados manualmente. Não há integração automática.</p>
-  </div>
+<app-cabecalho-pagina
+  titulo="Aportes e saldo inicial"
+  [caminho]="[{ rotulo: 'Financeiro' }]"
+  descricao="Recursos do Fundo Municipal registrados manualmente. Não há integração automática."
+>
   <a routerLink="/financeiro/saldo" class="botao secundario">Saldo e conferência</a>
-</div>
+</app-cabecalho-pagina>
 
 <div class="cartao">
   <div class="formulario">
@@ -32,8 +31,9 @@
 
 @if (projetoId() !== null) {
   @if (mensagem()) {
-    <div class="aviso sucesso" role="status">{{ mensagem() }}</div>
+    <app-aviso tipo="sucesso">{{ mensagem() }}</app-aviso>
   }
+  <app-mensagem-erro [falha]="falhaApoio.falha()" />
   <app-mensagem-erro [falha]="falha()" />
 
   <div class="cartao">
@@ -41,7 +41,7 @@
     @if (saldo()) {
       <app-resumo-saldo [saldo]="saldo()" />
     } @else if (!falha()) {
-      <p class="vazio" role="status">Carregando…</p>
+      <app-carregando />
     }
   </div>
 
@@ -122,11 +122,11 @@
           </div>
           <div>
             <dt>Data</dt>
-            <dd>{{ formatarData(entrada().dataAporte) }}</dd>
+            <dd>{{ entrada().dataAporte | data }}</dd>
           </div>
           <div>
             <dt>Valor</dt>
-            <dd>{{ formatarMoeda(entrada().valor) }}</dd>
+            <dd>{{ entrada().valor | moeda }}</dd>
           </div>
           <div>
             <dt>Origem</dt>
@@ -155,7 +155,7 @@
 
     @if (pagina(); as p) {
       @if (p.items.length === 0) {
-        <p class="vazio">Nenhum lançamento registrado para este projeto.</p>
+        <app-vazio>Nenhum lançamento registrado para este projeto.</app-vazio>
       } @else {
         <div class="tabela-envoltorio">
           <table class="tabela">
@@ -171,11 +171,11 @@
             <tbody>
               @for (a of p.items; track a.id) {
                 <tr>
-                  <td data-rotulo="Data">{{ formatarData(a.dataAporte) }}</td>
+                  <td data-rotulo="Data">{{ a.dataAporte | data }}</td>
                   <td data-rotulo="Tipo">{{ nomesTipo[a.tipo] }}</td>
                   <td data-rotulo="Origem">{{ a.descricao }}</td>
-                  <td data-rotulo="Valor" class="numero">{{ formatarMoeda(a.valor) }}</td>
-                  <td data-rotulo="Registrado em">{{ formatarInstante(a.criadoEm) }}</td>
+                  <td data-rotulo="Valor" class="numero">{{ a.valor | moeda }}</td>
+                  <td data-rotulo="Registrado em">{{ a.criadoEm | instante }}</td>
                 </tr>
               }
             </tbody>

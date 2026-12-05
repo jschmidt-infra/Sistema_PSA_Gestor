@@ -11,21 +11,15 @@ import {
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { catchError, firstValueFrom, of } from 'rxjs';
-import { FalhaExibivel, interpretarErro } from '../../core/api/erros';
+import { firstValueFrom } from 'rxjs';
+import { falhaCliente, FalhaExibivel, interpretarErro } from '../../core/api/erros';
 import { AuthService } from '../../core/auth/auth.service';
 import { ComAlteracoesPendentes, avisarAoFecharAba } from '../../shared/alteracoes-pendentes';
-import {
-  formatarArea,
-  formatarData,
-  formatarInstante,
-  formatarMoeda,
-  hoje,
-} from '../../shared/formatos';
+import { hoje } from '../../shared/formatos';
 import { idOpcional } from '../../shared/rotas';
 import { MensagemErro } from '../../shared/ui/mensagem-erro';
 import { CalculoPsa, Croqui } from '../calculo/calculo.modelos';
-import { compararDecimais } from '../calculo/calculo.regras';
+import { compararDecimais } from '../../shared/decimal';
 import { CalculoService } from '../calculo/calculo.service';
 import { Produtor, Propriedade } from '../cadastros/cadastros.modelos';
 import { CadastrosService } from '../cadastros/cadastros.service';
@@ -36,10 +30,14 @@ import { FinanceiroService } from '../financeiro/financeiro.service';
 import { CompromissoAnual, Contrato, NOMES_STATUS_CONTRATO } from './contratos.modelos';
 import { avisoVencimento, exercicioInicial, vigenciaValida } from './contratos.regras';
 import { ContratosService } from './contratos.service';
-
-const MSG09 =
-  'O documento está ausente ou os dados mudaram. Revise e gere novamente antes de aprovar.';
-const MSG10 = 'O projeto não possui saldo disponível para reservar o valor anual do contrato.';
+import { carregarTodas } from '../../core/api/paginacao';
+import { FalhaApoio } from '../../shared/falha-apoio';
+import { AreaPipe, DataPipe, InstantePipe, MoedaPipe } from '../../shared/pipes';
+import { Selo } from '../../shared/ui/selo';
+import { Carregando, Vazio } from '../../shared/ui/estados';
+import { CabecalhoPagina } from '../../shared/ui/cabecalho-pagina';
+import { Aviso } from '../../shared/ui/aviso';
+import { MSG09, MSG10 } from '../../core/mensagens';
 
 /** Formulário do rascunho: cálculo, croqui e vigência. */
 interface Rascunho {
@@ -56,7 +54,20 @@ interface Rascunho {
  */
 @Component({
   selector: 'app-contrato',
-  imports: [FormsModule, RouterLink, MensagemErro],
+  imports: [
+    FormsModule,
+    RouterLink,
+    MensagemErro,
+    AreaPipe,
+    DataPipe,
+    InstantePipe,
+    MoedaPipe,
+    Selo,
+    Carregando,
+    Vazio,
+    CabecalhoPagina,
+    Aviso,
+  ],
   templateUrl: './contrato.html',
 })
 export class ContratoPagina implements ComAlteracoesPendentes {
@@ -74,15 +85,15 @@ export class ContratoPagina implements ComAlteracoesPendentes {
 
   protected readonly ehGestor = inject(AuthService).temPerfil('GESTOR');
   protected readonly nomesStatus = NOMES_STATUS_CONTRATO;
-  protected readonly formatarMoeda = formatarMoeda;
-  protected readonly formatarArea = formatarArea;
-  protected readonly formatarData = formatarData;
-  protected readonly formatarInstante = formatarInstante;
   protected readonly hoje = hoje();
 
-  protected readonly projetos = toSignal(this.cadastros.projetos().pipe(catchError(() => of([]))), {
-    initialValue: [],
-  });
+  protected readonly falhaApoio = new FalhaApoio();
+  protected readonly projetos = toSignal(
+    this.cadastros.projetos().pipe(this.falhaApoio.tratar([])),
+    {
+      initialValue: [],
+    },
+  );
 
   protected readonly contrato = signal<Contrato | null>(null);
   protected readonly calculo = signal<CalculoPsa | null>(null);
@@ -171,10 +182,11 @@ export class ContratoPagina implements ComAlteracoesPendentes {
   }
 
   protected trocarCalculo(): void {
-    // O croqui precisa ter a mesma área do cálculo escolhido.
+    // Atualiza o cálculo escolhido antes de conferir o croqui: o croqui precisa ter a
+    // mesma área do cálculo novo, não do anterior.
+    this.marcarAlterado();
     const croqui = this.croquis().find((c) => c.id === this.form.croquiId);
     if (croqui && !this.croquiCompativel(croqui)) this.form.croquiId = null;
-    this.marcarAlterado();
   }
 
   protected erroVigencia(): string | null {
@@ -193,13 +205,9 @@ export class ContratoPagina implements ComAlteracoesPendentes {
         calculoId = contrato.calculoId;
       }
       if (calculoId === undefined) {
-        this.falhaCarga.set({
-          status: 400,
-          codigo: 'CALCULO_AUSENTE',
-          mensagem: 'Abra esta tela a partir de um cálculo do PSA.',
-          campos: [],
-          requisicaoId: null,
-        });
+        this.falhaCarga.set(
+          falhaCliente('CALCULO_AUSENTE', 'Abra esta tela a partir de um cálculo do PSA.', 400),
+        );
         return;
       }
       const calc = await firstValueFrom(this.calculos.consultar(calculoId));
@@ -207,16 +215,20 @@ export class ContratoPagina implements ComAlteracoesPendentes {
       const prop = await firstValueFrom(this.cadastros.consultarPropriedade(diag.propriedadeId));
       const [produtor, croquis, lista] = await Promise.all([
         firstValueFrom(this.cadastros.consultarProdutor(prop.produtorId)),
-        firstValueFrom(this.calculos.listarCroquis(prop.id, 0, 100)),
-        firstValueFrom(this.calculos.listarDoDiagnostico(diag.id, 0, 100)),
+        firstValueFrom(
+          carregarTodas((page, size) => this.calculos.listarCroquis(prop.id, page, size)),
+        ),
+        firstValueFrom(
+          carregarTodas((page, size) => this.calculos.listarDoDiagnostico(diag.id, page, size)),
+        ),
       ]);
       this.contrato.set(contrato);
       this.calculo.set(calc);
       this.diagnostico.set(diag);
       this.propriedade.set(prop);
       this.produtor.set(produtor);
-      this.croquis.set(croquis.items);
-      this.calculosDisponiveis.set(lista.items);
+      this.croquis.set(croquis);
+      this.calculosDisponiveis.set(lista);
       this.preencher();
       if (this.ehGestor) await this.carregarFinanceiro(diag.projetoId);
     } catch (erro) {

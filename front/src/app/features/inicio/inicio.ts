@@ -3,18 +3,18 @@ import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
 import { NOMES_PERFIS } from '../../core/auth/perfis';
 import { menuDoPerfil } from '../../core/layout/menu';
+import { CabecalhoPagina } from '../../shared/ui/cabecalho-pagina';
 
 /** Página inicial: atalhos para as funcionalidades do perfil autenticado. */
 @Component({
   selector: 'app-inicio',
-  imports: [RouterLink],
+  imports: [RouterLink, CabecalhoPagina],
   template: `
-    <div class="cabecalho-pagina">
-      <div>
-        <h1>Olá, {{ primeiroNome() }}</h1>
+    <app-cabecalho-pagina [titulo]="'Olá, ' + primeiroNome()">
+      <div descricao>
         <p>Você está conectado como {{ nomePerfil() }}.</p>
       </div>
-    </div>
+    </app-cabecalho-pagina>
 
     <div class="atalhos">
       @for (item of atalhos(); track item.rota) {

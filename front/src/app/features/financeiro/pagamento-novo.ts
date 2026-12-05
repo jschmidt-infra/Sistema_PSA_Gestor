@@ -12,20 +12,13 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { catchError, firstValueFrom, map, of } from 'rxjs';
-import { FalhaExibivel, interpretarErro } from '../../core/api/erros';
+import { firstValueFrom, map } from 'rxjs';
+import { falhaCliente, FalhaExibivel, interpretarErro } from '../../core/api/erros';
 import { ComAlteracoesPendentes, avisarAoFecharAba } from '../../shared/alteracoes-pendentes';
-import {
-  formatarData,
-  formatarInstante,
-  formatarMoeda,
-  hoje,
-  normalizarDecimal,
-  vazioParaNulo,
-} from '../../shared/formatos';
+import { formatarMoeda, hoje, normalizarDecimal, vazioParaNulo } from '../../shared/formatos';
 import { idOpcional } from '../../shared/rotas';
 import { MensagemErro } from '../../shared/ui/mensagem-erro';
-import { compararDecimais } from '../calculo/calculo.regras';
+import { compararDecimais, ehZero } from '../../shared/decimal';
 import { Produtor } from '../cadastros/cadastros.modelos';
 import { CadastrosService } from '../cadastros/cadastros.service';
 import { CompromissoAnual, Contrato, ContratoResumo } from '../contratos/contratos.modelos';
@@ -39,11 +32,13 @@ import {
   valorMonetarioValido,
 } from './financeiro.regras';
 import { FinanceiroService } from './financeiro.service';
-
-const MSG12 =
-  'Esta chave já foi usada com outros dados ou usuário. Consulte o registro antes de prosseguir.';
-const MSG13 =
-  'Não foi possível confirmar o resultado. Mantenha a mesma chave e consulte o pagamento antes de reenviar.';
+import { carregarTodas } from '../../core/api/paginacao';
+import { FalhaApoio } from '../../shared/falha-apoio';
+import { DataPipe, InstantePipe, MoedaPipe } from '../../shared/pipes';
+import { Carregando } from '../../shared/ui/estados';
+import { CabecalhoPagina } from '../../shared/ui/cabecalho-pagina';
+import { Aviso } from '../../shared/ui/aviso';
+import { MSG12, MSG13 } from '../../core/mensagens';
 
 type Etapa = 'editar' | 'revisar' | 'enviando' | 'desconhecido' | 'conflito' | 'concluido';
 
@@ -61,7 +56,17 @@ interface FormPagamento {
  */
 @Component({
   selector: 'app-pagamento-novo',
-  imports: [FormsModule, RouterLink, MensagemErro],
+  imports: [
+    FormsModule,
+    RouterLink,
+    MensagemErro,
+    DataPipe,
+    InstantePipe,
+    MoedaPipe,
+    Carregando,
+    CabecalhoPagina,
+    Aviso,
+  ],
   templateUrl: './pagamento-novo.html',
 })
 export class PagamentoNovo implements ComAlteracoesPendentes {
@@ -73,19 +78,19 @@ export class PagamentoNovo implements ComAlteracoesPendentes {
   private readonly cadastros = inject(CadastrosService);
   private readonly router = inject(Router);
 
-  protected readonly formatarMoeda = formatarMoeda;
-  protected readonly formatarData = formatarData;
-  protected readonly formatarInstante = formatarInstante;
   protected readonly hoje = hoje();
 
-  protected readonly projetos = toSignal(this.cadastros.projetos().pipe(catchError(() => of([]))), {
-    initialValue: [],
-  });
+  protected readonly falhaApoio = new FalhaApoio();
+  protected readonly projetos = toSignal(
+    this.cadastros.projetos().pipe(this.falhaApoio.tratar([])),
+    {
+      initialValue: [],
+    },
+  );
   /** Contratos aprovados para escolha quando a tela não vem de um contrato. */
   protected readonly aprovados = toSignal(
-    this.contratos.listar({ status: 'APROVADO' }, 0, 100).pipe(
-      map((p) => p.items),
-      catchError(() => of([] as ContratoResumo[])),
+    carregarTodas((page, size) => this.contratos.listar({ status: 'APROVADO' }, page, size)).pipe(
+      this.falhaApoio.tratar([] as ContratoResumo[]),
     ),
     { initialValue: [] as ContratoResumo[] },
   );
@@ -121,7 +126,7 @@ export class PagamentoNovo implements ComAlteracoesPendentes {
   });
   protected readonly quitado = computed(() => {
     const r = this.restante();
-    return r !== null && compararDecimais(r.replace('-', ''), '0') === 0;
+    return r !== null && ehZero(r);
   });
   protected readonly nomeProjeto = computed(() => {
     const id = this.contrato()?.projetoId;
@@ -168,7 +173,9 @@ export class PagamentoNovo implements ComAlteracoesPendentes {
     try {
       const contrato = await firstValueFrom(this.contratos.consultar(id));
       if (contrato.status !== 'APROVADO') {
-        this.falhaCarga.set(this.falhaLocal('Pagamentos exigem contrato aprovado.'));
+        this.falhaCarga.set(
+          falhaCliente('ESTADO_INVALIDO', 'Pagamentos exigem contrato aprovado.', 409),
+        );
         return;
       }
       const [produtor, compromissos, saldo] = await Promise.all([
@@ -185,19 +192,18 @@ export class PagamentoNovo implements ComAlteracoesPendentes {
       this.saldo.set(saldo);
       await this.carregarPagos(id);
       if (!compromisso)
-        this.falhaCarga.set(this.falhaLocal('O contrato não tem compromisso anual.'));
+        this.falhaCarga.set(
+          falhaCliente('ESTADO_INVALIDO', 'O contrato não tem compromisso anual.', 409),
+        );
     } catch (erro) {
       this.falhaCarga.set(interpretarErro(erro));
     }
   }
 
   private async carregarPagos(contratoId: number): Promise<void> {
-    const todos: Pagamento[] = [];
-    for (let page = 0; ; page++) {
-      const p = await firstValueFrom(this.service.listarPagamentos({ contratoId }, page, 100));
-      todos.push(...p.items);
-      if ((page + 1) * 100 >= p.totalItems) break;
-    }
+    const todos = await firstValueFrom(
+      carregarTodas((page, size) => this.service.listarPagamentos({ contratoId }, page, size)),
+    );
     this.pagos.set(todos.filter((p) => p.compromissoId === this.compromisso()?.id));
   }
 
@@ -323,9 +329,5 @@ export class PagamentoNovo implements ComAlteracoesPendentes {
     this.tentou.set(false);
     if (!manterDados) this.form = { valor: '', dataPagamento: '', referencia: '', observacao: '' };
     this.etapa.set('editar');
-  }
-
-  private falhaLocal(mensagem: string): FalhaExibivel {
-    return { status: 409, codigo: 'ESTADO_INVALIDO', mensagem, campos: [], requisicaoId: null };
   }
 }

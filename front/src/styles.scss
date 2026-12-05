@@ -123,6 +123,14 @@ h2 {
   }
 }
 
+/* Grade de blocos de número (app-indicador) */
+.indicadores {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 0.75rem;
+  margin: 0.5rem 0 0.75rem;
+}
+
 /* Cartões */
 .cartao {
   background: var(--superficie);

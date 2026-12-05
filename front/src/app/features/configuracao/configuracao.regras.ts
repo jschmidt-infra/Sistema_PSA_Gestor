@@ -1,64 +1,25 @@
 import { Decimal } from '../../core/api/modelos';
+import { decimalBr, deslocarCasas, somarDecimais } from '../../shared/decimal';
 import { GRUPO_LEGADO, Grupo, LIMITES, Metodologia } from './configuracao.modelos';
 
-/**
- * Regras puras da TL05. As conversões operam sobre o texto decimal, sem passar por
- * number, para não introduzir erro de ponto flutuante (DT01).
- */
-
-/** Decimal canônico: dígitos, ponto opcional e casas. */
-const DECIMAL = /^(\d+)(?:\.(\d+))?$/;
-
-/** Desloca a vírgula decimal: positivo multiplica por 10^n, negativo divide. */
-function deslocar(valor: Decimal, casas: number): Decimal | null {
-  const m = DECIMAL.exec(valor.trim());
-  if (!m) return null;
-  let inteiro = m[1];
-  let fracao = m[2] ?? '';
-  if (casas >= 0) {
-    fracao = fracao.padEnd(casas, '0');
-    inteiro += fracao.slice(0, casas);
-    fracao = fracao.slice(casas);
-  } else {
-    const n = -casas;
-    inteiro = inteiro.padStart(n + 1, '0');
-    fracao = inteiro.slice(-n) + fracao;
-    inteiro = inteiro.slice(0, -n);
-  }
-  inteiro = inteiro.replace(/^0+(?=\d)/, '');
-  fracao = fracao.replace(/0+$/, '');
-  return fracao ? `${inteiro}.${fracao}` : inteiro;
-}
+/** Regras puras da TL05. A aritmética decimal exata fica em shared/decimal.ts (DT01). */
 
 /** "0.04" → "4"; "0.045" → "4.5". Exibição do percentual (TL05). */
 export function fracaoParaPercentual(fracao: Decimal): Decimal | null {
-  return deslocar(fracao, 2);
+  return deslocarCasas(fracao, 2);
 }
 
 /** "4" → "0.04"; "4.5" → "0.045". O percentual é convertido uma única vez no envio. */
 export function percentualParaFracao(percentual: Decimal): Decimal | null {
-  return deslocar(percentual, -2);
-}
-
-/** Converte em micro-unidades inteiras (6 casas), para somar pesos sem arredondamento. */
-export function microunidades(valor: Decimal): bigint | null {
-  const m = DECIMAL.exec(valor.trim());
-  if (!m || (m[2] ?? '').length > 6) return null;
-  return BigInt(m[1] + (m[2] ?? '').padEnd(6, '0'));
+  return deslocarCasas(percentual, -2);
 }
 
 /** Soma dos pesos de todas as perguntas, como texto com 6 casas, ou null se algum for inválido. */
 export function somaPesos(grupos: Grupo[]): Decimal | null {
-  let total = 0n;
-  for (const g of grupos) {
-    for (const p of g.perguntas) {
-      const u = microunidades(p.peso);
-      if (u === null) return null;
-      total += u;
-    }
-  }
-  const texto = total.toString().padStart(7, '0');
-  return `${texto.slice(0, -6)}.${texto.slice(-6)}`;
+  return somarDecimais(
+    grupos.flatMap((g) => g.perguntas.map((p) => p.peso)),
+    6,
+  );
 }
 
 /**
@@ -172,7 +133,7 @@ export function validarQuestionario(metodologia: Metodologia, grupos: Grupo[]): 
 
   const soma = somaPesos(grupos);
   if (soma !== null && soma !== '1.000000') {
-    erros.push(`Na demonstração, os pesos devem somar 1. Soma atual: ${soma.replace('.', ',')}.`);
+    erros.push(`Na demonstração, os pesos devem somar 1. Soma atual: ${decimalBr(soma)}.`);
   }
   return erros;
 }

@@ -1,0 +1,7 @@
+# Contexto de build da imagem da API (contexto ../api). Substitui api/.dockerignore, que só
+# libera o jar pronto para o Dockerfile de desenvolvimento; aqui o jar é compilado na imagem.
+**
+!mvnw
+!.mvn/
+!pom.xml
+!src/

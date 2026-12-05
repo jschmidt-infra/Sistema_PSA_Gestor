@@ -10,7 +10,7 @@ import {
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { catchError, firstValueFrom, of } from 'rxjs';
+import { firstValueFrom } from 'rxjs';
 import { FalhaExibivel, interpretarErro } from '../../core/api/erros';
 import { Pagina } from '../../core/api/modelos';
 import {
@@ -18,13 +18,7 @@ import {
   MENSAGEM_ALTERACOES_PENDENTES,
   avisarAoFecharAba,
 } from '../../shared/alteracoes-pendentes';
-import {
-  formatarData,
-  formatarInstante,
-  formatarMoeda,
-  hoje,
-  normalizarDecimal,
-} from '../../shared/formatos';
+import { formatarMoeda, hoje, normalizarDecimal } from '../../shared/formatos';
 import { MensagemErro } from '../../shared/ui/mensagem-erro';
 import { Paginacao } from '../../shared/ui/paginacao';
 import { CadastrosService } from '../cadastros/cadastros.service';
@@ -38,6 +32,13 @@ import {
 import { valorMonetarioValido } from './financeiro.regras';
 import { FinanceiroService } from './financeiro.service';
 import { ResumoSaldo } from './resumo-saldo';
+import { carregarTodas } from '../../core/api/paginacao';
+import { FalhaApoio } from '../../shared/falha-apoio';
+import { UltimaCarga } from '../../shared/ultima-carga';
+import { DataPipe, InstantePipe, MoedaPipe } from '../../shared/pipes';
+import { Carregando, Vazio } from '../../shared/ui/estados';
+import { CabecalhoPagina } from '../../shared/ui/cabecalho-pagina';
+import { Aviso } from '../../shared/ui/aviso';
 
 interface FormAporte {
   tipo: TipoAporte | null;
@@ -54,21 +55,35 @@ const VAZIO: FormAporte = { tipo: null, dataAporte: '', valor: '', descricao: ''
  */
 @Component({
   selector: 'app-aportes',
-  imports: [FormsModule, RouterLink, MensagemErro, Paginacao, ResumoSaldo],
+  imports: [
+    FormsModule,
+    RouterLink,
+    MensagemErro,
+    Paginacao,
+    ResumoSaldo,
+    DataPipe,
+    InstantePipe,
+    MoedaPipe,
+    Carregando,
+    Vazio,
+    CabecalhoPagina,
+    Aviso,
+  ],
   templateUrl: './aportes.html',
 })
 export class Aportes implements ComAlteracoesPendentes {
+  private readonly carga = new UltimaCarga();
   private readonly service = inject(FinanceiroService);
   private readonly cadastros = inject(CadastrosService);
 
-  protected readonly formatarMoeda = formatarMoeda;
-  protected readonly formatarData = formatarData;
-  protected readonly formatarInstante = formatarInstante;
   protected readonly nomesTipo = NOMES_TIPO_APORTE;
   protected readonly hoje = hoje();
   protected readonly tamanho = 20;
 
-  protected readonly projetos = toSignal(this.cadastros.projetos().pipe(catchError(() => of([]))));
+  protected readonly falhaApoio = new FalhaApoio();
+  protected readonly projetos = toSignal(
+    this.cadastros.projetos().pipe(this.falhaApoio.tratar([])),
+  );
   protected readonly projetoId = signal<number | null>(null);
   protected readonly projeto = computed(
     () => this.projetos()?.find((p) => p.id === this.projetoId()) ?? null,
@@ -132,18 +147,20 @@ export class Aportes implements ComAlteracoesPendentes {
   protected async atualizar(page: number): Promise<void> {
     const id = this.projetoId();
     if (id === null) return;
+    const atual = this.carga.iniciar();
     this.falha.set(null);
     try {
-      const [pagina, saldo, primeiros] = await Promise.all([
+      const [pagina, saldo, todos] = await Promise.all([
         firstValueFrom(this.service.listarAportes(id, page, this.tamanho)),
         firstValueFrom(this.service.saldo(id)),
-        // Até 100 lançamentos bastam para saber se o saldo inicial já existe; a API recusa duplicidade.
-        firstValueFrom(this.service.listarAportes(id, 0, 100)),
+        firstValueFrom(carregarTodas((pg, size) => this.service.listarAportes(id, pg, size))),
       ]);
+      if (!atual()) return;
       this.pagina.set(pagina);
       this.saldo.set(saldo);
-      this.temSaldoInicial.set(primeiros.items.some((a) => a.tipo === 'SALDO_INICIAL'));
+      this.temSaldoInicial.set(todos.some((a) => a.tipo === 'SALDO_INICIAL'));
     } catch (erro) {
+      if (!atual()) return;
       this.falha.set(interpretarErro(erro));
     }
   }

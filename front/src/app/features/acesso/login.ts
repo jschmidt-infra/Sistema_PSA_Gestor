@@ -5,11 +5,13 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { FalhaExibivel, interpretarErro } from '../../core/api/erros';
 import { AuthService } from '../../core/auth/auth.service';
 import { MensagemErro } from '../../shared/ui/mensagem-erro';
+import { Aviso } from '../../shared/ui/aviso';
+import { MSG01, MSG03 } from '../../core/mensagens';
 
 /** UC09 — Autenticar usuário. Não há cadastro público: contas são criadas pelo administrador. */
 @Component({
   selector: 'app-login',
-  imports: [ReactiveFormsModule, MensagemErro],
+  imports: [ReactiveFormsModule, MensagemErro, Aviso],
   templateUrl: './login.html',
   styleUrl: './login.scss',
 })
@@ -55,15 +57,12 @@ export class Login {
   private mensagemLogin(erro: unknown): FalhaExibivel {
     const falha = interpretarErro(erro);
     if (falha.status === 401) {
-      return { ...falha, mensagem: 'E-mail ou senha não aceitos, ou conta inativa.' };
+      return { ...falha, mensagem: MSG01 };
     }
     if (falha.status === 429 && erro instanceof HttpErrorResponse) {
       const segundos = Number(erro.headers.get('Retry-After'));
       const minutos = Number.isFinite(segundos) && segundos > 0 ? Math.ceil(segundos / 60) : 60;
-      return {
-        ...falha,
-        mensagem: `Login temporariamente bloqueado após várias tentativas recusadas. Tente novamente em cerca de ${minutos} min ou peça liberação a um administrador.`,
-      };
+      return { ...falha, mensagem: MSG03(`cerca de ${minutos} min`) };
     }
     return falha;
   }

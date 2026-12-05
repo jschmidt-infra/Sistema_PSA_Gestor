@@ -2,18 +2,23 @@ import { Component, computed, effect, inject, input, signal, untracked } from '@
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { catchError, firstValueFrom, of } from 'rxjs';
+import { firstValueFrom } from 'rxjs';
 import { FalhaExibivel, interpretarErro } from '../../core/api/erros';
-import { formatarData, hoje } from '../../shared/formatos';
+import { hoje } from '../../shared/formatos';
 import { MensagemErro } from '../../shared/ui/mensagem-erro';
 import { CadastrosService } from '../cadastros/cadastros.service';
 import { Diagnostico, NOMES_STATUS } from './diagnostico.modelos';
 import { DiagnosticoService } from './diagnostico.service';
+import { carregarTodas } from '../../core/api/paginacao';
+import { FalhaApoio } from '../../shared/falha-apoio';
+import { DataPipe } from '../../shared/pipes';
+import { Selo } from '../../shared/ui/selo';
+import { Carregando, Vazio } from '../../shared/ui/estados';
 
 /** Diagnósticos da propriedade (UC03): histórico e início de nova avaliação pelo técnico. */
 @Component({
   selector: 'app-diagnosticos-propriedade',
-  imports: [ReactiveFormsModule, RouterLink, MensagemErro],
+  imports: [ReactiveFormsModule, RouterLink, MensagemErro, DataPipe, Selo, Carregando, Vazio],
   template: `
     <div class="cartao">
       <div class="cartao-cabecalho">
@@ -24,6 +29,7 @@ import { DiagnosticoService } from './diagnostico.service';
           </button>
         }
       </div>
+      <app-mensagem-erro [falha]="falhaApoio.falha()" />
       <app-mensagem-erro [falha]="falha()" />
 
       @if (iniciando()) {
@@ -66,9 +72,9 @@ import { DiagnosticoService } from './diagnostico.service';
       }
 
       @if (diagnosticos() === null) {
-        <p class="vazio" role="status">Carregando…</p>
+        <app-carregando />
       } @else if (diagnosticos()!.length === 0) {
-        <p class="vazio">Nenhum diagnóstico registrado para esta propriedade.</p>
+        <app-vazio>Nenhum diagnóstico registrado para esta propriedade.</app-vazio>
       } @else {
         <div class="tabela-envoltorio">
           <table class="tabela">
@@ -85,17 +91,12 @@ import { DiagnosticoService } from './diagnostico.service';
             <tbody>
               @for (d of diagnosticos(); track d.id) {
                 <tr>
-                  <td data-rotulo="Data da visita">{{ formatarData(d.dataVisita) }}</td>
+                  <td data-rotulo="Data da visita">{{ d.dataVisita | data }}</td>
                   <td data-rotulo="Projeto">{{ nomeProjeto(d.projetoId) }}</td>
                   <td data-rotulo="Situação">
-                    <span
-                      class="selo"
-                      [class.ok]="d.status === 'CONCLUIDO'"
-                      [class.info]="d.status === 'RASCUNHO'"
-                      [class.alerta]="d.status === 'EM_CORRECAO'"
-                    >
+                    <app-selo [status]="d.status">
                       {{ nomesStatus[d.status] }}
-                    </span>
+                    </app-selo>
                   </td>
                   <td data-rotulo="Revisão" class="numero">{{ d.revisao }}</td>
                   <td data-rotulo="Pontuação" class="numero">{{ d.pontuacao ?? '—' }}</td>
@@ -123,13 +124,16 @@ export class DiagnosticosPropriedade {
   private readonly router = inject(Router);
   private readonly fb = inject(NonNullableFormBuilder);
 
-  protected readonly formatarData = formatarData;
   protected readonly nomesStatus = NOMES_STATUS;
   protected readonly hoje = hoje();
 
-  protected readonly projetos = toSignal(this.cadastros.projetos().pipe(catchError(() => of([]))), {
-    initialValue: [],
-  });
+  protected readonly falhaApoio = new FalhaApoio();
+  protected readonly projetos = toSignal(
+    this.cadastros.projetos().pipe(this.falhaApoio.tratar([])),
+    {
+      initialValue: [],
+    },
+  );
   protected readonly diagnosticos = signal<Diagnostico[] | null>(null);
   protected readonly falha = signal<FalhaExibivel | null>(null);
   protected readonly iniciando = signal(false);
@@ -160,9 +164,11 @@ export class DiagnosticosPropriedade {
 
   private async carregar(id: number): Promise<void> {
     try {
-      const p = await firstValueFrom(this.service.listar(id, 0, 100));
+      const itens = await firstValueFrom(
+        carregarTodas((page, size) => this.service.listar(id, page, size)),
+      );
       // Mais recentes primeiro.
-      this.diagnosticos.set([...p.items].sort((a, b) => b.id - a.id));
+      this.diagnosticos.set(itens.sort((a, b) => b.id - a.id));
     } catch (erro) {
       this.diagnosticos.set([]);
       this.falha.set(interpretarErro(erro));

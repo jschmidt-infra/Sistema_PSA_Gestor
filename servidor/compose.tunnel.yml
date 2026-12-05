@@ -4,6 +4,12 @@ services:
     image: cloudflare/cloudflared:latest
     container_name: psa-gestor-cloudflared
     restart: unless-stopped
+    # Rotação de logs: três arquivos de 10 MiB (Arquitetura, seção 13.2).
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
     command: tunnel --no-autoupdate run
     environment:
       TUNNEL_TOKEN: ${TUNNEL_TOKEN:?Configure o token exclusivo do PSA Gestor}

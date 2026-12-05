@@ -5,12 +5,7 @@ import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { FalhaExibivel, interpretarErro } from '../../core/api/erros';
 import { AuthService } from '../../core/auth/auth.service';
-import {
-  formatarArea,
-  formatarInstante,
-  formatarMoeda,
-  normalizarDecimal,
-} from '../../shared/formatos';
+import { formatarArea, normalizarDecimal } from '../../shared/formatos';
 import { idObrigatorio } from '../../shared/rotas';
 import { MensagemErro } from '../../shared/ui/mensagem-erro';
 import { Propriedade } from '../cadastros/cadastros.modelos';
@@ -24,6 +19,13 @@ import { CalculoPsa } from './calculo.modelos';
 import { Memoria, detalharMemoria, validarArea } from './calculo.regras';
 import { CalculoService } from './calculo.service';
 import { CroquisPropriedade } from './croquis-propriedade';
+import { carregarTodas } from '../../core/api/paginacao';
+import { AreaPipe, DecimalBrPipe, InstantePipe, MoedaPipe } from '../../shared/pipes';
+import { decimalBr } from '../../shared/decimal';
+import { Carregando, Vazio } from '../../shared/ui/estados';
+import { CabecalhoPagina, Migalha } from '../../shared/ui/cabecalho-pagina';
+import { Aviso } from '../../shared/ui/aviso';
+import { MSG08 } from '../../core/mensagens';
 
 /**
  * TL07 — cálculo do valor anual do PSA (RF05/UC05) e croqui (RF07/US02).
@@ -32,7 +34,20 @@ import { CroquisPropriedade } from './croquis-propriedade';
  */
 @Component({
   selector: 'app-calculo-psa',
-  imports: [FormsModule, RouterLink, MensagemErro, CroquisPropriedade],
+  imports: [
+    FormsModule,
+    RouterLink,
+    MensagemErro,
+    CroquisPropriedade,
+    AreaPipe,
+    DecimalBrPipe,
+    InstantePipe,
+    MoedaPipe,
+    Carregando,
+    Vazio,
+    CabecalhoPagina,
+    Aviso,
+  ],
   templateUrl: './calculo-psa.html',
   styles: `
     .valor-anual {
@@ -59,15 +74,20 @@ export class CalculoPsaPagina {
   private readonly configuracao = inject(ConfiguracaoService);
   private readonly auth = inject(AuthService);
 
-  protected readonly formatarMoeda = formatarMoeda;
-  protected readonly formatarArea = formatarArea;
-  protected readonly formatarInstante = formatarInstante;
   protected readonly podeCalcular = this.auth.temPerfil('GESTOR', 'TECNICO');
   protected readonly ehTecnico = this.auth.temPerfil('TECNICO');
   protected readonly ehGestor = this.auth.temPerfil('GESTOR');
 
   protected readonly diagnostico = signal<Diagnostico | null>(null);
   protected readonly propriedade = signal<Propriedade | null>(null);
+  protected readonly caminho = computed<Migalha[]>(() => {
+    const p = this.propriedade();
+    return [
+      { rotulo: 'Propriedades', link: '/propriedades' },
+      ...(p ? [{ rotulo: p.nome, link: ['/propriedades', p.id] }] : []),
+      { rotulo: 'Diagnóstico', link: ['/diagnosticos', this.id()] },
+    ];
+  });
   /** Valores monetários vigentes do projeto; null se ainda não configurados. */
   protected readonly parametros = signal<ParametroProjeto | null>(null);
   protected readonly calculos = signal<CalculoPsa[] | null>(null);
@@ -100,16 +120,14 @@ export class CalculoPsaPagina {
 
   protected percentual(fracao: string | null | undefined): string {
     if (!fracao) return '—';
-    return `${(fracaoParaPercentual(fracao) ?? fracao).replace('.', ',')}%`;
+    return `${decimalBr(fracaoParaPercentual(fracao) ?? fracao)}%`;
   }
 
   protected erroArea(): string | null {
     const p = this.propriedade();
     if (!p) return null;
     const problema = validarArea(normalizarDecimal(this.area), p.areaTotal);
-    // MSG08
-    if (problema === 'excede' || problema === 'zero')
-      return `A área contratada deve ser maior que zero e não exceder ${formatarArea(p.areaTotal)}.`;
+    if (problema === 'excede' || problema === 'zero') return MSG08(formatarArea(p.areaTotal));
     return problema ? 'Informe a área em hectares, com até 4 casas decimais.' : null;
   }
 
@@ -139,9 +157,11 @@ export class CalculoPsaPagina {
   }
 
   private async carregarCalculos(diagnosticoId: number, destacar?: number): Promise<void> {
-    const p = await firstValueFrom(this.service.listarDoDiagnostico(diagnosticoId, 0, 100));
-    this.calculos.set(p.items);
-    this.selecionado.set(p.items.find((c) => c.id === destacar) ?? p.items[0] ?? null);
+    const itens = await firstValueFrom(
+      carregarTodas((page, size) => this.service.listarDoDiagnostico(diagnosticoId, page, size)),
+    );
+    this.calculos.set(itens);
+    this.selecionado.set(itens.find((c) => c.id === destacar) ?? itens[0] ?? null);
   }
 
   protected selecionar(c: CalculoPsa): void {

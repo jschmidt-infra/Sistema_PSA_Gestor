@@ -1,15 +1,4 @@
-<div class="cabecalho-pagina">
-  <div>
-    <div class="migalhas">
-      <a routerLink="/propriedades">Propriedades</a> ›
-      @if (propriedade(); as p) {
-        <a [routerLink]="['/propriedades', p.id]">{{ p.nome }}</a> ›
-      }
-      <a [routerLink]="['/diagnosticos', id()]">Diagnóstico</a> ›
-    </div>
-    <h1>Cálculo do PSA e croqui</h1>
-  </div>
-</div>
+<app-cabecalho-pagina titulo="Cálculo do PSA e croqui" [caminho]="caminho()" />
 
 <app-mensagem-erro [falha]="falhaCarga()" />
 
@@ -20,16 +9,16 @@
       <dl class="detalhes">
         <div>
           <dt>Pontuação do diagnóstico</dt>
-          <dd>{{ d.pontuacao?.replace('.', ',') ?? '—' }} · revisão {{ d.revisao }}</dd>
+          <dd>{{ d.pontuacao | decimalBr }} · revisão {{ d.revisao }}</dd>
         </div>
         <div>
           <dt>Área total da propriedade</dt>
-          <dd>{{ formatarArea(prop.areaTotal) }}</dd>
+          <dd>{{ prop.areaTotal | area }}</dd>
         </div>
         @if (parametros(); as par) {
           <div>
             <dt>Valor da terra (vigente)</dt>
-            <dd>{{ formatarMoeda(par.valorHectare) }}/ha</dd>
+            <dd>{{ par.valorHectare | moeda }}/ha</dd>
           </div>
           <div>
             <dt>Percentual (vigente)</dt>
@@ -48,14 +37,14 @@
       </p>
 
       @if (!apto()) {
-        <div class="aviso alerta" role="note">
+        <app-aviso tipo="alerta">
           O diagnóstico precisa estar concluído, com pontuação apurada, para calcular o PSA.
           <a [routerLink]="['/diagnosticos', d.id]">Ir para o diagnóstico</a>.
-        </div>
+        </app-aviso>
       } @else if (!parametros()) {
-        <div class="aviso alerta" role="note">
+        <app-aviso tipo="alerta">
           O projeto não tem parâmetros configurados. Solicite a configuração ao administrador.
-        </div>
+        </app-aviso>
       } @else if (podeCalcular) {
         <form class="painel-form" (ngSubmit)="calcular()" novalidate>
           <h3>Novo cálculo</h3>
@@ -70,8 +59,7 @@
                 aria-describedby="ajuda-area"
               />
               <span id="ajuda-area" class="ajuda"
-                >Maior que zero e até {{ formatarArea(prop.areaTotal) }}, com até 4 casas
-                decimais.</span
+                >Maior que zero e até {{ prop.areaTotal | area }}, com até 4 casas decimais.</span
               >
               @if (tentou() && erroArea(); as e) {
                 <span class="erro-campo" role="alert">{{ e }}</span>
@@ -79,7 +67,7 @@
             </div>
           </div>
           @if (mensagem()) {
-            <div class="aviso sucesso" role="status">{{ mensagem() }}</div>
+            <app-aviso tipo="sucesso">{{ mensagem() }}</app-aviso>
           }
           <app-mensagem-erro [falha]="falha()" />
           <div class="acoes">
@@ -94,15 +82,15 @@
     @if (selecionado(); as c) {
       <div class="cartao" aria-labelledby="titulo-resultado">
         <h2 id="titulo-resultado">Cálculo nº {{ c.id }}</h2>
-        <p class="valor-anual">{{ formatarMoeda(c.valorAnual) }} por ano</p>
+        <p class="valor-anual">{{ c.valorAnual | moeda }} por ano</p>
         <p class="formula">
-          ({{ formatarMoeda(c.valorHectare) }}/ha × {{ percentual(c.percentual) }}) ×
-          {{ c.pontuacao.replace('.', ',') }} × {{ formatarArea(c.areaContratada) }}
+          ({{ c.valorHectare | moeda }}/ha × {{ percentual(c.percentual) }}) ×
+          {{ c.pontuacao | decimalBr }} × {{ c.areaContratada | area }}
         </p>
         <p class="ajuda">
-          Registrado em {{ formatarInstante(c.criadoEm) }} com os parâmetros nº
-          {{ c.parametroId }} e a revisão {{ c.revisaoDiagnostico }} do diagnóstico. Pagamentos são
-          simulados; este cálculo não gera transferência bancária.
+          Registrado em {{ c.criadoEm | instante }} com os parâmetros nº {{ c.parametroId }} e a
+          revisão {{ c.revisaoDiagnostico }} do diagnóstico. Pagamentos são simulados; este cálculo
+          não gera transferência bancária.
         </p>
         @if (ehGestor && c.revisaoDiagnostico === d.revisao && apto()) {
           <div class="acoes">
@@ -144,12 +132,12 @@
                       <td data-rotulo="Grupo">{{ l.grupo }}</td>
                       <td data-rotulo="Pergunta">{{ l.pergunta }}</td>
                       <td data-rotulo="Resposta">{{ l.alternativa ?? 'Sem resposta' }}</td>
-                      <td data-rotulo="Peso" class="numero">{{ l.peso.replace('.', ',') }}</td>
+                      <td data-rotulo="Peso" class="numero">{{ l.peso | decimalBr }}</td>
                       <td data-rotulo="Valor" class="numero">
-                        {{ l.valor?.replace('.', ',') ?? '—' }}
+                        {{ l.valor | decimalBr }}
                       </td>
                       <td data-rotulo="Contribuição" class="numero">
-                        {{ l.contribuicao.replace('.', ',') }}
+                        {{ l.contribuicao | decimalBr }}
                       </td>
                     </tr>
                   }
@@ -157,8 +145,8 @@
               </table>
             </div>
             <p class="ajuda">
-              Soma das contribuições: {{ m.pontuacaoRecalculada.replace('.', ',') }} · pontuação
-              registrada: {{ c.pontuacao.replace('.', ',') }}.
+              Soma das contribuições: {{ m.pontuacaoRecalculada | decimalBr }} · pontuação
+              registrada: {{ c.pontuacao | decimalBr }}.
             </p>
           </details>
         }
@@ -168,9 +156,9 @@
     <div class="cartao">
       <h2>Cálculos registrados</h2>
       @if (calculos() === null) {
-        <p class="vazio" role="status">Carregando…</p>
+        <app-carregando />
       } @else if (calculos()!.length === 0) {
-        <p class="vazio">Nenhum cálculo registrado para este diagnóstico.</p>
+        <app-vazio>Nenhum cálculo registrado para este diagnóstico.</app-vazio>
       } @else {
         <div class="tabela-envoltorio">
           <table class="tabela">
@@ -188,11 +176,11 @@
               @for (c of calculos(); track c.id) {
                 <tr [class.selecionado]="c.id === selecionado()?.id">
                   <td data-rotulo="Nº">{{ c.id }}</td>
-                  <td data-rotulo="Registrado em">{{ formatarInstante(c.criadoEm) }}</td>
-                  <td data-rotulo="Área" class="numero">{{ formatarArea(c.areaContratada) }}</td>
+                  <td data-rotulo="Registrado em">{{ c.criadoEm | instante }}</td>
+                  <td data-rotulo="Área" class="numero">{{ c.areaContratada | area }}</td>
                   <td data-rotulo="Revisão" class="numero">{{ c.revisaoDiagnostico }}</td>
                   <td data-rotulo="Valor anual" class="numero">
-                    {{ formatarMoeda(c.valorAnual) }}
+                    {{ c.valorAnual | moeda }}
                   </td>
                   <td>
                     <button
@@ -226,5 +214,5 @@
     />
   }
 } @else if (!falhaCarga()) {
-  <p class="vazio" role="status">Carregando…</p>
+  <app-carregando />
 }

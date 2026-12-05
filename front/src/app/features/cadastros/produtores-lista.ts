@@ -8,26 +8,29 @@ import { MensagemErro } from '../../shared/ui/mensagem-erro';
 import { Paginacao } from '../../shared/ui/paginacao';
 import { Produtor } from './cadastros.modelos';
 import { CadastrosService } from './cadastros.service';
+import { UltimaCarga } from '../../shared/ultima-carga';
+import { Selo } from '../../shared/ui/selo';
+import { Carregando, Vazio } from '../../shared/ui/estados';
+import { CabecalhoPagina } from '../../shared/ui/cabecalho-pagina';
 
 @Component({
   selector: 'app-produtores-lista',
-  imports: [RouterLink, MensagemErro, Paginacao],
+  imports: [RouterLink, MensagemErro, Paginacao, Selo, Carregando, Vazio, CabecalhoPagina],
   template: `
-    <div class="cabecalho-pagina">
-      <div>
-        <h1>Produtores</h1>
-        <p>Produtores rurais participantes do programa.</p>
-      </div>
+    <app-cabecalho-pagina
+      titulo="Produtores"
+      descricao="Produtores rurais participantes do programa."
+    >
       @if (podeCriar) {
         <a routerLink="/produtores/novo" class="botao">Novo produtor</a>
       }
-    </div>
+    </app-cabecalho-pagina>
 
     <app-mensagem-erro [falha]="falha()" />
     <div class="cartao">
       @if (pagina(); as p) {
         @if (p.items.length === 0) {
-          <p class="vazio">Nenhum produtor cadastrado.</p>
+          <app-vazio>Nenhum produtor cadastrado.</app-vazio>
         } @else {
           <div class="tabela-envoltorio">
             <table class="tabela">
@@ -49,9 +52,9 @@ import { CadastrosService } from './cadastros.service';
                     <td data-rotulo="Contato">{{ pr.telefone || pr.email || '—' }}</td>
                     <td data-rotulo="Documento">
                       @if (pr.documento) {
-                        <span class="selo ok">Informado</span>
+                        <app-selo tom="ok">Informado</app-selo>
                       } @else {
-                        <span class="selo alerta">Pendente</span>
+                        <app-selo tom="alerta">Pendente</app-selo>
                       }
                     </td>
                   </tr>
@@ -67,12 +70,13 @@ import { CadastrosService } from './cadastros.service';
           />
         }
       } @else if (!falha()) {
-        <p class="vazio">Carregando…</p>
+        <app-carregando />
       }
     </div>
   `,
 })
 export class ProdutoresLista {
+  private readonly carga = new UltimaCarga();
   private readonly service = inject(CadastrosService);
   protected readonly podeCriar = inject(AuthService).temPerfil('TECNICO');
   protected readonly tamanho = 20;
@@ -84,10 +88,14 @@ export class ProdutoresLista {
   }
 
   protected async carregar(page: number): Promise<void> {
+    const atual = this.carga.iniciar();
     this.falha.set(null);
     try {
-      this.pagina.set(await firstValueFrom(this.service.listarProdutores(page, this.tamanho)));
+      const resposta = await firstValueFrom(this.service.listarProdutores(page, this.tamanho));
+      if (!atual()) return;
+      this.pagina.set(resposta);
     } catch (erro) {
+      if (!atual()) return;
       this.falha.set(interpretarErro(erro));
     }
   }

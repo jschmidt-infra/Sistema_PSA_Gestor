@@ -2,11 +2,10 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { catchError, firstValueFrom, map, of } from 'rxjs';
+import { firstValueFrom, map } from 'rxjs';
 import { FalhaExibivel, interpretarErro } from '../../core/api/erros';
 import { Pagina } from '../../core/api/modelos';
 import { AuthService } from '../../core/auth/auth.service';
-import { formatarData } from '../../shared/formatos';
 import { MensagemErro } from '../../shared/ui/mensagem-erro';
 import { Paginacao } from '../../shared/ui/paginacao';
 import { CadastrosService } from '../cadastros/cadastros.service';
@@ -19,6 +18,14 @@ import {
 } from './contratos.modelos';
 import { avisoVencimento } from './contratos.regras';
 import { ContratosService } from './contratos.service';
+import { carregarTodas } from '../../core/api/paginacao';
+import { FalhaApoio } from '../../shared/falha-apoio';
+import { UltimaCarga } from '../../shared/ultima-carga';
+import { DataPipe } from '../../shared/pipes';
+import { Selo } from '../../shared/ui/selo';
+import { Carregando, Vazio } from '../../shared/ui/estados';
+import { CabecalhoPagina } from '../../shared/ui/cabecalho-pagina';
+import { Aviso } from '../../shared/ui/aviso';
 
 /**
  * TL08 / US06 — contratos com filtros de projeto, situação e vencimento. O aviso vem
@@ -26,20 +33,29 @@ import { ContratosService } from './contratos.service';
  */
 @Component({
   selector: 'app-contratos-lista',
-  imports: [FormsModule, RouterLink, MensagemErro, Paginacao],
+  imports: [
+    FormsModule,
+    RouterLink,
+    MensagemErro,
+    Paginacao,
+    DataPipe,
+    Selo,
+    Carregando,
+    Vazio,
+    CabecalhoPagina,
+    Aviso,
+  ],
   template: `
-    <div class="cabecalho-pagina">
-      <div>
-        <h1>Contratos</h1>
-        <p>Instrumentos de PSA, vigências e avisos de vencimento.</p>
-      </div>
-    </div>
+    <app-cabecalho-pagina
+      titulo="Contratos"
+      descricao="Instrumentos de PSA, vigências e avisos de vencimento."
+    ></app-cabecalho-pagina>
 
     @if (ehGestor) {
-      <div class="aviso info" role="note">
+      <app-aviso tipo="info">
         Para preparar um novo contrato, abra o cálculo do PSA de um diagnóstico concluído
         (Propriedades › propriedade › diagnóstico › Calcular PSA).
-      </div>
+      </app-aviso>
     }
 
     <form class="cartao" (ngSubmit)="aplicar()" novalidate>
@@ -82,11 +98,12 @@ import { ContratosService } from './contratos.service';
       </div>
     </form>
 
+    <app-mensagem-erro [falha]="falhaApoio.falha()" />
     <app-mensagem-erro [falha]="falha()" />
     <div class="cartao">
       @if (pagina(); as p) {
         @if (p.items.length === 0) {
-          <p class="vazio">Nenhum contrato encontrado para o recorte selecionado.</p>
+          <app-vazio />
         } @else {
           <div class="tabela-envoltorio">
             <table class="tabela">
@@ -108,20 +125,13 @@ import { ContratosService } from './contratos.service';
                     </td>
                     <td data-rotulo="Produtor">{{ nomeProdutor(c.produtorId) }}</td>
                     <td data-rotulo="Projeto">{{ nomeProjeto(c.projetoId) }}</td>
-                    <td data-rotulo="Vigência">
-                      {{ formatarData(c.inicio) }} a {{ formatarData(c.fim) }}
-                    </td>
+                    <td data-rotulo="Vigência">{{ c.inicio | data }} a {{ c.fim | data }}</td>
                     <td data-rotulo="Situação">
-                      <span
-                        class="selo"
-                        [class.ok]="c.status === 'APROVADO'"
-                        [class.info]="c.status === 'RASCUNHO'"
-                        >{{ nomesStatus[c.status] }}</span
-                      >
+                      <app-selo [status]="c.status">{{ nomesStatus[c.status] }}</app-selo>
                     </td>
                     <td data-rotulo="Aviso">
                       @if (aviso(c); as a) {
-                        <span class="selo" [class]="'selo ' + a.tom">{{ a.texto }}</span>
+                        <app-selo [tom]="a.tom">{{ a.texto }}</app-selo>
                       } @else {
                         —
                       }
@@ -132,9 +142,8 @@ import { ContratosService } from './contratos.service';
             </table>
           </div>
           <p class="ajuda">
-            Avisos calculados em {{ formatarData(p.items[0].dataReferenciaVencimento) }} com
-            antecedência de {{ p.items[0].antecedenciaAvisoDias }} dia(s). Avisos não renovam
-            contratos.
+            Avisos calculados em {{ p.items[0].dataReferenciaVencimento | data }} com antecedência
+            de {{ p.items[0].antecedenciaAvisoDias }} dia(s). Avisos não renovam contratos.
           </p>
           <app-paginacao
             [pagina]="p.page"
@@ -144,17 +153,17 @@ import { ContratosService } from './contratos.service';
           />
         }
       } @else if (!falha()) {
-        <p class="vazio" role="status">Carregando…</p>
+        <app-carregando />
       }
     </div>
   `,
 })
 export class ContratosLista {
+  private readonly carga = new UltimaCarga();
   private readonly service = inject(ContratosService);
   private readonly cadastros = inject(CadastrosService);
 
   protected readonly ehGestor = inject(AuthService).temPerfil('GESTOR');
-  protected readonly formatarData = formatarData;
   protected readonly nomesStatus = NOMES_STATUS_CONTRATO;
   protected readonly statusOpcoes = Object.keys(NOMES_STATUS_CONTRATO) as StatusContrato[];
   protected readonly situacoes = SITUACOES_FILTRO;
@@ -167,13 +176,16 @@ export class ContratosLista {
   protected readonly pagina = signal<Pagina<ContratoResumo> | null>(null);
   protected readonly falha = signal<FalhaExibivel | null>(null);
 
-  protected readonly projetos = toSignal(this.cadastros.projetos().pipe(catchError(() => of([]))), {
-    initialValue: [],
-  });
+  protected readonly falhaApoio = new FalhaApoio();
+  protected readonly projetos = toSignal(
+    this.cadastros.projetos().pipe(this.falhaApoio.tratar([])),
+    {
+      initialValue: [],
+    },
+  );
   private readonly produtores = toSignal(
-    this.cadastros.listarProdutores(0, 100).pipe(
-      map((p) => p.items),
-      catchError(() => of([])),
+    carregarTodas((page, size) => this.cadastros.listarProdutores(page, size)).pipe(
+      this.falhaApoio.tratar([]),
     ),
     { initialValue: [] },
   );
@@ -208,12 +220,16 @@ export class ContratosLista {
   }
 
   protected async carregar(page: number): Promise<void> {
+    const atual = this.carga.iniciar();
     this.falha.set(null);
     try {
-      this.pagina.set(
-        await firstValueFrom(this.service.listar(this.aplicados, page, this.tamanho)),
+      const resposta = await firstValueFrom(
+        this.service.listar(this.aplicados, page, this.tamanho),
       );
+      if (!atual()) return;
+      this.pagina.set(resposta);
     } catch (erro) {
+      if (!atual()) return;
       this.falha.set(interpretarErro(erro));
     }
   }

@@ -1,16 +1,19 @@
 import { Component, inject, input, output, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { catchError, of } from 'rxjs';
+
 import { CadastrosService } from '../cadastros/cadastros.service';
 import { FiltrosConsulta } from './consultas.modelos';
 import { filtrosEfetivos, periodoValido } from './consultas.regras';
+import { FalhaApoio } from '../../shared/falha-apoio';
+import { MensagemErro } from '../../shared/ui/mensagem-erro';
 
 /** Recorte por período, projeto e sub-bacia, compartilhado pelo relatório e pelos indicadores. */
 @Component({
   selector: 'app-filtros-consulta',
-  imports: [FormsModule],
+  imports: [FormsModule, MensagemErro],
   template: `
+    <app-mensagem-erro [falha]="falhaApoio.falha()" />
     <form class="cartao" (ngSubmit)="enviar()" novalidate>
       <div class="formulario">
         <div class="campo">
@@ -56,11 +59,15 @@ export class FiltrosConsultaForm {
   readonly aplicar = output<FiltrosConsulta>();
 
   private readonly cadastros = inject(CadastrosService);
-  protected readonly projetos = toSignal(this.cadastros.projetos().pipe(catchError(() => of([]))), {
-    initialValue: [],
-  });
+  protected readonly falhaApoio = new FalhaApoio();
+  protected readonly projetos = toSignal(
+    this.cadastros.projetos().pipe(this.falhaApoio.tratar([])),
+    {
+      initialValue: [],
+    },
+  );
   protected readonly subBacias = toSignal(
-    this.cadastros.subBacias().pipe(catchError(() => of([]))),
+    this.cadastros.subBacias().pipe(this.falhaApoio.tratar([])),
     {
       initialValue: [],
     },

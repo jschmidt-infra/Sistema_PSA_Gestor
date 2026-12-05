@@ -1,4 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
+import { MSG02, MSG14 } from '../mensagens';
 import { ErroApi, ErroCampo } from './modelos';
 
 /** Erro de API já interpretado para exibição. */
@@ -13,7 +14,7 @@ export interface FalhaExibivel {
 const MENSAGENS_PADRAO: Record<number, string> = {
   0: 'Não foi possível contatar o servidor. Verifique a conexão e tente novamente.',
   400: 'A requisição não pôde ser interpretada. Revise os dados informados.',
-  401: 'Sua sessão terminou. Entre novamente para continuar.',
+  401: MSG02,
   403: 'Seu perfil não tem permissão para esta operação, ou o formulário expirou. Tente novamente.',
   404: 'Registro não encontrado.',
   409: 'A operação conflita com o estado atual do registro.',
@@ -21,8 +22,18 @@ const MENSAGENS_PADRAO: Record<number, string> = {
   415: 'Tipo de arquivo não aceito.',
   422: 'Há dados inválidos ou incompletos.',
   429: 'Muitas tentativas. Aguarde antes de tentar novamente.',
-  503: 'Serviço temporariamente indisponível. Nenhuma alteração foi confirmada; tente mais tarde.',
+  502: MSG14,
+  503: MSG14,
+  504: MSG14,
 };
+
+/**
+ * Falha de rede ou resposta do proxy sem a API por trás (502 do Nginx, 503, 504 por tempo esgotado).
+ * Nesses casos a operação pode não ter chegado ao banco: a tela mostra MSG14, nunca zeros.
+ */
+export function servicoIndisponivel(status: number): boolean {
+  return status === 0 || status === 502 || status === 503 || status === 504;
+}
 
 function ehErroApi(corpo: unknown): corpo is ErroApi {
   return typeof corpo === 'object' && corpo !== null && 'codigo' in corpo && 'mensagem' in corpo;
@@ -30,7 +41,7 @@ function ehErroApi(corpo: unknown): corpo is ErroApi {
 
 /**
  * Converte qualquer falha em mensagem para o usuário.
- * 401, 403 e 503 recebem textos distintos: indisponibilidade não é senha errada.
+ * 401, 403 e 502/503/504 recebem textos distintos: indisponibilidade não é senha errada.
  */
 export function interpretarErro(erro: unknown): FalhaExibivel {
   if (erro instanceof HttpErrorResponse) {
@@ -61,4 +72,12 @@ export function interpretarErro(erro: unknown): FalhaExibivel {
     campos: [],
     requisicaoId: null,
   };
+}
+
+/**
+ * Falha detectada no navegador, antes de chamar a API (regra local ou estado inválido),
+ * no mesmo formato das falhas da API para ser exibida por app-mensagem-erro.
+ */
+export function falhaCliente(codigo: string, mensagem: string, status = 422): FalhaExibivel {
+  return { status, codigo, mensagem, campos: [], requisicaoId: null };
 }

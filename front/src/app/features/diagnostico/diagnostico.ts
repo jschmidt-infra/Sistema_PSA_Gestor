@@ -12,11 +12,10 @@ import {
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { catchError, firstValueFrom, of } from 'rxjs';
-import { FalhaExibivel, interpretarErro } from '../../core/api/erros';
+import { firstValueFrom } from 'rxjs';
+import { falhaCliente, FalhaExibivel, interpretarErro } from '../../core/api/erros';
 import { AuthService } from '../../core/auth/auth.service';
 import { ComAlteracoesPendentes, avisarAoFecharAba } from '../../shared/alteracoes-pendentes';
-import { formatarData, formatarInstante } from '../../shared/formatos';
 import { idObrigatorio } from '../../shared/rotas';
 import { MensagemErro } from '../../shared/ui/mensagem-erro';
 import { Propriedade } from '../cadastros/cadastros.modelos';
@@ -33,10 +32,13 @@ import {
   progresso,
 } from './diagnostico.regras';
 import { DiagnosticoService } from './diagnostico.service';
-
-const MSG06 =
-  'Não foi possível apurar. Solicite a configuração válida da metodologia e dos pesos ao administrador.';
-const MSG07 = 'Responda às perguntas obrigatórias indicadas antes de concluir.';
+import { FalhaApoio } from '../../shared/falha-apoio';
+import { DataPipe, DecimalBrPipe, InstantePipe } from '../../shared/pipes';
+import { Selo } from '../../shared/ui/selo';
+import { Carregando, Vazio } from '../../shared/ui/estados';
+import { CabecalhoPagina, Migalha } from '../../shared/ui/cabecalho-pagina';
+import { Aviso } from '../../shared/ui/aviso';
+import { MSG06, MSG07 } from '../../core/mensagens';
 
 /**
  * TL06 — diagnóstico ambiental (RF03/RF04; UC03/UC04). O técnico responde por grupos
@@ -45,7 +47,19 @@ const MSG07 = 'Responda às perguntas obrigatórias indicadas antes de concluir.
  */
 @Component({
   selector: 'app-diagnostico',
-  imports: [FormsModule, RouterLink, MensagemErro],
+  imports: [
+    FormsModule,
+    RouterLink,
+    MensagemErro,
+    DataPipe,
+    DecimalBrPipe,
+    InstantePipe,
+    Selo,
+    Carregando,
+    Vazio,
+    CabecalhoPagina,
+    Aviso,
+  ],
   templateUrl: './diagnostico.html',
   styles: `
     .grupo-questionario {
@@ -115,16 +129,25 @@ export class Diagnostico implements ComAlteracoesPendentes {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   protected readonly nomesStatus = NOMES_STATUS;
-  protected readonly formatarData = formatarData;
-  protected readonly formatarInstante = formatarInstante;
   protected readonly ehTecnico = inject(AuthService).temPerfil('TECNICO');
 
-  protected readonly projetos = toSignal(this.cadastros.projetos().pipe(catchError(() => of([]))), {
-    initialValue: [],
-  });
+  protected readonly falhaApoio = new FalhaApoio();
+  protected readonly projetos = toSignal(
+    this.cadastros.projetos().pipe(this.falhaApoio.tratar([])),
+    {
+      initialValue: [],
+    },
+  );
 
   protected readonly diagnostico = signal<DiagnosticoDados | null>(null);
   protected readonly propriedade = signal<Propriedade | null>(null);
+  protected readonly caminho = computed<Migalha[]>(() => {
+    const p = this.propriedade();
+    return [
+      { rotulo: 'Propriedades', link: '/propriedades' },
+      ...(p ? [{ rotulo: p.nome, link: ['/propriedades', p.id] }] : []),
+    ];
+  });
   protected readonly grupos = signal<Grupo[]>([]);
   protected readonly metodologia = signal<Metodologia>('PENDENTE');
   protected readonly falhaCarga = signal<FalhaExibivel | null>(null);
@@ -260,7 +283,7 @@ export class Diagnostico implements ComAlteracoesPendentes {
     const pendentes = this.progresso().pendentes;
     if (pendentes.length) {
       this.mostrarPendencias.set(true);
-      this.falha.set(this.falhaLocal('DIAGNOSTICO_INCOMPLETO', MSG07));
+      this.falha.set(falhaCliente('DIAGNOSTICO_INCOMPLETO', MSG07));
       this.focarPergunta(pendentes[0].perguntaId);
       return;
     }
@@ -322,10 +345,6 @@ export class Diagnostico implements ComAlteracoesPendentes {
     } finally {
       this.processando.set(false);
     }
-  }
-
-  private falhaLocal(codigo: string, mensagem: string): FalhaExibivel {
-    return { status: 422, codigo, mensagem, campos: [], requisicaoId: null };
   }
 
   private focarPergunta(perguntaId: string): void {

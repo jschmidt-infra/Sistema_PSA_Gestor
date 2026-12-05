@@ -1,23 +1,25 @@
 import { Decimal } from '../../core/api/modelos';
-import { compararDecimais } from '../calculo/calculo.regras';
+import {
+  REGRAS,
+  decimalValido,
+  ehZero,
+  somarDecimais,
+  subtrairDecimais,
+} from '../../shared/decimal';
 import { SaldoFinanceiro } from './financeiro.modelos';
 
 /** Regras puras do financeiro; a API é a fonte dos valores (RN11). */
 
 /** Valor monetário positivo: até 13 inteiros e 2 decimais, mínimo R$ 0,01 (RN08). */
 export function valorMonetarioValido(valor: Decimal | null): boolean {
-  return (
-    valor !== null && /^\d{1,13}(\.\d{1,2})?$/.test(valor) && compararDecimais(valor, '0') === 1
-  );
+  return decimalValido(valor, REGRAS.monetario);
 }
 
 /** Sem movimentações: a API devolve zeros e consolidação completa (UC08/A1). */
 export function semMovimentacao(s: SaldoFinanceiro): boolean {
   return (
     s.consolidacaoCompleta &&
-    [s.recursos, s.totalPago, s.saldoCaixa, s.saldoComprometido, s.saldoDisponivel].every(
-      (v) => compararDecimais(v.replace('-', ''), '0') === 0,
-    )
+    [s.recursos, s.totalPago, s.saldoCaixa, s.saldoComprometido, s.saldoDisponivel].every(ehZero)
   );
 }
 
@@ -33,38 +35,15 @@ export const NOMES_INCONSISTENCIA: Partial<Record<string, string>> = {
   RECURSOS_INSUFICIENTES: 'Recursos insuficientes',
 };
 
-const CENTAVOS = /^(-?)(\d+)(?:\.(\d{1,2}))?$/;
-
-function paraCentavos(valor: Decimal): bigint | null {
-  const m = CENTAVOS.exec(valor.trim());
-  if (!m) return null;
-  const c = BigInt(m[2] + (m[3] ?? '').padEnd(2, '0'));
-  return m[1] ? -c : c;
-}
-
-function deCentavos(c: bigint): Decimal {
-  const negativo = c < 0n;
-  const texto = (negativo ? -c : c).toString().padStart(3, '0');
-  return `${negativo ? '-' : ''}${texto.slice(0, -2)}.${texto.slice(-2)}`;
-}
-
 /** Soma valores monetários sem ponto flutuante; null se algum for inválido. */
 export function somarValores(valores: Decimal[]): Decimal | null {
-  let total = 0n;
-  for (const v of valores) {
-    const c = paraCentavos(v);
-    if (c === null) return null;
-    total += c;
-  }
-  return deCentavos(total);
+  return somarDecimais(valores, 2);
 }
 
 /** Restante da obrigação = compromisso − pagos (RN18); nunca exibido como negativo sem aviso. */
 export function restante(compromisso: Decimal, pagos: Decimal[]): Decimal | null {
   const total = somarValores(pagos);
-  const c = paraCentavos(compromisso);
-  if (total === null || c === null) return null;
-  return deCentavos(c - paraCentavos(total)!);
+  return total === null ? null : subtrairDecimais(compromisso, total, 2);
 }
 
 /** DT02: chave de uma operação lógica, gerada no navegador e preservada em reenvios. */

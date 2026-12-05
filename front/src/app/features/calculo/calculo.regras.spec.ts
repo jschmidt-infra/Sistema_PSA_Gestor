@@ -1,4 +1,5 @@
-import { compararDecimais, detalharMemoria, validarArea, validarArquivo } from './calculo.regras';
+import { compararDecimais } from '../../shared/decimal';
+import { detalharMemoria, validarArea, validarArquivo } from './calculo.regras';
 
 describe('comparação de decimais', () => {
   it('compara sem ponto flutuante e com casas diferentes', () => {

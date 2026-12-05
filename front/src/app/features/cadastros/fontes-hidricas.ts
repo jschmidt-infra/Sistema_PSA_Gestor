@@ -23,6 +23,10 @@ import {
   TipoFonte,
 } from './cadastros.modelos';
 import { CadastrosService } from './cadastros.service';
+import { carregarTodas } from '../../core/api/paginacao';
+import { Selo } from '../../shared/ui/selo';
+import { Vazio } from '../../shared/ui/estados';
+import { Aviso } from '../../shared/ui/aviso';
 
 /**
  * UC02 — fontes hídricas da propriedade e seu estado de proteção.
@@ -30,7 +34,7 @@ import { CadastrosService } from './cadastros.service';
  */
 @Component({
   selector: 'app-fontes-hidricas',
-  imports: [ReactiveFormsModule, MensagemErro],
+  imports: [ReactiveFormsModule, MensagemErro, Selo, Vazio, Aviso],
   templateUrl: './fontes-hidricas.html',
 })
 export class FontesHidricas {
@@ -72,8 +76,11 @@ export class FontesHidricas {
 
   private async carregar(id: number): Promise<void> {
     try {
-      const p = await firstValueFrom(this.service.listarFontes(id, 0, 100));
-      this.fontes.set(p.items);
+      this.fontes.set(
+        await firstValueFrom(
+          carregarTodas((page, size) => this.service.listarFontes(id, page, size)),
+        ),
+      );
     } catch (erro) {
       this.falha.set(interpretarErro(erro));
     }

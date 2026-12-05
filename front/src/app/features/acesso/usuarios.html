@@ -1,25 +1,24 @@
-<div class="cabecalho-pagina">
-  <div>
-    <h1>Usuários</h1>
-    <p>Contas de acesso ao PSA Gestor. Somente o administrador cria contas.</p>
-  </div>
+<app-cabecalho-pagina
+  titulo="Usuários"
+  descricao="Contas de acesso ao PSA Gestor. Somente o administrador cria contas."
+>
   @if (modo().tipo === 'lista') {
     <button type="button" class="botao" (click)="novo()">Nova conta</button>
   }
-</div>
+</app-cabecalho-pagina>
 
 @if (mensagem()) {
-  <div class="aviso sucesso" role="status">{{ mensagem() }}</div>
+  <app-aviso tipo="sucesso">{{ mensagem() }}</app-aviso>
 }
 
 @if (modo().tipo === 'lista') {
   <app-mensagem-erro [falha]="falhaLista()" />
   <div class="cartao">
     @if (carregando() && !pagina()) {
-      <p class="vazio">Carregando…</p>
+      <app-carregando />
     } @else if (pagina(); as p) {
       @if (p.items.length === 0) {
-        <p class="vazio">Nenhuma conta cadastrada.</p>
+        <app-vazio>Nenhuma conta cadastrada.</app-vazio>
       } @else {
         <div class="tabela-envoltorio">
           <table class="tabela">
@@ -39,9 +38,9 @@
                   <td data-rotulo="E-mail">{{ u.email }}</td>
                   <td data-rotulo="Perfil">{{ nomesPerfis[u.perfil] }}</td>
                   <td data-rotulo="Situação">
-                    <span class="selo" [class.ok]="u.ativo" [class.perigo]="!u.ativo">
+                    <app-selo [tom]="u.ativo ? 'ok' : 'perigo'">
                       {{ u.ativo ? 'Ativa' : 'Inativa' }}
-                    </span>
+                    </app-selo>
                   </td>
                   <td data-rotulo="">
                     <button type="button" class="botao secundario pequeno" (click)="editar(u)">
@@ -144,10 +143,10 @@
       <h2>Bloqueio de login</h2>
       @if (bloqueio(); as b) {
         @if (b.bloqueado) {
-          <div class="aviso alerta">
+          <app-aviso tipo="alerta">
             Novos logins estão bloqueados por cerca de {{ minutos(b.segundosRestantes) }} min após
             {{ b.tentativasSemSucesso }} tentativas recusadas.
-          </div>
+          </app-aviso>
         } @else {
           <p>Sem bloqueio. Tentativas recusadas consecutivas: {{ b.tentativasSemSucesso }}.</p>
         }

@@ -1,6 +1,13 @@
 name: psagestor-local
+# Rotação de logs por contêiner: três arquivos de 10 MiB (Arquitetura, seção 13.2).
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: "3"
 services:
   mariadb:
+    logging: *logging
     image: mariadb:13.0.2
     restart: unless-stopped
     environment:
@@ -15,6 +22,7 @@ services:
       timeout: 5s
       retries: 40
   redis:
+    logging: *logging
     image: redis:8.2.2-alpine
     restart: unless-stopped
     command: ["redis-server", "--requirepass", "${REDIS_PASSWORD}", "--maxmemory", "32mb", "--maxmemory-policy", "allkeys-lru", "--save", "", "--appendonly", "no"]
@@ -27,6 +35,7 @@ services:
       timeout: 3s
       retries: 20
   api:
+    logging: *logging
     build:
       context: ../api
       dockerfile: ../servidor/api.Dockerfile
@@ -48,6 +57,7 @@ services:
       redis:
         condition: service_healthy
   front:
+    logging: *logging
     build:
       context: ..
       dockerfile: servidor/front.Dockerfile

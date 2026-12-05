@@ -2,7 +2,7 @@ import { Component, computed, effect, inject, input, signal, untracked } from '@
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { catchError, firstValueFrom, map, of } from 'rxjs';
+import { firstValueFrom } from 'rxjs';
 import { FalhaExibivel, interpretarErro } from '../../core/api/erros';
 import { normalizarDecimal, vazioParaNulo } from '../../shared/formatos';
 import { idOpcional } from '../../shared/rotas';
@@ -10,14 +10,18 @@ import { Mascara, carValido } from '../../shared/mascaras';
 import { MensagemErro } from '../../shared/ui/mensagem-erro';
 import { CarSituacao, NOMES_CAR, PropriedadeEntrada } from './cadastros.modelos';
 import { CadastrosService } from './cadastros.service';
+import { carregarTodas } from '../../core/api/paginacao';
+import { FalhaApoio } from '../../shared/falha-apoio';
+import { REGRAS, validadorDecimal } from '../../shared/decimal';
+import { Carregando } from '../../shared/ui/estados';
+import { CabecalhoPagina } from '../../shared/ui/cabecalho-pagina';
 
 /** Área em hectares: até 8 dígitos inteiros e 4 decimais, aceitando vírgula. */
-const AREA = /^\d{1,8}([.,]\d{1,4})?$/;
 
 /** UC01 — cadastro e edição da propriedade (área total e CAR). */
 @Component({
   selector: 'app-propriedade-form',
-  imports: [ReactiveFormsModule, RouterLink, MensagemErro, Mascara],
+  imports: [ReactiveFormsModule, RouterLink, MensagemErro, Mascara, Carregando, CabecalhoPagina],
   templateUrl: './propriedade-form.html',
 })
 export class PropriedadeForm {
@@ -32,20 +36,23 @@ export class PropriedadeForm {
   protected readonly situacoesCar = Object.keys(NOMES_CAR) as CarSituacao[];
   protected readonly ehNovo = computed(() => this.id() === undefined);
 
+  protected readonly falhaApoio = new FalhaApoio();
   protected readonly localidades = toSignal(
-    this.service.localidades().pipe(catchError(() => of([]))),
+    this.service.localidades().pipe(this.falhaApoio.tratar([])),
     {
       initialValue: [],
     },
   );
-  protected readonly subBacias = toSignal(this.service.subBacias().pipe(catchError(() => of([]))), {
-    initialValue: [],
-  });
+  protected readonly subBacias = toSignal(
+    this.service.subBacias().pipe(this.falhaApoio.tratar([])),
+    {
+      initialValue: [],
+    },
+  );
   // Lista de apoio para escolher o produtor: primeiros 100 registros.
   protected readonly produtores = toSignal(
-    this.service.listarProdutores(0, 100).pipe(
-      map((p) => p.items),
-      catchError(() => of([])),
+    carregarTodas((page, size) => this.service.listarProdutores(page, size)).pipe(
+      this.falhaApoio.tratar([]),
     ),
     { initialValue: [] },
   );
@@ -56,7 +63,7 @@ export class PropriedadeForm {
     nome: ['', [Validators.required, Validators.maxLength(150)]],
     localidadeId: this.fb.control<number | null>(null, Validators.required),
     subBaciaId: this.fb.control<number | null>(null),
-    areaTotal: ['', [Validators.required, Validators.pattern(AREA)]],
+    areaTotal: ['', [Validators.required, validadorDecimal(REGRAS.areaPositiva)]],
     carSituacao: this.fb.control<CarSituacao>('NAO_POSSUI', Validators.required),
     carNumero: ['', Validators.maxLength(100)],
   });

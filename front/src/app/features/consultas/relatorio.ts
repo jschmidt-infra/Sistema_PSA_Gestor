@@ -1,9 +1,8 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-import { catchError, firstValueFrom, map, of } from 'rxjs';
+import { firstValueFrom, map } from 'rxjs';
 import { FalhaExibivel, interpretarErro } from '../../core/api/erros';
-import { formatarData, formatarMoeda } from '../../shared/formatos';
 import { MensagemErro } from '../../shared/ui/mensagem-erro';
 import { Paginacao } from '../../shared/ui/paginacao';
 import { CadastrosService } from '../cadastros/cadastros.service';
@@ -11,6 +10,12 @@ import { ContratosService } from '../contratos/contratos.service';
 import { FiltrosConsulta, RelatorioAplicacao } from './consultas.modelos';
 import { ConsultasService } from './consultas.service';
 import { FiltrosConsultaForm } from './filtros-consulta';
+import { carregarTodas } from '../../core/api/paginacao';
+import { FalhaApoio } from '../../shared/falha-apoio';
+import { UltimaCarga } from '../../shared/ultima-carga';
+import { DataPipe, MoedaPipe } from '../../shared/pipes';
+import { Carregando, Vazio } from '../../shared/ui/estados';
+import { CabecalhoPagina } from '../../shared/ui/cabecalho-pagina';
 
 /**
  * TL11 / US04 — relatório de aplicação dos recursos por período, projeto ou sub-bacia.
@@ -18,18 +23,27 @@ import { FiltrosConsultaForm } from './filtros-consulta';
  */
 @Component({
   selector: 'app-relatorio',
-  imports: [RouterLink, MensagemErro, Paginacao, FiltrosConsultaForm],
+  imports: [
+    RouterLink,
+    MensagemErro,
+    Paginacao,
+    FiltrosConsultaForm,
+    DataPipe,
+    MoedaPipe,
+    Carregando,
+    Vazio,
+    CabecalhoPagina,
+  ],
   template: `
-    <div class="cabecalho-pagina">
-      <div>
-        <div class="migalhas">Consultas ›</div>
-        <h1>Aplicação dos recursos</h1>
-        <p>Pagamentos simulados, com produtor beneficiado e projeto de origem.</p>
-      </div>
-    </div>
+    <app-cabecalho-pagina
+      titulo="Aplicação dos recursos"
+      [caminho]="[{ rotulo: 'Consultas' }]"
+      descricao="Pagamentos simulados, com produtor beneficiado e projeto de origem."
+    ></app-cabecalho-pagina>
 
     <app-filtros-consulta (aplicar)="aplicar($event)" />
 
+    <app-mensagem-erro [falha]="falhaApoio.falha()" />
     <app-mensagem-erro [falha]="falha()" />
     <div class="cartao" [attr.aria-busy]="carregando()">
       @if (relatorio(); as r) {
@@ -40,11 +54,11 @@ import { FiltrosConsultaForm } from './filtros-consulta';
           </div>
           <div>
             <span class="ajuda">Total pago no recorte</span>
-            <strong>{{ formatarMoeda(r.totalPago) }}</strong>
+            <strong>{{ r.totalPago | moeda }}</strong>
           </div>
         </div>
         @if (r.totalItems === 0) {
-          <p class="vazio">Não há registros para o recorte selecionado.</p>
+          <app-vazio />
         } @else {
           <div class="tabela-envoltorio">
             <table class="tabela">
@@ -61,7 +75,7 @@ import { FiltrosConsultaForm } from './filtros-consulta';
               <tbody>
                 @for (l of r.items; track l.id) {
                   <tr>
-                    <td data-rotulo="Data">{{ formatarData(l.dataPagamento) }}</td>
+                    <td data-rotulo="Data">{{ l.dataPagamento | data }}</td>
                     <td data-rotulo="Produtor">{{ nomeProdutor(l.produtorId) }}</td>
                     <td data-rotulo="Contrato">
                       <a [routerLink]="['/contratos', l.contratoId]">{{
@@ -70,7 +84,7 @@ import { FiltrosConsultaForm } from './filtros-consulta';
                     </td>
                     <td data-rotulo="Projeto">{{ nomeProjeto(l.projetoId) }}</td>
                     <td data-rotulo="Referência">{{ l.referencia }}</td>
-                    <td data-rotulo="Valor" class="numero">{{ formatarMoeda(l.valor) }}</td>
+                    <td data-rotulo="Valor" class="numero">{{ l.valor | moeda }}</td>
                   </tr>
                 }
               </tbody>
@@ -89,7 +103,7 @@ import { FiltrosConsultaForm } from './filtros-consulta';
           />
         }
       } @else if (carregando()) {
-        <p class="vazio" role="status">Carregando…</p>
+        <app-carregando />
       }
     </div>
   `,
@@ -110,12 +124,11 @@ import { FiltrosConsultaForm } from './filtros-consulta';
   `,
 })
 export class Relatorio {
+  private readonly carga = new UltimaCarga();
   private readonly service = inject(ConsultasService);
   private readonly cadastros = inject(CadastrosService);
   private readonly contratos = inject(ContratosService);
 
-  protected readonly formatarData = formatarData;
-  protected readonly formatarMoeda = formatarMoeda;
   protected readonly tamanho = 20;
 
   private filtros: FiltrosConsulta = {};
@@ -123,20 +136,20 @@ export class Relatorio {
   protected readonly carregando = signal(false);
   protected readonly falha = signal<FalhaExibivel | null>(null);
 
-  private readonly projetos = toSignal(this.cadastros.projetos().pipe(catchError(() => of([]))), {
+  protected readonly falhaApoio = new FalhaApoio();
+  private readonly projetos = toSignal(this.cadastros.projetos().pipe(this.falhaApoio.tratar([])), {
     initialValue: [],
   });
   private readonly produtores = toSignal(
-    this.cadastros.listarProdutores(0, 100).pipe(
-      map((p) => p.items),
-      catchError(() => of([])),
+    carregarTodas((page, size) => this.cadastros.listarProdutores(page, size)).pipe(
+      this.falhaApoio.tratar([]),
     ),
     { initialValue: [] },
   );
   private readonly numeros = toSignal(
-    this.contratos.listar({ status: 'APROVADO' }, 0, 100).pipe(
-      map((p) => new Map(p.items.map((c) => [c.id, c.numero]))),
-      catchError(() => of(new Map<number, string>())),
+    carregarTodas((page, size) => this.contratos.listar({ status: 'APROVADO' }, page, size)).pipe(
+      map((itens) => new Map(itens.map((c) => [c.id, c.numero]))),
+      this.falhaApoio.tratar(new Map<number, string>()),
     ),
     { initialValue: new Map<number, string>() },
   );
@@ -167,17 +180,21 @@ export class Relatorio {
   }
 
   protected async carregar(page: number): Promise<void> {
+    const atual = this.carga.iniciar();
     this.carregando.set(true);
     this.falha.set(null);
     try {
-      this.relatorio.set(
-        await firstValueFrom(this.service.relatorio(this.filtros, page, this.tamanho)),
+      const resposta = await firstValueFrom(
+        this.service.relatorio(this.filtros, page, this.tamanho),
       );
+      if (!atual()) return;
+      this.relatorio.set(resposta);
     } catch (erro) {
+      if (!atual()) return;
       this.relatorio.set(null);
       this.falha.set(interpretarErro(erro));
     } finally {
-      this.carregando.set(false);
+      if (atual()) this.carregando.set(false);
     }
   }
 }

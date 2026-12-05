@@ -1,10 +1,9 @@
 import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
-import { catchError, firstValueFrom, of } from 'rxjs';
+import { firstValueFrom } from 'rxjs';
 import { FalhaExibivel, interpretarErro } from '../../core/api/erros';
 import { AuthService } from '../../core/auth/auth.service';
-import { formatarArea, formatarInstante } from '../../shared/formatos';
 import { idObrigatorio } from '../../shared/rotas';
 import { MensagemErro } from '../../shared/ui/mensagem-erro';
 import { NOMES_CAR, Produtor, Propriedade } from './cadastros.modelos';
@@ -13,6 +12,11 @@ import { FontesHidricas } from './fontes-hidricas';
 import { Visitas } from './visitas';
 import { CroquisPropriedade } from '../calculo/croquis-propriedade';
 import { DiagnosticosPropriedade } from '../diagnostico/diagnosticos-propriedade';
+import { FalhaApoio } from '../../shared/falha-apoio';
+import { AreaPipe, InstantePipe } from '../../shared/pipes';
+import { Carregando } from '../../shared/ui/estados';
+import { CabecalhoPagina } from '../../shared/ui/cabecalho-pagina';
+import { Aviso } from '../../shared/ui/aviso';
 
 /** Visão da propriedade: dados cadastrais, fontes hídricas, diagnósticos e visitas técnicas. */
 @Component({
@@ -24,12 +28,18 @@ import { DiagnosticosPropriedade } from '../diagnostico/diagnosticos-propriedade
     Visitas,
     DiagnosticosPropriedade,
     CroquisPropriedade,
+    AreaPipe,
+    InstantePipe,
+    Carregando,
+    CabecalhoPagina,
+    Aviso,
   ],
   template: `
-    <div class="cabecalho-pagina">
-      <div>
-        <div class="migalhas"><a routerLink="/propriedades">Propriedades</a> ›</div>
-        <h1>{{ propriedade()?.nome ?? 'Propriedade' }}</h1>
+    <app-cabecalho-pagina
+      [titulo]="propriedade()?.nome ?? 'Propriedade'"
+      [caminho]="[{ rotulo: 'Propriedades', link: '/propriedades' }]"
+    >
+      <div descricao>
         @if (produtor(); as pr) {
           <p>
             Produtor: <a [routerLink]="['/produtores', pr.id]">{{ pr.nome }}</a>
@@ -41,11 +51,12 @@ import { DiagnosticosPropriedade } from '../diagnostico/diagnosticos-propriedade
           >Editar dados</a
         >
       }
-    </div>
+    </app-cabecalho-pagina>
 
     @if (mensagem()) {
-      <div class="aviso sucesso" role="status">{{ mensagem() }}</div>
+      <app-aviso tipo="sucesso">{{ mensagem() }}</app-aviso>
     }
+    <app-mensagem-erro [falha]="falhaApoio.falha()" />
     <app-mensagem-erro [falha]="falha()" />
 
     @if (propriedade(); as p) {
@@ -54,7 +65,7 @@ import { DiagnosticosPropriedade } from '../diagnostico/diagnosticos-propriedade
         <dl class="detalhes">
           <div>
             <dt>Área total</dt>
-            <dd>{{ formatarArea(p.areaTotal) }}</dd>
+            <dd>{{ p.areaTotal | area }}</dd>
           </div>
           <div>
             <dt>Localidade</dt>
@@ -70,11 +81,11 @@ import { DiagnosticosPropriedade } from '../diagnostico/diagnosticos-propriedade
           </div>
           <div>
             <dt>Cadastrada em</dt>
-            <dd>{{ formatarInstante(p.criadoEm) }}</dd>
+            <dd>{{ p.criadoEm | instante }}</dd>
           </div>
           <div>
             <dt>Última atualização</dt>
-            <dd>{{ formatarInstante(p.atualizadoEm) }}</dd>
+            <dd>{{ p.atualizadoEm | instante }}</dd>
           </div>
         </dl>
       </div>
@@ -104,7 +115,7 @@ import { DiagnosticosPropriedade } from '../diagnostico/diagnosticos-propriedade
 
       <app-visitas [propriedadeId]="p.id" [podeEditar]="ehTecnico" />
     } @else if (!falha()) {
-      <p class="vazio">Carregando…</p>
+      <app-carregando />
     }
   `,
 })
@@ -114,8 +125,6 @@ export class PropriedadeDetalhe {
   private readonly service = inject(CadastrosService);
   private readonly auth = inject(AuthService);
 
-  protected readonly formatarArea = formatarArea;
-  protected readonly formatarInstante = formatarInstante;
   protected readonly nomesCar = NOMES_CAR;
   protected readonly ehTecnico = this.auth.temPerfil('TECNICO');
   protected readonly podeEditarCadastro = this.auth.temPerfil('TECNICO', 'GESTOR');
@@ -125,13 +134,14 @@ export class PropriedadeDetalhe {
   protected readonly falha = signal<FalhaExibivel | null>(null);
   protected readonly mensagem = signal<string | null>(null);
 
+  protected readonly falhaApoio = new FalhaApoio();
   private readonly localidades = toSignal(
-    this.service.localidades().pipe(catchError(() => of([]))),
+    this.service.localidades().pipe(this.falhaApoio.tratar([])),
     {
       initialValue: [],
     },
   );
-  private readonly subBacias = toSignal(this.service.subBacias().pipe(catchError(() => of([]))), {
+  private readonly subBacias = toSignal(this.service.subBacias().pipe(this.falhaApoio.tratar([])), {
     initialValue: [],
   });
 

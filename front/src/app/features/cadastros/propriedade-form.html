@@ -1,15 +1,14 @@
-<div class="cabecalho-pagina">
-  <div>
-    <div class="migalhas"><a routerLink="/propriedades">Propriedades</a> ›</div>
-    <h1>{{ ehNovo() ? 'Nova propriedade' : 'Editar propriedade' }}</h1>
-  </div>
-</div>
+<app-cabecalho-pagina
+  [titulo]="ehNovo() ? 'Nova propriedade' : 'Editar propriedade'"
+  [caminho]="[{ rotulo: 'Propriedades', link: '/propriedades' }]"
+></app-cabecalho-pagina>
 
+<app-mensagem-erro [falha]="falhaApoio.falha()" />
 <app-mensagem-erro [falha]="falha()" />
 
 <div class="cartao">
   @if (carregando()) {
-    <p class="vazio">Carregando…</p>
+    <app-carregando />
   } @else {
     <form [formGroup]="form" (ngSubmit)="salvar()" novalidate>
       <div class="formulario">
@@ -72,9 +71,9 @@
             inputmode="decimal"
             placeholder="10,5000"
           />
-          <span class="ajuda">Em hectares, até 4 casas decimais.</span>
+          <span class="ajuda">Em hectares, maior que zero, até 4 casas decimais.</span>
           @if (form.controls.areaTotal.touched && form.controls.areaTotal.invalid) {
-            <span class="erro-campo">Informe uma área válida, por exemplo 10,5.</span>
+            <span class="erro-campo">Informe uma área maior que zero, por exemplo 10,5.</span>
           }
         </div>
         <div class="campo">

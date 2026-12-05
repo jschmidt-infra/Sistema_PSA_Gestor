@@ -1,22 +1,21 @@
-<div class="cabecalho-pagina">
-  <div>
-    <div class="migalhas"><a routerLink="/contratos">Contratos</a> ›</div>
-    <h1>{{ ehNovo() ? 'Novo contrato' : (contrato()?.numero ?? 'Contrato') }}</h1>
-  </div>
-</div>
+<app-cabecalho-pagina
+  [titulo]="ehNovo() ? 'Novo contrato' : (contrato()?.numero ?? 'Contrato')"
+  [caminho]="[{ rotulo: 'Contratos', link: '/contratos' }]"
+></app-cabecalho-pagina>
 
+<app-mensagem-erro [falha]="falhaApoio.falha()" />
 <app-mensagem-erro [falha]="falhaCarga()" />
 
 @if (calculo(); as calc) {
   @if (mensagem()) {
-    <div class="aviso sucesso" role="status">{{ mensagem() }}</div>
+    <app-aviso tipo="sucesso">{{ mensagem() }}</app-aviso>
   }
   <app-mensagem-erro [falha]="falha()" />
 
-  <div class="aviso alerta" role="note">
+  <app-aviso tipo="alerta">
     <strong>Modelo PRELIMINAR-1.</strong> O texto contratual ainda depende de validação pelo
     responsável pelo programa. Pagamentos e assinatura são simulados.
-  </div>
+  </app-aviso>
 
   <div class="cartao">
     <h2>Dados consolidados</h2>
@@ -34,7 +33,7 @@
         <dd>
           @if (propriedade(); as p) {
             <a [routerLink]="['/propriedades', p.id]">{{ p.nome }}</a>
-            ({{ formatarArea(p.areaTotal) }})
+            ({{ p.areaTotal | area }})
           }
         </dd>
       </div>
@@ -46,12 +45,7 @@
         <div>
           <dt>Situação</dt>
           <dd>
-            <span
-              class="selo"
-              [class.ok]="c.status === 'APROVADO'"
-              [class.info]="c.status === 'RASCUNHO'"
-              >{{ nomesStatus[c.status] }}</span
-            >
+            <app-selo [status]="c.status">{{ nomesStatus[c.status] }}</app-selo>
             @if (aviso(); as a) {
               <span [class]="'selo ' + a.tom">{{ a.texto }}</span>
             }
@@ -59,7 +53,7 @@
         </div>
         <div>
           <dt>Vigência</dt>
-          <dd>{{ formatarData(c.inicio) }} a {{ formatarData(c.fim) }}</dd>
+          <dd>{{ c.inicio | data }} a {{ c.fim | data }}</dd>
         </div>
         <div>
           <dt>Documento</dt>
@@ -75,26 +69,24 @@
         <div>
           <dt>Assinatura</dt>
           <dd>
-            {{
-              c.assinaturaEm ? 'Registrada em ' + formatarData(c.assinaturaEm) : 'Não registrada'
-            }}
+            {{ c.assinaturaEm ? 'Registrada em ' + (c.assinaturaEm | data) : 'Não registrada' }}
           </dd>
         </div>
         @if (c.aprovadoEm) {
           <div>
             <dt>Aprovado em</dt>
-            <dd>{{ formatarInstante(c.aprovadoEm) }}</dd>
+            <dd>{{ c.aprovadoEm | instante }}</dd>
           </div>
         }
       }
     </dl>
     @if (produtor(); as pr) {
       @if (!pr.documento || !pr.endereco) {
-        <p class="aviso alerta" role="note">
+        <app-aviso tipo="alerta">
           O cadastro do produtor está sem documento ou endereço. Complete-o antes de gerar o
           documento.
           <a [routerLink]="['/produtores', pr.id]">Abrir cadastro do produtor</a>.
-        </p>
+        </app-aviso>
       }
     }
   </div>
@@ -112,18 +104,18 @@
         </div>
         <div>
           <dt>Valor anual</dt>
-          <dd>{{ formatarMoeda(ce.valorAnual) }}</dd>
+          <dd>{{ ce.valorAnual | moeda }}</dd>
         </div>
         <div>
           <dt>Área contratada</dt>
-          <dd>{{ formatarArea(ce.areaContratada) }}</dd>
+          <dd>{{ ce.areaContratada | area }}</dd>
         </div>
         @if (!editavel() && croquiDoContrato(); as cr) {
           <div>
             <dt>Croqui</dt>
             <dd>
               <a [href]="urlCroqui(cr.id)" download>{{ cr.nomeOriginal }}</a>
-              ({{ formatarArea(cr.areaPsa) }})
+              ({{ cr.areaPsa | area }})
             </dd>
           </div>
         }
@@ -144,8 +136,8 @@
             >
               @for (c of calculosValidos(); track c.id) {
                 <option [ngValue]="c.id">
-                  Nº {{ c.id }} — {{ formatarArea(c.areaContratada) }} —
-                  {{ formatarMoeda(c.valorAnual) }}
+                  Nº {{ c.id }} — {{ c.areaContratada | area }} —
+                  {{ c.valorAnual | moeda }}
                 </option>
               }
             </select>
@@ -167,7 +159,7 @@
               <option [ngValue]="null">Nenhum (obrigatório para gerar o documento)</option>
               @for (cr of croquis(); track cr.id) {
                 <option [ngValue]="cr.id" [disabled]="!croquiCompativel(cr)">
-                  {{ cr.nomeOriginal }} — {{ formatarArea(cr.areaPsa) }}
+                  {{ cr.nomeOriginal }} — {{ cr.areaPsa | area }}
                   {{ croquiCompativel(cr) ? '' : '(área diferente do cálculo)' }}
                 </option>
               }
@@ -272,9 +264,9 @@
         @if (painel() === 'assinar') {
           <div class="painel-form">
             <h3>Assinatura simulada</h3>
-            <div class="aviso alerta" role="note">
+            <app-aviso tipo="alerta">
               Registro simulado, sem assinatura digital e sem validade jurídica.
-            </div>
+            </app-aviso>
             <div class="campo">
               <label for="ctAssinatura" class="obrigatorio">Data do registro</label>
               <input
@@ -305,7 +297,7 @@
             <dl class="detalhes">
               <div>
                 <dt>Valor anual a reservar</dt>
-                <dd>{{ formatarMoeda(calc.valorAnual) }}</dd>
+                <dd>{{ calc.valorAnual | moeda }}</dd>
               </div>
               <div>
                 <dt>Exercício</dt>
@@ -313,15 +305,15 @@
               </div>
               <div>
                 <dt>Saldo disponível do projeto</dt>
-                <dd>{{ saldo() ? formatarMoeda(saldo()!.saldoDisponivel) : 'Não consultado' }}</dd>
+                <dd>{{ saldo() ? (saldo()!.saldoDisponivel | moeda) : 'Não consultado' }}</dd>
               </div>
             </dl>
             @if (saldo(); as s) {
               @if (!s.consolidacaoCompleta) {
-                <div class="aviso alerta" role="note">
+                <app-aviso tipo="alerta">
                   Consolidação financeira incompleta. Os totais são indicativos; revise os registros
                   identificados antes de utilizá-los.
-                </div>
+                </app-aviso>
               }
               @if (saldoSuficiente() === false) {
                 <div class="aviso erro" role="note">
@@ -350,7 +342,7 @@
           <h2>Compromisso anual</h2>
           @if (compromissos(); as lista) {
             @if (lista.length === 0) {
-              <p class="vazio">Nenhum compromisso encontrado para este contrato.</p>
+              <app-vazio>Nenhum compromisso encontrado para este contrato.</app-vazio>
             } @else {
               <div class="tabela-envoltorio">
                 <table class="tabela">
@@ -366,9 +358,9 @@
                       <tr>
                         <td data-rotulo="Exercício">{{ co.exercicio }}</td>
                         <td data-rotulo="Valor reservado" class="numero">
-                          {{ formatarMoeda(co.valor) }}
+                          {{ co.valor | moeda }}
                         </td>
-                        <td data-rotulo="Reservado em">{{ formatarInstante(co.criadoEm) }}</td>
+                        <td data-rotulo="Reservado em">{{ co.criadoEm | instante }}</td>
                       </tr>
                     }
                   </tbody>
@@ -390,5 +382,5 @@
     }
   }
 } @else if (!falhaCarga()) {
-  <p class="vazio" role="status">Carregando…</p>
+  <app-carregando />
 }

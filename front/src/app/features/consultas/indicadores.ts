@@ -2,17 +2,16 @@ import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { FalhaExibivel, interpretarErro } from '../../core/api/erros';
-import {
-  formatarArea,
-  formatarData,
-  formatarInstante,
-  formatarMoeda,
-  hoje,
-} from '../../shared/formatos';
+import { hoje } from '../../shared/formatos';
 import { MensagemErro } from '../../shared/ui/mensagem-erro';
 import { FiltrosConsulta, Indicadores as DadosIndicadores } from './consultas.modelos';
 import { ConsultasService } from './consultas.service';
 import { FiltrosConsultaForm } from './filtros-consulta';
+import { UltimaCarga } from '../../shared/ultima-carga';
+import { AreaPipe, DataPipe, InstantePipe, MoedaPipe } from '../../shared/pipes';
+import { Carregando } from '../../shared/ui/estados';
+import { CabecalhoPagina } from '../../shared/ui/cabecalho-pagina';
+import { Indicador } from '../../shared/ui/indicador';
 
 /**
  * TL11 / US05 — indicadores consolidados. Produtores e área podem vir do cache com até
@@ -20,14 +19,23 @@ import { FiltrosConsultaForm } from './filtros-consulta';
  */
 @Component({
   selector: 'app-indicadores',
-  imports: [FormsModule, MensagemErro, FiltrosConsultaForm],
+  imports: [
+    FormsModule,
+    MensagemErro,
+    FiltrosConsultaForm,
+    AreaPipe,
+    DataPipe,
+    InstantePipe,
+    MoedaPipe,
+    Carregando,
+    CabecalhoPagina,
+    Indicador,
+  ],
   template: `
-    <div class="cabecalho-pagina">
-      <div>
-        <div class="migalhas">Consultas ›</div>
-        <h1>Indicadores do programa</h1>
-      </div>
-    </div>
+    <app-cabecalho-pagina
+      titulo="Indicadores do programa"
+      [caminho]="[{ rotulo: 'Consultas' }]"
+    ></app-cabecalho-pagina>
 
     <div class="cartao">
       <div class="formulario">
@@ -55,77 +63,43 @@ import { FiltrosConsultaForm } from './filtros-consulta';
       <div class="cartao" [attr.aria-busy]="carregando()">
         <h2>Participação e área</h2>
         <div class="indicadores">
-          <div class="indicador">
-            <span class="rotulo">Produtores participantes</span>
-            <strong>{{ d.produtoresParticipantes }}</strong>
-          </div>
-          <div class="indicador">
-            <span class="rotulo">Área protegida contratada</span>
-            <strong>{{ formatarArea(d.areaProtegida) }}</strong>
-          </div>
+          <app-indicador rotulo="Produtores participantes">{{
+            d.produtoresParticipantes
+          }}</app-indicador>
+          <app-indicador rotulo="Área protegida contratada">{{
+            d.areaProtegida | area
+          }}</app-indicador>
         </div>
         <p class="ajuda">
-          Em {{ formatarData(referenciaUsada()) }}. Apurado em {{ formatarInstante(d.apuradoEm) }};
-          pode refletir dados de até 60 segundos atrás. A área é a soma das áreas contratadas, não
-          uma união geográfica.
+          Em {{ referenciaUsada() | data }}. Apurado em {{ d.apuradoEm | instante }}; pode refletir
+          dados de até 60 segundos atrás. A área é a soma das áreas contratadas, não uma união
+          geográfica.
         </p>
       </div>
 
       <div class="cartao">
         <h2>Pagamentos</h2>
         <div class="indicadores">
-          <div class="indicador">
-            <span class="rotulo">Total pago</span>
-            <strong>{{ formatarMoeda(d.totalPago) }}</strong>
-          </div>
-          <div class="indicador">
-            <span class="rotulo">Valor médio por pagamento</span>
-            <strong>{{
-              d.mediaPorPagamento === null ? 'Não disponível' : formatarMoeda(d.mediaPorPagamento)
-            }}</strong>
-          </div>
+          <app-indicador rotulo="Total pago">{{ d.totalPago | moeda }}</app-indicador>
+          <app-indicador rotulo="Valor médio por pagamento">{{
+            d.mediaPorPagamento === null ? 'Não disponível' : (d.mediaPorPagamento | moeda)
+          }}</app-indicador>
         </div>
         <p class="ajuda">
-          Consultado no banco em {{ formatarInstante(d.financeiroApuradoEm) }}.
+          Consultado no banco em {{ d.financeiroApuradoEm | instante }}.
           @if (d.mediaPorPagamento === null) {
             Não há pagamentos no recorte, por isso a média não é calculada.
           }
         </p>
       </div>
     } @else if (carregando()) {
-      <p class="vazio" role="status">Carregando…</p>
-    }
-  `,
-  styles: `
-    .indicadores {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
-      gap: 0.75rem;
-    }
-    .indicador {
-      display: flex;
-      flex-direction: column;
-      gap: 0.15rem;
-      padding: 0.75rem;
-      border: 1px solid var(--borda);
-      border-radius: var(--raio);
-    }
-    .indicador strong {
-      font-size: 1.5rem;
-    }
-    .rotulo {
-      font-size: 0.85rem;
-      color: var(--texto-suave);
+      <app-carregando />
     }
   `,
 })
 export class Indicadores {
+  private readonly carga = new UltimaCarga();
   private readonly service = inject(ConsultasService);
-
-  protected readonly formatarArea = formatarArea;
-  protected readonly formatarData = formatarData;
-  protected readonly formatarInstante = formatarInstante;
-  protected readonly formatarMoeda = formatarMoeda;
 
   /** Data de referência explícita no painel (TL11); padrão: hoje. */
   protected dataReferencia = hoje();
@@ -146,17 +120,21 @@ export class Indicadores {
   }
 
   protected async carregar(): Promise<void> {
+    const atual = this.carga.iniciar();
     const referencia = this.dataReferencia || hoje();
     this.carregando.set(true);
     this.falha.set(null);
     try {
-      this.dados.set(await firstValueFrom(this.service.indicadores(this.filtros, referencia)));
+      const resposta = await firstValueFrom(this.service.indicadores(this.filtros, referencia));
+      if (!atual()) return;
+      this.dados.set(resposta);
       this.referenciaUsada.set(referencia);
     } catch (erro) {
+      if (!atual()) return;
       this.dados.set(null);
       this.falha.set(interpretarErro(erro));
     } finally {
-      this.carregando.set(false);
+      if (atual()) this.carregando.set(false);
     }
   }
 }

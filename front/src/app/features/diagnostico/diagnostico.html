@@ -1,17 +1,6 @@
-<div class="cabecalho-pagina">
-  <div>
-    <div class="migalhas">
-      @if (propriedade(); as p) {
-        <a routerLink="/propriedades">Propriedades</a> ›
-        <a [routerLink]="['/propriedades', p.id]">{{ p.nome }}</a> ›
-      } @else {
-        <a routerLink="/propriedades">Propriedades</a> ›
-      }
-    </div>
-    <h1>Diagnóstico ambiental</h1>
-  </div>
-</div>
+<app-cabecalho-pagina titulo="Diagnóstico ambiental" [caminho]="caminho()" />
 
+<app-mensagem-erro [falha]="falhaApoio.falha()" />
 <app-mensagem-erro [falha]="falhaCarga()" />
 
 @if (diagnostico(); as d) {
@@ -23,18 +12,12 @@
       </div>
       <div>
         <dt>Data da visita</dt>
-        <dd>{{ formatarData(d.dataVisita) }}</dd>
+        <dd>{{ d.dataVisita | data }}</dd>
       </div>
       <div>
         <dt>Situação</dt>
         <dd>
-          <span
-            class="selo"
-            [class.ok]="d.status === 'CONCLUIDO'"
-            [class.info]="d.status === 'RASCUNHO'"
-            [class.alerta]="d.status === 'EM_CORRECAO'"
-            >{{ nomesStatus[d.status] }}</span
-          >
+          <app-selo [status]="d.status">{{ nomesStatus[d.status] }}</app-selo>
         </dd>
       </div>
       <div>
@@ -52,28 +35,28 @@
   </div>
 
   @if (mensagem()) {
-    <div class="aviso sucesso" role="status">{{ mensagem() }}</div>
+    <app-aviso tipo="sucesso">{{ mensagem() }}</app-aviso>
   }
   <app-mensagem-erro [falha]="falha()" />
   @if (mostrarPendencias() && progresso().pendentes.length) {
-    <div class="aviso alerta" role="note">
+    <app-aviso tipo="alerta">
       <strong>Perguntas obrigatórias sem resposta:</strong>
       <ul>
         @for (p of progresso().pendentes; track p.perguntaId) {
           <li>{{ p.grupo }} — {{ p.texto }}</li>
         }
       </ul>
-    </div>
+    </app-aviso>
   }
 
   @if (d.status === 'CONCLUIDO' && d.pontuacao !== null) {
     <div class="cartao" aria-labelledby="titulo-resultado">
       <h2 id="titulo-resultado">Resultado da apuração</h2>
-      <p class="pontuacao">{{ d.pontuacao.replace('.', ',') }}</p>
+      <p class="pontuacao">{{ d.pontuacao | decimalBr }}</p>
       <p class="ajuda">
         Pontuação entre 0 e 1, apurada automaticamente a partir das respostas e dos pesos da versão
         de parâmetros nº {{ memoria()?.parametroId ?? d.parametroId }}, revisão
-        {{ memoria()?.revisao ?? d.revisao }}, em {{ formatarInstante(d.concluidoEm) }}.
+        {{ memoria()?.revisao ?? d.revisao }}, em {{ d.concluidoEm | instante }}.
       </p>
       @if (metodologia() === 'DEMONSTRACAO_SOMA_PONDERADA') {
         <p class="ajuda">Resultado demonstrativo: perguntas e pesos não são oficiais.</p>
@@ -144,14 +127,14 @@
   }
 
   @if (metodologia() === 'PENDENTE') {
-    <div class="aviso alerta" role="note">
+    <app-aviso tipo="alerta">
       <strong>Metodologia pendente.</strong> Esta versão dos parâmetros não tem questionário
       definido, por isso a apuração fica bloqueada. Solicite a configuração ao administrador.
-    </div>
+    </app-aviso>
   } @else {
-    <div class="aviso info" role="note">
+    <app-aviso tipo="info">
       Perguntas e pesos demonstrativos — não representam a metodologia oficial.
-    </div>
+    </app-aviso>
   }
 
   @if (!podeResponder() && d.status !== 'CONCLUIDO') {
@@ -192,7 +175,7 @@
               <span class="ajuda">Obrigatória</span>
             }
             @if (naoSalvas().has(p.id) && fila.estado() === 'erro') {
-              <span class="selo perigo">Não salvo</span>
+              <app-selo tom="perigo">Não salvo</app-selo>
             }
             @if (!p.obrigatoria && respostas().has(p.id) && podeResponder()) {
               <button type="button" class="botao secundario pequeno" (click)="escolher(p.id, null)">
@@ -205,7 +188,7 @@
     </section>
   } @empty {
     @if (metodologia() !== 'PENDENTE') {
-      <p class="vazio">Esta versão do questionário não tem perguntas.</p>
+      <app-vazio>Esta versão do questionário não tem perguntas.</app-vazio>
     }
   }
 
@@ -244,5 +227,5 @@
     }
   }
 } @else if (!falhaCarga()) {
-  <p class="vazio" role="status">Carregando…</p>
+  <app-carregando />
 }

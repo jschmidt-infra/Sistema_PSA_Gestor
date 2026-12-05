@@ -1,7 +1,9 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable, inject } from '@angular/core';
-import { Observable, expand, map, reduce, EMPTY, shareReplay } from 'rxjs';
+import { Injectable, inject, untracked } from '@angular/core';
+import { Observable, shareReplay } from 'rxjs';
 import { Criado, Pagina } from '../../core/api/modelos';
+import { carregarTodas } from '../../core/api/paginacao';
+import { AuthService } from '../../core/auth/auth.service';
 import {
   FonteEntrada,
   FonteHidrica,
@@ -110,32 +112,41 @@ export class CadastrosService {
   }
 
   // Referências: conjuntos pequenos, carregados por completo e reaproveitados na sessão.
-  private localidades$?: Observable<Localidade[]>;
-  private subBacias$?: Observable<SubBacia[]>;
-  private projetos$?: Observable<Projeto[]>;
+  // O cache é descartado quando a conta muda (entrada, saída ou sessão expirada).
+  private readonly auth = inject(AuthService);
+  private geracao = -1;
+  private readonly referencias = new Map<string, Observable<unknown[]>>();
 
   localidades(): Observable<Localidade[]> {
-    return (this.localidades$ ??= this.todas<Localidade>('localidades'));
+    return this.referencia<Localidade>('localidades');
   }
 
   subBacias(): Observable<SubBacia[]> {
-    return (this.subBacias$ ??= this.todas<SubBacia>('sub-bacias'));
+    return this.referencia<SubBacia>('sub-bacias');
   }
 
   projetos(): Observable<Projeto[]> {
-    return (this.projetos$ ??= this.todas<Projeto>('projetos'));
+    return this.referencia<Projeto>('projetos');
   }
 
-  /** Percorre as páginas (máximo de 100 itens cada) até obter toda a coleção. */
+  private referencia<T>(rota: string): Observable<T[]> {
+    const atual = untracked(this.auth.geracao);
+    if (atual !== this.geracao) {
+      this.referencias.clear();
+      this.geracao = atual;
+    }
+    let fonte = this.referencias.get(rota);
+    if (!fonte) {
+      fonte = this.todas<T>(rota);
+      this.referencias.set(rota, fonte);
+    }
+    return fonte as Observable<T[]>;
+  }
+
+  /** Coleção completa, compartilhada enquanto a sessão durar. */
   private todas<T>(rota: string): Observable<T[]> {
-    const size = 100;
-    const pagina = (page: number) =>
-      this.http.get<Pagina<T>>(`${this.api}/${rota}`, { params: { page, size } });
-    return pagina(0).pipe(
-      expand((p) => ((p.page + 1) * size < p.totalItems ? pagina(p.page + 1) : EMPTY)),
-      map((p) => p.items),
-      reduce((todos, itens) => todos.concat(itens), [] as T[]),
-      shareReplay({ bufferSize: 1, refCount: false }),
-    );
+    return carregarTodas((page, size) =>
+      this.http.get<Pagina<T>>(`${this.api}/${rota}`, { params: { page, size } }),
+    ).pipe(shareReplay({ bufferSize: 1, refCount: false }));
   }
 }

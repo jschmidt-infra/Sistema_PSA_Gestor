@@ -1,14 +1,12 @@
-<div class="cabecalho-pagina">
-  <div>
-    <div class="migalhas"><a routerLink="/financeiro/pagamentos">Pagamentos</a> ›</div>
-    <h1>Novo pagamento simulado</h1>
-  </div>
-</div>
+<app-cabecalho-pagina
+  titulo="Novo pagamento simulado"
+  [caminho]="[{ rotulo: 'Pagamentos', link: '/financeiro/pagamentos' }]"
+></app-cabecalho-pagina>
 
-<div class="aviso alerta" role="note">
+<app-aviso tipo="alerta">
   <strong>Este registro não executa transferência bancária.</strong> Ele documenta um repasse
   simulado, vinculado ao contrato, ao produtor e ao projeto de origem.
-</div>
+</app-aviso>
 
 @if (contratoId() === undefined) {
   <div class="cartao">
@@ -29,6 +27,7 @@
   </div>
 }
 
+<app-mensagem-erro [falha]="falhaApoio.falha()" />
 <app-mensagem-erro [falha]="falhaCarga()" />
 
 @if (contrato(); as c) {
@@ -52,31 +51,31 @@
         </div>
         <div>
           <dt>Compromisso</dt>
-          <dd>Exercício {{ co.exercicio }} · {{ formatarMoeda(co.valor) }}</dd>
+          <dd>Exercício {{ co.exercicio }} · {{ co.valor | moeda }}</dd>
         </div>
         <div>
           <dt>Já registrado</dt>
-          <dd>{{ formatarMoeda(totalPago()) }} em {{ pagos().length }} pagamento(s)</dd>
+          <dd>{{ totalPago() | moeda }} em {{ pagos().length }} pagamento(s)</dd>
         </div>
         <div>
           <dt>Restante da obrigação</dt>
           <dd>
-            <strong>{{ formatarMoeda(restante()) }}</strong>
+            <strong>{{ restante() | moeda }}</strong>
           </dd>
         </div>
         @if (saldo(); as s) {
           <div>
             <dt>Saldo em caixa do projeto</dt>
-            <dd>{{ formatarMoeda(s.saldoCaixa) }}</dd>
+            <dd>{{ s.saldoCaixa | moeda }}</dd>
           </div>
         }
       </dl>
       @if (saldo(); as s) {
         @if (!s.consolidacaoCompleta) {
-          <div class="aviso alerta" role="note">
+          <app-aviso tipo="alerta">
             Consolidação financeira incompleta. Os totais são indicativos; revise os registros
             identificados antes de utilizá-los.
-          </div>
+          </app-aviso>
         }
       }
       <p class="ajuda">
@@ -86,15 +85,15 @@
     </div>
 
     @if (quitado() && etapa() !== 'concluido') {
-      <div class="aviso info" role="status">
+      <app-aviso tipo="info" papel="status">
         Compromisso quitado. Não há valor restante para novos pagamentos.
-      </div>
+      </app-aviso>
     } @else {
       <div class="cartao">
         <h2>Dados do pagamento</h2>
         <app-mensagem-erro [falha]="falha()" />
         @if (aviso()) {
-          <div class="aviso info" role="status">{{ aviso() }}</div>
+          <app-aviso tipo="info" papel="status">{{ aviso() }}</app-aviso>
         }
 
         @if (etapa() === 'editar') {
@@ -110,7 +109,7 @@
                   aria-describedby="ajuda-valor"
                 />
                 <span id="ajuda-valor" class="ajuda"
-                  >Até {{ formatarMoeda(restante()) }}. Pagamentos parciais são permitidos.</span
+                  >Até {{ restante() | moeda }}. Pagamentos parciais são permitidos.</span
                 >
                 @if (tentou() && erros().valor; as e) {
                   <span class="erro-campo">{{ e }}</span>
@@ -160,11 +159,11 @@
           <dl class="detalhes">
             <div>
               <dt>Valor</dt>
-              <dd>{{ formatarMoeda(entrada().valor) }}</dd>
+              <dd>{{ entrada().valor | moeda }}</dd>
             </div>
             <div>
               <dt>Data</dt>
-              <dd>{{ formatarData(entrada().dataPagamento) }}</dd>
+              <dd>{{ entrada().dataPagamento | data }}</dd>
             </div>
             <div>
               <dt>Referência</dt>
@@ -173,7 +172,7 @@
             <div>
               <dt>Restante após o registro</dt>
               <dd>
-                {{ etapa() === 'concluido' ? formatarMoeda(restante()) : 'A confirmar pela API' }}
+                {{ etapa() === 'concluido' ? (restante() | moeda) : 'A confirmar pela API' }}
               </dd>
             </div>
             <div>
@@ -227,14 +226,14 @@
             }
             @case ('concluido') {
               @if (registrado(); as r) {
-                <div class="aviso sucesso" role="status">
+                <app-aviso tipo="sucesso">
                   @if (r.reenvio) {
                     Este pagamento já estava registrado (nº {{ r.pagamento.id }}). Nenhuma nova
                     parcela foi criada.
                   } @else {
                     Pagamento simulado registrado (nº {{ r.pagamento.id }}).
                   }
-                </div>
+                </app-aviso>
               }
               <div class="acoes">
                 <a [routerLink]="['/contratos', c.id]" class="botao">Voltar ao contrato</a>
@@ -266,10 +265,10 @@
             <tbody>
               @for (p of pagos(); track p.id) {
                 <tr>
-                  <td data-rotulo="Data">{{ formatarData(p.dataPagamento) }}</td>
+                  <td data-rotulo="Data">{{ p.dataPagamento | data }}</td>
                   <td data-rotulo="Referência">{{ p.referencia }}</td>
-                  <td data-rotulo="Valor" class="numero">{{ formatarMoeda(p.valor) }}</td>
-                  <td data-rotulo="Registrado em">{{ formatarInstante(p.criadoEm) }}</td>
+                  <td data-rotulo="Valor" class="numero">{{ p.valor | moeda }}</td>
+                  <td data-rotulo="Registrado em">{{ p.criadoEm | instante }}</td>
                 </tr>
               }
             </tbody>
@@ -279,5 +278,5 @@
     }
   }
 } @else if (contratoId() !== undefined && !falhaCarga()) {
-  <p class="vazio" role="status">Carregando…</p>
+  <app-carregando />
 }

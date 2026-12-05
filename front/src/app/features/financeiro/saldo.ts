@@ -2,30 +2,37 @@ import { Component, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { catchError, firstValueFrom, of } from 'rxjs';
-import { FalhaExibivel, interpretarErro } from '../../core/api/erros';
-import { formatarInstante } from '../../shared/formatos';
+import { firstValueFrom } from 'rxjs';
+import { FalhaExibivel, interpretarErro, servicoIndisponivel } from '../../core/api/erros';
 import { MensagemErro } from '../../shared/ui/mensagem-erro';
 import { CadastrosService } from '../cadastros/cadastros.service';
 import { SaldoFinanceiro } from './financeiro.modelos';
 import { FinanceiroService } from './financeiro.service';
 import { ResumoSaldo } from './resumo-saldo';
-
-const MSG14 =
-  'O serviço está indisponível. Os valores não foram atualizados; tente consultar novamente.';
+import { FalhaApoio } from '../../shared/falha-apoio';
+import { UltimaCarga } from '../../shared/ultima-carga';
+import { InstantePipe } from '../../shared/pipes';
+import { Carregando, Vazio } from '../../shared/ui/estados';
+import { CabecalhoPagina } from '../../shared/ui/cabecalho-pagina';
+import { MSG14 } from '../../core/mensagens';
 
 /** TL09 / UC08 — saldo, montante comprometido e conferência, global ou por projeto. */
 @Component({
   selector: 'app-saldo',
-  imports: [FormsModule, RouterLink, MensagemErro, ResumoSaldo],
+  imports: [
+    FormsModule,
+    RouterLink,
+    MensagemErro,
+    ResumoSaldo,
+    InstantePipe,
+    Carregando,
+    Vazio,
+    CabecalhoPagina,
+  ],
   template: `
-    <div class="cabecalho-pagina">
-      <div>
-        <div class="migalhas">Financeiro ›</div>
-        <h1>Saldo e conferência</h1>
-      </div>
+    <app-cabecalho-pagina titulo="Saldo e conferência" [caminho]="[{ rotulo: 'Financeiro' }]">
       <a routerLink="/financeiro/aportes" class="botao secundario">Registrar aporte</a>
-    </div>
+    </app-cabecalho-pagina>
 
     <div class="cartao">
       <div class="formulario">
@@ -55,29 +62,34 @@ const MSG14 =
       </div>
     </div>
 
+    <app-mensagem-erro [falha]="falhaApoio.falha()" />
     <app-mensagem-erro [falha]="falha()" />
     <div class="cartao" [attr.aria-busy]="carregando()">
       @if (saldo(); as s) {
         <app-resumo-saldo [saldo]="s" [global]="projetoId() === undefined" />
         @if (consultadoEm()) {
-          <p class="ajuda">Consultado em {{ formatarInstante(consultadoEm()) }}.</p>
+          <p class="ajuda">Consultado em {{ consultadoEm() | instante }}.</p>
         }
       } @else if (carregando()) {
-        <p class="vazio" role="status">Carregando…</p>
+        <app-carregando />
       } @else {
-        <p class="vazio">Não foi possível obter os valores.</p>
+        <app-vazio>Não foi possível obter os valores.</app-vazio>
       }
     </div>
   `,
 })
 export class Saldo {
+  private readonly carga = new UltimaCarga();
   private readonly service = inject(FinanceiroService);
   private readonly cadastros = inject(CadastrosService);
 
-  protected readonly formatarInstante = formatarInstante;
-  protected readonly projetos = toSignal(this.cadastros.projetos().pipe(catchError(() => of([]))), {
-    initialValue: [],
-  });
+  protected readonly falhaApoio = new FalhaApoio();
+  protected readonly projetos = toSignal(
+    this.cadastros.projetos().pipe(this.falhaApoio.tratar([])),
+    {
+      initialValue: [],
+    },
+  );
   protected readonly projetoId = signal<number | undefined>(undefined);
   protected readonly saldo = signal<SaldoFinanceiro | null>(null);
   protected readonly carregando = signal(false);
@@ -89,18 +101,22 @@ export class Saldo {
   }
 
   protected async consultar(): Promise<void> {
+    const atual = this.carga.iniciar();
     this.carregando.set(true);
     this.falha.set(null);
     try {
-      this.saldo.set(await firstValueFrom(this.service.saldo(this.projetoId())));
+      const resposta = await firstValueFrom(this.service.saldo(this.projetoId()));
+      if (!atual()) return;
+      this.saldo.set(resposta);
       this.consultadoEm.set(new Date().toISOString());
     } catch (erro) {
+      if (!atual()) return;
       const f = interpretarErro(erro);
       // Falha do banco nunca é substituída por zeros (TL09).
       this.saldo.set(null);
-      this.falha.set(f.status === 503 || f.status === 0 ? { ...f, mensagem: MSG14 } : f);
+      this.falha.set(servicoIndisponivel(f.status) ? { ...f, mensagem: MSG14 } : f);
     } finally {
-      this.carregando.set(false);
+      if (atual()) this.carregando.set(false);
     }
   }
 }

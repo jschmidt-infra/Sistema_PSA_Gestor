@@ -1,0 +1,11 @@
+[Unit]
+Description=Cópia diária do PSA Gestor (banco, configuração e objetos)
+Wants=network-online.target docker.service
+After=network-online.target docker.service
+
+[Service]
+Type=oneshot
+# Ajuste o caminho para a pasta servidor/ da implantação.
+ExecStart=/opt/psagestor/servidor/backup/backup.sh
+Nice=10
+IOSchedulingClass=idle
