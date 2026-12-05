@@ -13,10 +13,11 @@ import { FalhaApoio } from '../../shared/falha-apoio';
 import { UltimaCarga } from '../../shared/ultima-carga';
 import { AreaPipe } from '../../shared/pipes';
 import { Selo } from '../../shared/ui/selo';
+import { Carregando, Vazio } from '../../shared/ui/estados';
 
 @Component({
   selector: 'app-propriedades-lista',
-  imports: [RouterLink, MensagemErro, Paginacao, AreaPipe, Selo],
+  imports: [RouterLink, MensagemErro, Paginacao, AreaPipe, Selo, Carregando, Vazio],
   template: `
     <div class="cabecalho-pagina">
       <div>
@@ -33,7 +34,7 @@ import { Selo } from '../../shared/ui/selo';
     <div class="cartao">
       @if (pagina(); as p) {
         @if (p.items.length === 0) {
-          <p class="vazio">Nenhuma propriedade cadastrada.</p>
+          <app-vazio>Nenhuma propriedade cadastrada.</app-vazio>
         } @else {
           <div class="tabela-envoltorio">
             <table class="tabela">
@@ -81,7 +82,7 @@ import { Selo } from '../../shared/ui/selo';
           />
         }
       } @else if (!falha()) {
-        <p class="vazio">Carregando…</p>
+        <app-carregando />
       }
     </div>
   `,

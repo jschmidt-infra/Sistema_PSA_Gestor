@@ -14,6 +14,7 @@ import { carregarTodas } from '../../core/api/paginacao';
 import { FalhaApoio } from '../../shared/falha-apoio';
 import { UltimaCarga } from '../../shared/ultima-carga';
 import { DataPipe, MoedaPipe } from '../../shared/pipes';
+import { Carregando, Vazio } from '../../shared/ui/estados';
 
 /**
  * TL11 / US04 — relatório de aplicação dos recursos por período, projeto ou sub-bacia.
@@ -21,7 +22,16 @@ import { DataPipe, MoedaPipe } from '../../shared/pipes';
  */
 @Component({
   selector: 'app-relatorio',
-  imports: [RouterLink, MensagemErro, Paginacao, FiltrosConsultaForm, DataPipe, MoedaPipe],
+  imports: [
+    RouterLink,
+    MensagemErro,
+    Paginacao,
+    FiltrosConsultaForm,
+    DataPipe,
+    MoedaPipe,
+    Carregando,
+    Vazio,
+  ],
   template: `
     <div class="cabecalho-pagina">
       <div>
@@ -48,7 +58,7 @@ import { DataPipe, MoedaPipe } from '../../shared/pipes';
           </div>
         </div>
         @if (r.totalItems === 0) {
-          <p class="vazio">Não há registros para o recorte selecionado.</p>
+          <app-vazio>Não há registros para o recorte selecionado.</app-vazio>
         } @else {
           <div class="tabela-envoltorio">
             <table class="tabela">
@@ -93,7 +103,7 @@ import { DataPipe, MoedaPipe } from '../../shared/pipes';
           />
         }
       } @else if (carregando()) {
-        <p class="vazio" role="status">Carregando…</p>
+        <app-carregando />
       }
     </div>
   `,

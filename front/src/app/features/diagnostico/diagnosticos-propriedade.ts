@@ -13,11 +13,12 @@ import { carregarTodas } from '../../core/api/paginacao';
 import { FalhaApoio } from '../../shared/falha-apoio';
 import { DataPipe } from '../../shared/pipes';
 import { Selo } from '../../shared/ui/selo';
+import { Carregando, Vazio } from '../../shared/ui/estados';
 
 /** Diagnósticos da propriedade (UC03): histórico e início de nova avaliação pelo técnico. */
 @Component({
   selector: 'app-diagnosticos-propriedade',
-  imports: [ReactiveFormsModule, RouterLink, MensagemErro, DataPipe, Selo],
+  imports: [ReactiveFormsModule, RouterLink, MensagemErro, DataPipe, Selo, Carregando, Vazio],
   template: `
     <div class="cartao">
       <div class="cartao-cabecalho">
@@ -71,9 +72,9 @@ import { Selo } from '../../shared/ui/selo';
       }
 
       @if (diagnosticos() === null) {
-        <p class="vazio" role="status">Carregando…</p>
+        <app-carregando />
       } @else if (diagnosticos()!.length === 0) {
-        <p class="vazio">Nenhum diagnóstico registrado para esta propriedade.</p>
+        <app-vazio>Nenhum diagnóstico registrado para esta propriedade.</app-vazio>
       } @else {
         <div class="tabela-envoltorio">
           <table class="tabela">

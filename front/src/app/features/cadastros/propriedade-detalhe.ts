@@ -14,6 +14,7 @@ import { CroquisPropriedade } from '../calculo/croquis-propriedade';
 import { DiagnosticosPropriedade } from '../diagnostico/diagnosticos-propriedade';
 import { FalhaApoio } from '../../shared/falha-apoio';
 import { AreaPipe, InstantePipe } from '../../shared/pipes';
+import { Carregando } from '../../shared/ui/estados';
 
 /** Visão da propriedade: dados cadastrais, fontes hídricas, diagnósticos e visitas técnicas. */
 @Component({
@@ -27,6 +28,7 @@ import { AreaPipe, InstantePipe } from '../../shared/pipes';
     CroquisPropriedade,
     AreaPipe,
     InstantePipe,
+    Carregando,
   ],
   template: `
     <div class="cabecalho-pagina">
@@ -108,7 +110,7 @@ import { AreaPipe, InstantePipe } from '../../shared/pipes';
 
       <app-visitas [propriedadeId]="p.id" [podeEditar]="ehTecnico" />
     } @else if (!falha()) {
-      <p class="vazio">Carregando…</p>
+      <app-carregando />
     }
   `,
 })

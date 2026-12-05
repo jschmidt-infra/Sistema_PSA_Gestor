@@ -9,6 +9,7 @@ import { ConsultasService } from './consultas.service';
 import { FiltrosConsultaForm } from './filtros-consulta';
 import { UltimaCarga } from '../../shared/ultima-carga';
 import { AreaPipe, DataPipe, InstantePipe, MoedaPipe } from '../../shared/pipes';
+import { Carregando } from '../../shared/ui/estados';
 
 /**
  * TL11 / US05 — indicadores consolidados. Produtores e área podem vir do cache com até
@@ -24,6 +25,7 @@ import { AreaPipe, DataPipe, InstantePipe, MoedaPipe } from '../../shared/pipes'
     DataPipe,
     InstantePipe,
     MoedaPipe,
+    Carregando,
   ],
   template: `
     <div class="cabecalho-pagina">
@@ -97,7 +99,7 @@ import { AreaPipe, DataPipe, InstantePipe, MoedaPipe } from '../../shared/pipes'
         </p>
       </div>
     } @else if (carregando()) {
-      <p class="vazio" role="status">Carregando…</p>
+      <app-carregando />
     }
   `,
   styles: `

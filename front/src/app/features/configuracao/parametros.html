@@ -34,7 +34,7 @@
 
 @if (projetoId() !== null) {
   @if (carregando()) {
-    <p class="vazio" role="status">Carregando parâmetros…</p>
+    <app-carregando texto="Carregando parâmetros…" />
   } @else {
     @if (mensagem()) {
       <div id="mensagem-sucesso" class="aviso sucesso" role="status">{{ mensagem() }}</div>

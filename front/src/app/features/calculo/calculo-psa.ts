@@ -22,6 +22,7 @@ import { CroquisPropriedade } from './croquis-propriedade';
 import { carregarTodas } from '../../core/api/paginacao';
 import { AreaPipe, DecimalBrPipe, InstantePipe, MoedaPipe } from '../../shared/pipes';
 import { decimalBr } from '../../shared/decimal';
+import { Carregando, Vazio } from '../../shared/ui/estados';
 
 /**
  * TL07 — cálculo do valor anual do PSA (RF05/UC05) e croqui (RF07/US02).
@@ -39,6 +40,8 @@ import { decimalBr } from '../../shared/decimal';
     DecimalBrPipe,
     InstantePipe,
     MoedaPipe,
+    Carregando,
+    Vazio,
   ],
   templateUrl: './calculo-psa.html',
   styles: `

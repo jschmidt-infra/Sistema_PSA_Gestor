@@ -35,6 +35,7 @@ import { FinanceiroService } from './financeiro.service';
 import { carregarTodas } from '../../core/api/paginacao';
 import { FalhaApoio } from '../../shared/falha-apoio';
 import { DataPipe, InstantePipe, MoedaPipe } from '../../shared/pipes';
+import { Carregando } from '../../shared/ui/estados';
 
 const MSG12 =
   'Esta chave já foi usada com outros dados ou usuário. Consulte o registro antes de prosseguir.';
@@ -57,7 +58,7 @@ interface FormPagamento {
  */
 @Component({
   selector: 'app-pagamento-novo',
-  imports: [FormsModule, RouterLink, MensagemErro, DataPipe, InstantePipe, MoedaPipe],
+  imports: [FormsModule, RouterLink, MensagemErro, DataPipe, InstantePipe, MoedaPipe, Carregando],
   templateUrl: './pagamento-novo.html',
 })
 export class PagamentoNovo implements ComAlteracoesPendentes {

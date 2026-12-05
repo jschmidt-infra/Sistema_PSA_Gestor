@@ -5,6 +5,7 @@ import { FalhaExibivel, interpretarErro } from '../../core/api/erros';
 import { MensagemErro } from '../../shared/ui/mensagem-erro';
 import { LIMITES } from './configuracao.modelos';
 import { ConfiguracaoService } from './configuracao.service';
+import { Carregando } from '../../shared/ui/estados';
 
 /**
  * TL05 / US06 — antecedência global dos avisos de vencimento (RN21). Altera só a
@@ -12,7 +13,7 @@ import { ConfiguracaoService } from './configuracao.service';
  */
 @Component({
   selector: 'app-avisos-vencimento',
-  imports: [ReactiveFormsModule, MensagemErro],
+  imports: [ReactiveFormsModule, MensagemErro, Carregando],
   template: `
     <div class="cabecalho-pagina">
       <div>
@@ -28,7 +29,7 @@ import { ConfiguracaoService } from './configuracao.service';
 
     <div class="cartao">
       @if (carregando()) {
-        <p class="vazio" role="status">Carregando…</p>
+        <app-carregando />
       } @else {
         <form [formGroup]="form" (ngSubmit)="salvar()" novalidate>
           <div class="formulario">

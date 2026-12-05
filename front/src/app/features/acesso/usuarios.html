@@ -16,10 +16,10 @@
   <app-mensagem-erro [falha]="falhaLista()" />
   <div class="cartao">
     @if (carregando() && !pagina()) {
-      <p class="vazio">Carregando…</p>
+      <app-carregando />
     } @else if (pagina(); as p) {
       @if (p.items.length === 0) {
-        <p class="vazio">Nenhuma conta cadastrada.</p>
+        <app-vazio>Nenhuma conta cadastrada.</app-vazio>
       } @else {
         <div class="tabela-envoltorio">
           <table class="tabela">

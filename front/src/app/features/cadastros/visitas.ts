@@ -8,11 +8,12 @@ import { Visita } from './cadastros.modelos';
 import { CadastrosService } from './cadastros.service';
 import { carregarTodas } from '../../core/api/paginacao';
 import { DataPipe } from '../../shared/pipes';
+import { Vazio } from '../../shared/ui/estados';
 
 /** RF17 / US08 — visitas técnicas de acompanhamento da propriedade. */
 @Component({
   selector: 'app-visitas',
-  imports: [ReactiveFormsModule, MensagemErro, DataPipe],
+  imports: [ReactiveFormsModule, MensagemErro, DataPipe, Vazio],
   template: `
     <div class="cartao">
       <div class="cartao-cabecalho">
@@ -54,7 +55,7 @@ import { DataPipe } from '../../shared/pipes';
       }
 
       @if (visitas().length === 0) {
-        <p class="vazio">Nenhuma visita registrada.</p>
+        <app-vazio>Nenhuma visita registrada.</app-vazio>
       } @else {
         <ul class="linha-tempo">
           @for (v of visitas(); track v.id) {

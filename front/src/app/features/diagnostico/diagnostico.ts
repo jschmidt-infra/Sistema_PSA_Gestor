@@ -35,6 +35,7 @@ import { DiagnosticoService } from './diagnostico.service';
 import { FalhaApoio } from '../../shared/falha-apoio';
 import { DataPipe, DecimalBrPipe, InstantePipe } from '../../shared/pipes';
 import { Selo } from '../../shared/ui/selo';
+import { Carregando, Vazio } from '../../shared/ui/estados';
 
 const MSG06 =
   'Não foi possível apurar. Solicite a configuração válida da metodologia e dos pesos ao administrador.';
@@ -47,7 +48,17 @@ const MSG07 = 'Responda às perguntas obrigatórias indicadas antes de concluir.
  */
 @Component({
   selector: 'app-diagnostico',
-  imports: [FormsModule, RouterLink, MensagemErro, DataPipe, DecimalBrPipe, InstantePipe, Selo],
+  imports: [
+    FormsModule,
+    RouterLink,
+    MensagemErro,
+    DataPipe,
+    DecimalBrPipe,
+    InstantePipe,
+    Selo,
+    Carregando,
+    Vazio,
+  ],
   templateUrl: './diagnostico.html',
   styles: `
     .grupo-questionario {

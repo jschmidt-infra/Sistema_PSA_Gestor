@@ -10,6 +10,7 @@ import { validarSenha } from './senha';
 import { BloqueioLogin, UsuariosService } from './usuarios.service';
 import { UltimaCarga } from '../../shared/ultima-carga';
 import { Selo } from '../../shared/ui/selo';
+import { Carregando, Vazio } from '../../shared/ui/estados';
 
 type Modo = { tipo: 'lista' } | { tipo: 'novo' } | { tipo: 'editar'; usuario: Usuario };
 
@@ -19,7 +20,7 @@ type Modo = { tipo: 'lista' } | { tipo: 'novo' } | { tipo: 'editar'; usuario: Us
  */
 @Component({
   selector: 'app-usuarios',
-  imports: [ReactiveFormsModule, MensagemErro, Paginacao, Selo],
+  imports: [ReactiveFormsModule, MensagemErro, Paginacao, Selo, Carregando, Vazio],
   templateUrl: './usuarios.html',
 })
 export class Usuarios {

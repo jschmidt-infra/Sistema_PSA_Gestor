@@ -167,9 +167,9 @@
     <div class="cartao">
       <h2>Cálculos registrados</h2>
       @if (calculos() === null) {
-        <p class="vazio" role="status">Carregando…</p>
+        <app-carregando />
       } @else if (calculos()!.length === 0) {
-        <p class="vazio">Nenhum cálculo registrado para este diagnóstico.</p>
+        <app-vazio>Nenhum cálculo registrado para este diagnóstico.</app-vazio>
       } @else {
         <div class="tabela-envoltorio">
           <table class="tabela">
@@ -225,5 +225,5 @@
     />
   }
 } @else if (!falhaCarga()) {
-  <p class="vazio" role="status">Carregando…</p>
+  <app-carregando />
 }

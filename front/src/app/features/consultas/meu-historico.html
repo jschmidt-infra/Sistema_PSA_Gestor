@@ -153,7 +153,7 @@
         </p>
       }
     } @else if (!falha()) {
-      <p class="vazio" role="status">Carregando…</p>
+      <app-carregando />
     }
   </section>
 
@@ -162,7 +162,7 @@
     <app-mensagem-erro [falha]="falhaPagamentos()" />
     @if (pagamentos(); as p) {
       @if (p.items.length === 0) {
-        <p class="vazio">Nenhum repasse registrado.</p>
+        <app-vazio>Nenhum repasse registrado.</app-vazio>
       } @else {
         <div class="tabela-envoltorio">
           <table class="tabela">
@@ -194,7 +194,7 @@
         />
       }
     } @else if (!falhaPagamentos()) {
-      <p class="vazio" role="status">Carregando…</p>
+      <app-carregando />
     }
   </section>
 }

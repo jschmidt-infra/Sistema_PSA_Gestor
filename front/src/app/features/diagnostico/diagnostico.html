@@ -200,7 +200,7 @@
     </section>
   } @empty {
     @if (metodologia() !== 'PENDENTE') {
-      <p class="vazio">Esta versão do questionário não tem perguntas.</p>
+      <app-vazio>Esta versão do questionário não tem perguntas.</app-vazio>
     }
   }
 
@@ -239,5 +239,5 @@
     }
   }
 } @else if (!falhaCarga()) {
-  <p class="vazio" role="status">Carregando…</p>
+  <app-carregando />
 }

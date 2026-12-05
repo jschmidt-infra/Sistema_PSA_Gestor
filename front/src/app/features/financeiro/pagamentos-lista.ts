@@ -16,11 +16,21 @@ import { carregarTodas } from '../../core/api/paginacao';
 import { FalhaApoio } from '../../shared/falha-apoio';
 import { UltimaCarga } from '../../shared/ultima-carga';
 import { DataPipe, MoedaPipe } from '../../shared/pipes';
+import { Carregando, Vazio } from '../../shared/ui/estados';
 
 /** TL10 — histórico de pagamentos simulados, rastreáveis a contrato, produtor e projeto (RN10). */
 @Component({
   selector: 'app-pagamentos-lista',
-  imports: [FormsModule, RouterLink, MensagemErro, Paginacao, DataPipe, MoedaPipe],
+  imports: [
+    FormsModule,
+    RouterLink,
+    MensagemErro,
+    Paginacao,
+    DataPipe,
+    MoedaPipe,
+    Carregando,
+    Vazio,
+  ],
   template: `
     <div class="cabecalho-pagina">
       <div>
@@ -78,7 +88,7 @@ import { DataPipe, MoedaPipe } from '../../shared/pipes';
     <div class="cartao">
       @if (pagina(); as p) {
         @if (p.items.length === 0) {
-          <p class="vazio">Nenhum pagamento encontrado para o recorte selecionado.</p>
+          <app-vazio>Nenhum pagamento encontrado para o recorte selecionado.</app-vazio>
         } @else {
           <div class="tabela-envoltorio">
             <table class="tabela">
@@ -120,7 +130,7 @@ import { DataPipe, MoedaPipe } from '../../shared/pipes';
           />
         }
       } @else if (!falha()) {
-        <p class="vazio" role="status">Carregando…</p>
+        <app-carregando />
       }
     </div>
   `,

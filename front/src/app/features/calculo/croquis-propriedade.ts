@@ -20,6 +20,7 @@ import { CalculoService } from './calculo.service';
 import { carregarTodas } from '../../core/api/paginacao';
 import { AreaPipe, InstantePipe } from '../../shared/pipes';
 import { Selo } from '../../shared/ui/selo';
+import { Carregando, Vazio } from '../../shared/ui/estados';
 
 const MENSAGENS_ARQUIVO = {
   tipo: 'Envie um arquivo PDF, PNG ou JPEG.',
@@ -33,7 +34,7 @@ const MENSAGENS_ARQUIVO = {
  */
 @Component({
   selector: 'app-croquis-propriedade',
-  imports: [FormsModule, MensagemErro, AreaPipe, InstantePipe, Selo],
+  imports: [FormsModule, MensagemErro, AreaPipe, InstantePipe, Selo, Carregando, Vazio],
   template: `
     <div class="cartao">
       <div class="cartao-cabecalho">
@@ -118,9 +119,11 @@ const MENSAGENS_ARQUIVO = {
       }
 
       @if (croquis() === null) {
-        <p class="vazio" role="status">Carregando…</p>
+        <app-carregando />
       } @else if (croquis()!.length === 0) {
-        <p class="vazio">Nenhum croqui registrado. O croqui é obrigatório para gerar o contrato.</p>
+        <app-vazio
+          >Nenhum croqui registrado. O croqui é obrigatório para gerar o contrato.</app-vazio
+        >
       } @else {
         <div class="tabela-envoltorio">
           <table class="tabela">

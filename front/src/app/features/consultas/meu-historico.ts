@@ -23,6 +23,7 @@ import { ConsultasService } from './consultas.service';
 import { UltimaCarga } from '../../shared/ultima-carga';
 import { AreaPipe, DataPipe, DecimalBrPipe, MoedaPipe } from '../../shared/pipes';
 import { Selo } from '../../shared/ui/selo';
+import { Carregando, Vazio } from '../../shared/ui/estados';
 
 type FiltroVencimento = Exclude<SituacaoVencimento, 'NAO_APLICAVEL'> | undefined;
 
@@ -47,6 +48,8 @@ interface Detalhe {
     DecimalBrPipe,
     MoedaPipe,
     Selo,
+    Carregando,
+    Vazio,
   ],
   templateUrl: './meu-historico.html',
   styles: `

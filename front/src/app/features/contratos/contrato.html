@@ -344,7 +344,7 @@
           <h2>Compromisso anual</h2>
           @if (compromissos(); as lista) {
             @if (lista.length === 0) {
-              <p class="vazio">Nenhum compromisso encontrado para este contrato.</p>
+              <app-vazio>Nenhum compromisso encontrado para este contrato.</app-vazio>
             } @else {
               <div class="tabela-envoltorio">
                 <table class="tabela">
@@ -384,5 +384,5 @@
     }
   }
 } @else if (!falhaCarga()) {
-  <p class="vazio" role="status">Carregando…</p>
+  <app-carregando />
 }

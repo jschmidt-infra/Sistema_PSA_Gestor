@@ -10,7 +10,7 @@
 
 <div class="cartao">
   @if (carregando()) {
-    <p class="vazio">Carregando…</p>
+    <app-carregando />
   } @else {
     <form [formGroup]="form" (ngSubmit)="salvar()" novalidate>
       <div class="formulario">

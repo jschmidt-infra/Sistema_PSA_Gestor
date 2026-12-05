@@ -16,7 +16,7 @@
 <div class="cartao">
   <h2>Dados do produtor</h2>
   @if (carregando()) {
-    <p class="vazio">Carregando…</p>
+    <app-carregando />
   } @else {
     <form [formGroup]="form" (ngSubmit)="salvar()" novalidate>
       <div class="formulario">
@@ -94,7 +94,7 @@
       }
     </div>
     @if (propriedades().length === 0) {
-      <p class="vazio">Nenhuma propriedade vinculada.</p>
+      <app-vazio>Nenhuma propriedade vinculada.</app-vazio>
     } @else {
       <div class="tabela-envoltorio">
         <table class="tabela">

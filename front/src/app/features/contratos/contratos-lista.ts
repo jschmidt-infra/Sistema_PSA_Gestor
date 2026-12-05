@@ -23,6 +23,7 @@ import { FalhaApoio } from '../../shared/falha-apoio';
 import { UltimaCarga } from '../../shared/ultima-carga';
 import { DataPipe } from '../../shared/pipes';
 import { Selo } from '../../shared/ui/selo';
+import { Carregando, Vazio } from '../../shared/ui/estados';
 
 /**
  * TL08 / US06 — contratos com filtros de projeto, situação e vencimento. O aviso vem
@@ -30,7 +31,7 @@ import { Selo } from '../../shared/ui/selo';
  */
 @Component({
   selector: 'app-contratos-lista',
-  imports: [FormsModule, RouterLink, MensagemErro, Paginacao, DataPipe, Selo],
+  imports: [FormsModule, RouterLink, MensagemErro, Paginacao, DataPipe, Selo, Carregando, Vazio],
   template: `
     <div class="cabecalho-pagina">
       <div>
@@ -91,7 +92,7 @@ import { Selo } from '../../shared/ui/selo';
     <div class="cartao">
       @if (pagina(); as p) {
         @if (p.items.length === 0) {
-          <p class="vazio">Nenhum contrato encontrado para o recorte selecionado.</p>
+          <app-vazio>Nenhum contrato encontrado para o recorte selecionado.</app-vazio>
         } @else {
           <div class="tabela-envoltorio">
             <table class="tabela">
@@ -141,7 +142,7 @@ import { Selo } from '../../shared/ui/selo';
           />
         }
       } @else if (!falha()) {
-        <p class="vazio" role="status">Carregando…</p>
+        <app-carregando />
       }
     </div>
   `,

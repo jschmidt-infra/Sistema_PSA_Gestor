@@ -12,6 +12,7 @@ import { ResumoSaldo } from './resumo-saldo';
 import { FalhaApoio } from '../../shared/falha-apoio';
 import { UltimaCarga } from '../../shared/ultima-carga';
 import { InstantePipe } from '../../shared/pipes';
+import { Carregando, Vazio } from '../../shared/ui/estados';
 
 const MSG14 =
   'O serviço está indisponível. Os valores não foram atualizados; tente consultar novamente.';
@@ -19,7 +20,7 @@ const MSG14 =
 /** TL09 / UC08 — saldo, montante comprometido e conferência, global ou por projeto. */
 @Component({
   selector: 'app-saldo',
-  imports: [FormsModule, RouterLink, MensagemErro, ResumoSaldo, InstantePipe],
+  imports: [FormsModule, RouterLink, MensagemErro, ResumoSaldo, InstantePipe, Carregando, Vazio],
   template: `
     <div class="cabecalho-pagina">
       <div>
@@ -66,9 +67,9 @@ const MSG14 =
           <p class="ajuda">Consultado em {{ consultadoEm() | instante }}.</p>
         }
       } @else if (carregando()) {
-        <p class="vazio" role="status">Carregando…</p>
+        <app-carregando />
       } @else {
-        <p class="vazio">Não foi possível obter os valores.</p>
+        <app-vazio>Não foi possível obter os valores.</app-vazio>
       }
     </div>
   `,

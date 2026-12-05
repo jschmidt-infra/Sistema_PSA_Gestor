@@ -12,6 +12,7 @@ import { Propriedade } from './cadastros.modelos';
 import { CadastrosService } from './cadastros.service';
 import { carregarTodas } from '../../core/api/paginacao';
 import { AreaPipe } from '../../shared/pipes';
+import { Carregando, Vazio } from '../../shared/ui/estados';
 
 /** CPF/CNPJ com ou sem máscara; a máscara é removida antes do envio. */
 const DOCUMENTO = /^(\d{11}|\d{14}|\d{3}\.\d{3}\.\d{3}-\d{2}|\d{2}\.\d{3}\.\d{3}\/\d{4}-\d{2})$/;
@@ -22,7 +23,7 @@ const DOCUMENTO = /^(\d{11}|\d{14}|\d{3}\.\d{3}\.\d{3}-\d{2}|\d{2}\.\d{3}\.\d{3}
  */
 @Component({
   selector: 'app-produtor-form',
-  imports: [ReactiveFormsModule, RouterLink, MensagemErro, Mascara, AreaPipe],
+  imports: [ReactiveFormsModule, RouterLink, MensagemErro, Mascara, AreaPipe, Carregando, Vazio],
   templateUrl: './produtor-form.html',
 })
 export class ProdutorForm {

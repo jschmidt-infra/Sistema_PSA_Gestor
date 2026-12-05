@@ -10,10 +10,11 @@ import { Produtor } from './cadastros.modelos';
 import { CadastrosService } from './cadastros.service';
 import { UltimaCarga } from '../../shared/ultima-carga';
 import { Selo } from '../../shared/ui/selo';
+import { Carregando, Vazio } from '../../shared/ui/estados';
 
 @Component({
   selector: 'app-produtores-lista',
-  imports: [RouterLink, MensagemErro, Paginacao, Selo],
+  imports: [RouterLink, MensagemErro, Paginacao, Selo, Carregando, Vazio],
   template: `
     <div class="cabecalho-pagina">
       <div>
@@ -29,7 +30,7 @@ import { Selo } from '../../shared/ui/selo';
     <div class="cartao">
       @if (pagina(); as p) {
         @if (p.items.length === 0) {
-          <p class="vazio">Nenhum produtor cadastrado.</p>
+          <app-vazio>Nenhum produtor cadastrado.</app-vazio>
         } @else {
           <div class="tabela-envoltorio">
             <table class="tabela">
@@ -69,7 +70,7 @@ import { Selo } from '../../shared/ui/selo';
           />
         }
       } @else if (!falha()) {
-        <p class="vazio">Carregando…</p>
+        <app-carregando />
       }
     </div>
   `,
