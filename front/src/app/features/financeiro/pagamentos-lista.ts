@@ -5,7 +5,6 @@ import { RouterLink } from '@angular/router';
 import { firstValueFrom, map } from 'rxjs';
 import { FalhaExibivel, interpretarErro } from '../../core/api/erros';
 import { Pagina } from '../../core/api/modelos';
-import { formatarData, formatarMoeda } from '../../shared/formatos';
 import { MensagemErro } from '../../shared/ui/mensagem-erro';
 import { Paginacao } from '../../shared/ui/paginacao';
 import { CadastrosService } from '../cadastros/cadastros.service';
@@ -16,11 +15,12 @@ import { FinanceiroService } from './financeiro.service';
 import { carregarTodas } from '../../core/api/paginacao';
 import { FalhaApoio } from '../../shared/falha-apoio';
 import { UltimaCarga } from '../../shared/ultima-carga';
+import { DataPipe, MoedaPipe } from '../../shared/pipes';
 
 /** TL10 — histórico de pagamentos simulados, rastreáveis a contrato, produtor e projeto (RN10). */
 @Component({
   selector: 'app-pagamentos-lista',
-  imports: [FormsModule, RouterLink, MensagemErro, Paginacao],
+  imports: [FormsModule, RouterLink, MensagemErro, Paginacao, DataPipe, MoedaPipe],
   template: `
     <div class="cabecalho-pagina">
       <div>
@@ -95,7 +95,7 @@ import { UltimaCarga } from '../../shared/ultima-carga';
               <tbody>
                 @for (pg of p.items; track pg.id) {
                   <tr>
-                    <td data-rotulo="Data">{{ formatarData(pg.dataPagamento) }}</td>
+                    <td data-rotulo="Data">{{ pg.dataPagamento | data }}</td>
                     <td data-rotulo="Produtor">{{ nomeProdutor(pg.produtorId) }}</td>
                     <td data-rotulo="Contrato">
                       @if (pg.contratoId) {
@@ -106,7 +106,7 @@ import { UltimaCarga } from '../../shared/ultima-carga';
                     </td>
                     <td data-rotulo="Projeto">{{ nomeProjeto(pg.projetoId) }}</td>
                     <td data-rotulo="Referência">{{ pg.referencia }}</td>
-                    <td data-rotulo="Valor" class="numero">{{ formatarMoeda(pg.valor) }}</td>
+                    <td data-rotulo="Valor" class="numero">{{ pg.valor | moeda }}</td>
                   </tr>
                 }
               </tbody>
@@ -131,8 +131,6 @@ export class PagamentosLista {
   private readonly cadastros = inject(CadastrosService);
   private readonly contratos = inject(ContratosService);
 
-  protected readonly formatarData = formatarData;
-  protected readonly formatarMoeda = formatarMoeda;
   protected readonly tamanho = 20;
 
   protected filtros: FiltrosPagamento = {};

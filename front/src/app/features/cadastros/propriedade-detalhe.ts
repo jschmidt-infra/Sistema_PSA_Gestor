@@ -4,7 +4,6 @@ import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { FalhaExibivel, interpretarErro } from '../../core/api/erros';
 import { AuthService } from '../../core/auth/auth.service';
-import { formatarArea, formatarInstante } from '../../shared/formatos';
 import { idObrigatorio } from '../../shared/rotas';
 import { MensagemErro } from '../../shared/ui/mensagem-erro';
 import { NOMES_CAR, Produtor, Propriedade } from './cadastros.modelos';
@@ -14,6 +13,7 @@ import { Visitas } from './visitas';
 import { CroquisPropriedade } from '../calculo/croquis-propriedade';
 import { DiagnosticosPropriedade } from '../diagnostico/diagnosticos-propriedade';
 import { FalhaApoio } from '../../shared/falha-apoio';
+import { AreaPipe, InstantePipe } from '../../shared/pipes';
 
 /** Visão da propriedade: dados cadastrais, fontes hídricas, diagnósticos e visitas técnicas. */
 @Component({
@@ -25,6 +25,8 @@ import { FalhaApoio } from '../../shared/falha-apoio';
     Visitas,
     DiagnosticosPropriedade,
     CroquisPropriedade,
+    AreaPipe,
+    InstantePipe,
   ],
   template: `
     <div class="cabecalho-pagina">
@@ -56,7 +58,7 @@ import { FalhaApoio } from '../../shared/falha-apoio';
         <dl class="detalhes">
           <div>
             <dt>Área total</dt>
-            <dd>{{ formatarArea(p.areaTotal) }}</dd>
+            <dd>{{ p.areaTotal | area }}</dd>
           </div>
           <div>
             <dt>Localidade</dt>
@@ -72,11 +74,11 @@ import { FalhaApoio } from '../../shared/falha-apoio';
           </div>
           <div>
             <dt>Cadastrada em</dt>
-            <dd>{{ formatarInstante(p.criadoEm) }}</dd>
+            <dd>{{ p.criadoEm | instante }}</dd>
           </div>
           <div>
             <dt>Última atualização</dt>
-            <dd>{{ formatarInstante(p.atualizadoEm) }}</dd>
+            <dd>{{ p.atualizadoEm | instante }}</dd>
           </div>
         </dl>
       </div>
@@ -116,8 +118,6 @@ export class PropriedadeDetalhe {
   private readonly service = inject(CadastrosService);
   private readonly auth = inject(AuthService);
 
-  protected readonly formatarArea = formatarArea;
-  protected readonly formatarInstante = formatarInstante;
   protected readonly nomesCar = NOMES_CAR;
   protected readonly ehTecnico = this.auth.temPerfil('TECNICO');
   protected readonly podeEditarCadastro = this.auth.temPerfil('TECNICO', 'GESTOR');

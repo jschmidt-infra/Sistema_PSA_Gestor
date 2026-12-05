@@ -35,7 +35,7 @@
         <dd>
           @if (propriedade(); as p) {
             <a [routerLink]="['/propriedades', p.id]">{{ p.nome }}</a>
-            ({{ formatarArea(p.areaTotal) }})
+            ({{ p.areaTotal | area }})
           }
         </dd>
       </div>
@@ -60,7 +60,7 @@
         </div>
         <div>
           <dt>Vigência</dt>
-          <dd>{{ formatarData(c.inicio) }} a {{ formatarData(c.fim) }}</dd>
+          <dd>{{ c.inicio | data }} a {{ c.fim | data }}</dd>
         </div>
         <div>
           <dt>Documento</dt>
@@ -76,15 +76,13 @@
         <div>
           <dt>Assinatura</dt>
           <dd>
-            {{
-              c.assinaturaEm ? 'Registrada em ' + formatarData(c.assinaturaEm) : 'Não registrada'
-            }}
+            {{ c.assinaturaEm ? 'Registrada em ' + (c.assinaturaEm | data) : 'Não registrada' }}
           </dd>
         </div>
         @if (c.aprovadoEm) {
           <div>
             <dt>Aprovado em</dt>
-            <dd>{{ formatarInstante(c.aprovadoEm) }}</dd>
+            <dd>{{ c.aprovadoEm | instante }}</dd>
           </div>
         }
       }
@@ -113,18 +111,18 @@
         </div>
         <div>
           <dt>Valor anual</dt>
-          <dd>{{ formatarMoeda(ce.valorAnual) }}</dd>
+          <dd>{{ ce.valorAnual | moeda }}</dd>
         </div>
         <div>
           <dt>Área contratada</dt>
-          <dd>{{ formatarArea(ce.areaContratada) }}</dd>
+          <dd>{{ ce.areaContratada | area }}</dd>
         </div>
         @if (!editavel() && croquiDoContrato(); as cr) {
           <div>
             <dt>Croqui</dt>
             <dd>
               <a [href]="urlCroqui(cr.id)" download>{{ cr.nomeOriginal }}</a>
-              ({{ formatarArea(cr.areaPsa) }})
+              ({{ cr.areaPsa | area }})
             </dd>
           </div>
         }
@@ -145,8 +143,8 @@
             >
               @for (c of calculosValidos(); track c.id) {
                 <option [ngValue]="c.id">
-                  Nº {{ c.id }} — {{ formatarArea(c.areaContratada) }} —
-                  {{ formatarMoeda(c.valorAnual) }}
+                  Nº {{ c.id }} — {{ c.areaContratada | area }} —
+                  {{ c.valorAnual | moeda }}
                 </option>
               }
             </select>
@@ -168,7 +166,7 @@
               <option [ngValue]="null">Nenhum (obrigatório para gerar o documento)</option>
               @for (cr of croquis(); track cr.id) {
                 <option [ngValue]="cr.id" [disabled]="!croquiCompativel(cr)">
-                  {{ cr.nomeOriginal }} — {{ formatarArea(cr.areaPsa) }}
+                  {{ cr.nomeOriginal }} — {{ cr.areaPsa | area }}
                   {{ croquiCompativel(cr) ? '' : '(área diferente do cálculo)' }}
                 </option>
               }
@@ -306,7 +304,7 @@
             <dl class="detalhes">
               <div>
                 <dt>Valor anual a reservar</dt>
-                <dd>{{ formatarMoeda(calc.valorAnual) }}</dd>
+                <dd>{{ calc.valorAnual | moeda }}</dd>
               </div>
               <div>
                 <dt>Exercício</dt>
@@ -314,7 +312,7 @@
               </div>
               <div>
                 <dt>Saldo disponível do projeto</dt>
-                <dd>{{ saldo() ? formatarMoeda(saldo()!.saldoDisponivel) : 'Não consultado' }}</dd>
+                <dd>{{ saldo() ? (saldo()!.saldoDisponivel | moeda) : 'Não consultado' }}</dd>
               </div>
             </dl>
             @if (saldo(); as s) {
@@ -367,9 +365,9 @@
                       <tr>
                         <td data-rotulo="Exercício">{{ co.exercicio }}</td>
                         <td data-rotulo="Valor reservado" class="numero">
-                          {{ formatarMoeda(co.valor) }}
+                          {{ co.valor | moeda }}
                         </td>
-                        <td data-rotulo="Reservado em">{{ formatarInstante(co.criadoEm) }}</td>
+                        <td data-rotulo="Reservado em">{{ co.criadoEm | instante }}</td>
                       </tr>
                     }
                   </tbody>

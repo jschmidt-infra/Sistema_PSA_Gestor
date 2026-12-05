@@ -61,29 +61,29 @@
             <dl class="detalhes">
               <div>
                 <dt>Vigência</dt>
-                <dd>{{ formatarData(c.inicio) }} a {{ formatarData(c.fim) }}</dd>
+                <dd>{{ c.inicio | data }} a {{ c.fim | data }}</dd>
               </div>
               <div>
                 <dt>Valor anual apurado</dt>
-                <dd>{{ formatarMoeda(c.valorAnual) }}</dd>
+                <dd>{{ c.valorAnual | moeda }}</dd>
               </div>
               <div>
                 <dt>Já registrado</dt>
-                <dd>{{ formatarMoeda(c.totalPago) }}</dd>
+                <dd>{{ c.totalPago | moeda }}</dd>
               </div>
               <div>
                 <dt>Restante da obrigação</dt>
                 <dd>
-                  {{ restante(c) ? formatarMoeda(restante(c)) : 'Contrato ainda não aprovado' }}
+                  {{ restante(c) ? (restante(c) | moeda) : 'Contrato ainda não aprovado' }}
                 </dd>
               </div>
               <div>
                 <dt>Área contratada</dt>
-                <dd>{{ formatarArea(c.areaContratada) }}</dd>
+                <dd>{{ c.areaContratada | area }}</dd>
               </div>
               <div>
                 <dt>Pontuação ambiental</dt>
-                <dd>{{ c.pontuacao.replace('.', ',') }}</dd>
+                <dd>{{ c.pontuacao | decimalBr }}</dd>
               </div>
             </dl>
             <div class="acoes">
@@ -113,9 +113,7 @@
                       <dd>
                         {{
                           d.contrato.assinaturaEm
-                            ? 'Registrada em ' +
-                              formatarData(d.contrato.assinaturaEm) +
-                              ' (simulada)'
+                            ? 'Registrada em ' + (d.contrato.assinaturaEm | data) + ' (simulada)'
                             : 'Não registrada'
                         }}
                       </dd>
@@ -155,8 +153,8 @@
           (mudar)="carregarContratos($event)"
         />
         <p class="ajuda">
-          Avisos calculados em {{ formatarData(p.items[0].dataReferenciaVencimento) }}. Avisos não
-          renovam contratos.
+          Avisos calculados em {{ p.items[0].dataReferenciaVencimento | data }}. Avisos não renovam
+          contratos.
         </p>
       }
     } @else if (!falha()) {
@@ -184,10 +182,10 @@
             <tbody>
               @for (pg of p.items; track pg.id) {
                 <tr>
-                  <td data-rotulo="Data">{{ formatarData(pg.dataPagamento) }}</td>
+                  <td data-rotulo="Data">{{ pg.dataPagamento | data }}</td>
                   <td data-rotulo="Referência">{{ pg.referencia }}</td>
                   <td data-rotulo="Contrato">{{ pg.numero }}</td>
-                  <td data-rotulo="Valor" class="numero">{{ formatarMoeda(pg.valor) }}</td>
+                  <td data-rotulo="Valor" class="numero">{{ pg.valor | moeda }}</td>
                 </tr>
               }
             </tbody>

@@ -123,11 +123,11 @@
           </div>
           <div>
             <dt>Data</dt>
-            <dd>{{ formatarData(entrada().dataAporte) }}</dd>
+            <dd>{{ entrada().dataAporte | data }}</dd>
           </div>
           <div>
             <dt>Valor</dt>
-            <dd>{{ formatarMoeda(entrada().valor) }}</dd>
+            <dd>{{ entrada().valor | moeda }}</dd>
           </div>
           <div>
             <dt>Origem</dt>
@@ -172,11 +172,11 @@
             <tbody>
               @for (a of p.items; track a.id) {
                 <tr>
-                  <td data-rotulo="Data">{{ formatarData(a.dataAporte) }}</td>
+                  <td data-rotulo="Data">{{ a.dataAporte | data }}</td>
                   <td data-rotulo="Tipo">{{ nomesTipo[a.tipo] }}</td>
                   <td data-rotulo="Origem">{{ a.descricao }}</td>
-                  <td data-rotulo="Valor" class="numero">{{ formatarMoeda(a.valor) }}</td>
-                  <td data-rotulo="Registrado em">{{ formatarInstante(a.criadoEm) }}</td>
+                  <td data-rotulo="Valor" class="numero">{{ a.valor | moeda }}</td>
+                  <td data-rotulo="Registrado em">{{ a.criadoEm | instante }}</td>
                 </tr>
               }
             </tbody>

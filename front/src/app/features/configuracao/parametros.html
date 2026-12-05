@@ -51,7 +51,7 @@
           </div>
           <div>
             <dt>Valor da terra</dt>
-            <dd>{{ formatarMoeda(a.valorHectare) }}/ha</dd>
+            <dd>{{ a.valorHectare | moeda }}/ha</dd>
           </div>
           <div>
             <dt>Percentual</dt>
@@ -63,7 +63,7 @@
           </div>
           <div>
             <dt>Registrada em</dt>
-            <dd>{{ formatarInstante(a.criadoEm) }}</dd>
+            <dd>{{ a.criadoEm | instante }}</dd>
           </div>
         </dl>
         <p class="ajuda">

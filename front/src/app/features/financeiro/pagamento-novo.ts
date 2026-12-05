@@ -15,14 +15,7 @@ import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom, map } from 'rxjs';
 import { FalhaExibivel, interpretarErro } from '../../core/api/erros';
 import { ComAlteracoesPendentes, avisarAoFecharAba } from '../../shared/alteracoes-pendentes';
-import {
-  formatarData,
-  formatarInstante,
-  formatarMoeda,
-  hoje,
-  normalizarDecimal,
-  vazioParaNulo,
-} from '../../shared/formatos';
+import { formatarMoeda, hoje, normalizarDecimal, vazioParaNulo } from '../../shared/formatos';
 import { idOpcional } from '../../shared/rotas';
 import { MensagemErro } from '../../shared/ui/mensagem-erro';
 import { compararDecimais, ehZero } from '../../shared/decimal';
@@ -41,6 +34,7 @@ import {
 import { FinanceiroService } from './financeiro.service';
 import { carregarTodas } from '../../core/api/paginacao';
 import { FalhaApoio } from '../../shared/falha-apoio';
+import { DataPipe, InstantePipe, MoedaPipe } from '../../shared/pipes';
 
 const MSG12 =
   'Esta chave já foi usada com outros dados ou usuário. Consulte o registro antes de prosseguir.';
@@ -63,7 +57,7 @@ interface FormPagamento {
  */
 @Component({
   selector: 'app-pagamento-novo',
-  imports: [FormsModule, RouterLink, MensagemErro],
+  imports: [FormsModule, RouterLink, MensagemErro, DataPipe, InstantePipe, MoedaPipe],
   templateUrl: './pagamento-novo.html',
 })
 export class PagamentoNovo implements ComAlteracoesPendentes {
@@ -75,9 +69,6 @@ export class PagamentoNovo implements ComAlteracoesPendentes {
   private readonly cadastros = inject(CadastrosService);
   private readonly router = inject(Router);
 
-  protected readonly formatarMoeda = formatarMoeda;
-  protected readonly formatarData = formatarData;
-  protected readonly formatarInstante = formatarInstante;
   protected readonly hoje = hoje();
 
   protected readonly falhaApoio = new FalhaApoio();

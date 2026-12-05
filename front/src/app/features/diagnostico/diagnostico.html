@@ -24,7 +24,7 @@
       </div>
       <div>
         <dt>Data da visita</dt>
-        <dd>{{ formatarData(d.dataVisita) }}</dd>
+        <dd>{{ d.dataVisita | data }}</dd>
       </div>
       <div>
         <dt>Situação</dt>
@@ -70,11 +70,11 @@
   @if (d.status === 'CONCLUIDO' && d.pontuacao !== null) {
     <div class="cartao" aria-labelledby="titulo-resultado">
       <h2 id="titulo-resultado">Resultado da apuração</h2>
-      <p class="pontuacao">{{ d.pontuacao.replace('.', ',') }}</p>
+      <p class="pontuacao">{{ d.pontuacao | decimalBr }}</p>
       <p class="ajuda">
         Pontuação entre 0 e 1, apurada automaticamente a partir das respostas e dos pesos da versão
         de parâmetros nº {{ memoria()?.parametroId ?? d.parametroId }}, revisão
-        {{ memoria()?.revisao ?? d.revisao }}, em {{ formatarInstante(d.concluidoEm) }}.
+        {{ memoria()?.revisao ?? d.revisao }}, em {{ d.concluidoEm | instante }}.
       </p>
       @if (metodologia() === 'DEMONSTRACAO_SOMA_PONDERADA') {
         <p class="ajuda">Resultado demonstrativo: perguntas e pesos não são oficiais.</p>

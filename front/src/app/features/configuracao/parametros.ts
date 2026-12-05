@@ -25,7 +25,7 @@ import {
   MENSAGEM_ALTERACOES_PENDENTES,
   avisarAoFecharAba,
 } from '../../shared/alteracoes-pendentes';
-import { formatarInstante, formatarMoeda, normalizarDecimal } from '../../shared/formatos';
+import { normalizarDecimal } from '../../shared/formatos';
 import { MensagemErro } from '../../shared/ui/mensagem-erro';
 import { CadastrosService } from '../cadastros/cadastros.service';
 import {
@@ -45,7 +45,8 @@ import {
   validarQuestionario,
 } from './configuracao.regras';
 import { ConfiguracaoService } from './configuracao.service';
-import { REGRAS, validadorDecimal } from '../../shared/decimal';
+import { REGRAS, decimalBr, validadorDecimal } from '../../shared/decimal';
+import { InstantePipe, MoedaPipe } from '../../shared/pipes';
 
 /** Percentual entre 0 e 100, até 4 decimais; enviado depois como fração. */
 const percentualValido = validadorDecimal({ inteiros: 3, casas: 4, maximo: '100' });
@@ -55,18 +56,13 @@ function fracao(minimo: string) {
   return validadorDecimal({ inteiros: 1, casas: 6, minimo, maximo: '1' });
 }
 
-/** Decimal da API ("20000.00") para o campo, com vírgula. */
-function paraCampo(valor: string | null): string {
-  return (valor ?? '').replace('.', ',');
-}
-
 /**
  * TL05 / US01 — parâmetros do cálculo por projeto. Cada gravação cria uma nova
  * versão; diagnósticos e cálculos anteriores continuam com a versão que usaram (RN05).
  */
 @Component({
   selector: 'app-parametros',
-  imports: [ReactiveFormsModule, MensagemErro],
+  imports: [ReactiveFormsModule, MensagemErro, InstantePipe, MoedaPipe],
   templateUrl: './parametros.html',
   styles: `
     .grupo {
@@ -156,8 +152,6 @@ export class Parametros implements ComAlteracoesPendentes {
   protected readonly nomesMetodologia = NOMES_METODOLOGIA;
   protected readonly metodologias = Object.keys(NOMES_METODOLOGIA) as Metodologia[];
   protected readonly limites = LIMITES;
-  protected readonly formatarMoeda = formatarMoeda;
-  protected readonly formatarInstante = formatarInstante;
 
   protected readonly falhaProjetos = signal<FalhaExibivel | null>(null);
   protected readonly projetos = toSignal(
@@ -174,7 +168,7 @@ export class Parametros implements ComAlteracoesPendentes {
   protected readonly atual = signal<ParametroProjeto | null>(null);
   protected readonly percentualAtual = computed(() => {
     const a = this.atual();
-    return a ? (fracaoParaPercentual(a.percentual) ?? a.percentual).replace('.', ',') : null;
+    return a ? decimalBr(fracaoParaPercentual(a.percentual) ?? a.percentual) : null;
   });
   protected readonly metodologiaAtual = computed(() => {
     const a = this.atual();
@@ -216,7 +210,8 @@ export class Parametros implements ComAlteracoesPendentes {
       ...g,
       perguntas: (g.perguntas ?? []).map((p) => ({ ...p, peso: normalizarDecimal(p.peso) ?? '' })),
     }));
-    return somaPesos(grupos)?.replace('.', ',') ?? '—';
+    const soma = somaPesos(grupos);
+    return soma === null ? '—' : decimalBr(soma);
   });
 
   constructor() {
@@ -291,8 +286,8 @@ export class Parametros implements ComAlteracoesPendentes {
         this.grupos.push(this.novoGrupo(g), { emitEvent: false });
     }
     this.form.reset({
-      valorHectare: p ? paraCampo(p.valorHectare) : '',
-      percentual: p ? paraCampo(fracaoParaPercentual(p.percentual)) : '',
+      valorHectare: p ? decimalBr(p.valorHectare) : '',
+      percentual: p ? decimalBr(fracaoParaPercentual(p.percentual)) : '',
       metodologia: p ? lerMetodologia(p.configuracaoJson) : 'PENDENTE',
     });
     this.grupos.updateValueAndValidity();
@@ -330,7 +325,7 @@ export class Parametros implements ComAlteracoesPendentes {
       id: [p?.id ?? this.proximoId('p', ids), [Validators.required, Validators.maxLength(60)]],
       texto: [p?.texto ?? '', [Validators.required, Validators.maxLength(500)]],
       obrigatoria: [p?.obrigatoria ?? false],
-      peso: [paraCampo(p?.peso ?? null), [Validators.required, fracao('0.000001')]],
+      peso: [decimalBr(p?.peso ?? null), [Validators.required, fracao('0.000001')]],
       alternativas: this.fb.array<FormGroup>(
         (p?.alternativas ?? [undefined]).map((a) => this.novaAlternativa(a)),
       ),
@@ -344,7 +339,7 @@ export class Parametros implements ComAlteracoesPendentes {
     return this.fb.group({
       id: [a?.id ?? this.proximoId('a', ids), [Validators.required, Validators.maxLength(60)]],
       texto: [a?.texto ?? '', [Validators.required, Validators.maxLength(300)]],
-      valor: [paraCampo(a?.valor ?? null), [Validators.required, fracao('0')]],
+      valor: [decimalBr(a?.valor ?? null), [Validators.required, fracao('0')]],
     });
   }
 

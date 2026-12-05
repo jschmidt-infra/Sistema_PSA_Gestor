@@ -1,8 +1,8 @@
 import { Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { formatarMoeda } from '../../shared/formatos';
 import { SaldoFinanceiro } from './financeiro.modelos';
 import { NOMES_INCONSISTENCIA, semMovimentacao } from './financeiro.regras';
+import { MoedaPipe } from '../../shared/pipes';
 
 /**
  * Totais do UC08 com rótulos distintos (RN11) e o resultado da conferência. Quando a
@@ -10,7 +10,7 @@ import { NOMES_INCONSISTENCIA, semMovimentacao } from './financeiro.regras';
  */
 @Component({
   selector: 'app-resumo-saldo',
-  imports: [RouterLink],
+  imports: [RouterLink, MoedaPipe],
   template: `
     @if (saldo(); as s) {
       @if (!s.consolidacaoCompleta) {
@@ -27,27 +27,27 @@ import { NOMES_INCONSISTENCIA, semMovimentacao } from './financeiro.regras';
       <div class="indicadores">
         <div class="indicador">
           <span class="rotulo">Recursos registrados</span>
-          <strong>{{ formatarMoeda(s.recursos) }}</strong>
+          <strong>{{ s.recursos | moeda }}</strong>
           <span class="ajuda">Saldo inicial + aportes</span>
         </div>
         <div class="indicador">
           <span class="rotulo">Total pago</span>
-          <strong>{{ formatarMoeda(s.totalPago) }}</strong>
+          <strong>{{ s.totalPago | moeda }}</strong>
           <span class="ajuda">Pagamentos simulados registrados</span>
         </div>
         <div class="indicador">
           <span class="rotulo">Saldo em caixa</span>
-          <strong>{{ formatarMoeda(s.saldoCaixa) }}</strong>
+          <strong>{{ s.saldoCaixa | moeda }}</strong>
           <span class="ajuda">Recursos − pagamentos</span>
         </div>
         <div class="indicador">
           <span class="rotulo">Comprometido pendente</span>
-          <strong>{{ formatarMoeda(s.saldoComprometido) }}</strong>
+          <strong>{{ s.saldoComprometido | moeda }}</strong>
           <span class="ajuda">Reservas ainda não pagas</span>
         </div>
         <div class="indicador destaque">
           <span class="rotulo">Saldo disponível</span>
-          <strong>{{ formatarMoeda(s.saldoDisponivel) }}</strong>
+          <strong>{{ s.saldoDisponivel | moeda }}</strong>
           <span class="ajuda">Caixa − comprometido pendente</span>
         </div>
       </div>
@@ -130,7 +130,6 @@ export class ResumoSaldo {
   /** Consulta sem filtro de projeto. */
   readonly global = input(false);
 
-  protected readonly formatarMoeda = formatarMoeda;
   protected readonly nomes = NOMES_INCONSISTENCIA;
   protected readonly vazio = computed(() => {
     const s = this.saldo();

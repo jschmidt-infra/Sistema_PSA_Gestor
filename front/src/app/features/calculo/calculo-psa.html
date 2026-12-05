@@ -20,16 +20,16 @@
       <dl class="detalhes">
         <div>
           <dt>Pontuação do diagnóstico</dt>
-          <dd>{{ d.pontuacao?.replace('.', ',') ?? '—' }} · revisão {{ d.revisao }}</dd>
+          <dd>{{ d.pontuacao | decimalBr }} · revisão {{ d.revisao }}</dd>
         </div>
         <div>
           <dt>Área total da propriedade</dt>
-          <dd>{{ formatarArea(prop.areaTotal) }}</dd>
+          <dd>{{ prop.areaTotal | area }}</dd>
         </div>
         @if (parametros(); as par) {
           <div>
             <dt>Valor da terra (vigente)</dt>
-            <dd>{{ formatarMoeda(par.valorHectare) }}/ha</dd>
+            <dd>{{ par.valorHectare | moeda }}/ha</dd>
           </div>
           <div>
             <dt>Percentual (vigente)</dt>
@@ -70,8 +70,7 @@
                 aria-describedby="ajuda-area"
               />
               <span id="ajuda-area" class="ajuda"
-                >Maior que zero e até {{ formatarArea(prop.areaTotal) }}, com até 4 casas
-                decimais.</span
+                >Maior que zero e até {{ prop.areaTotal | area }}, com até 4 casas decimais.</span
               >
               @if (tentou() && erroArea(); as e) {
                 <span class="erro-campo" role="alert">{{ e }}</span>
@@ -94,15 +93,15 @@
     @if (selecionado(); as c) {
       <div class="cartao" aria-labelledby="titulo-resultado">
         <h2 id="titulo-resultado">Cálculo nº {{ c.id }}</h2>
-        <p class="valor-anual">{{ formatarMoeda(c.valorAnual) }} por ano</p>
+        <p class="valor-anual">{{ c.valorAnual | moeda }} por ano</p>
         <p class="formula">
-          ({{ formatarMoeda(c.valorHectare) }}/ha × {{ percentual(c.percentual) }}) ×
-          {{ c.pontuacao.replace('.', ',') }} × {{ formatarArea(c.areaContratada) }}
+          ({{ c.valorHectare | moeda }}/ha × {{ percentual(c.percentual) }}) ×
+          {{ c.pontuacao | decimalBr }} × {{ c.areaContratada | area }}
         </p>
         <p class="ajuda">
-          Registrado em {{ formatarInstante(c.criadoEm) }} com os parâmetros nº
-          {{ c.parametroId }} e a revisão {{ c.revisaoDiagnostico }} do diagnóstico. Pagamentos são
-          simulados; este cálculo não gera transferência bancária.
+          Registrado em {{ c.criadoEm | instante }} com os parâmetros nº {{ c.parametroId }} e a
+          revisão {{ c.revisaoDiagnostico }} do diagnóstico. Pagamentos são simulados; este cálculo
+          não gera transferência bancária.
         </p>
         @if (ehGestor && c.revisaoDiagnostico === d.revisao && apto()) {
           <div class="acoes">
@@ -144,12 +143,12 @@
                       <td data-rotulo="Grupo">{{ l.grupo }}</td>
                       <td data-rotulo="Pergunta">{{ l.pergunta }}</td>
                       <td data-rotulo="Resposta">{{ l.alternativa ?? 'Sem resposta' }}</td>
-                      <td data-rotulo="Peso" class="numero">{{ l.peso.replace('.', ',') }}</td>
+                      <td data-rotulo="Peso" class="numero">{{ l.peso | decimalBr }}</td>
                       <td data-rotulo="Valor" class="numero">
-                        {{ l.valor?.replace('.', ',') ?? '—' }}
+                        {{ l.valor | decimalBr }}
                       </td>
                       <td data-rotulo="Contribuição" class="numero">
-                        {{ l.contribuicao.replace('.', ',') }}
+                        {{ l.contribuicao | decimalBr }}
                       </td>
                     </tr>
                   }
@@ -157,8 +156,8 @@
               </table>
             </div>
             <p class="ajuda">
-              Soma das contribuições: {{ m.pontuacaoRecalculada.replace('.', ',') }} · pontuação
-              registrada: {{ c.pontuacao.replace('.', ',') }}.
+              Soma das contribuições: {{ m.pontuacaoRecalculada | decimalBr }} · pontuação
+              registrada: {{ c.pontuacao | decimalBr }}.
             </p>
           </details>
         }
@@ -188,11 +187,11 @@
               @for (c of calculos(); track c.id) {
                 <tr [class.selecionado]="c.id === selecionado()?.id">
                   <td data-rotulo="Nº">{{ c.id }}</td>
-                  <td data-rotulo="Registrado em">{{ formatarInstante(c.criadoEm) }}</td>
-                  <td data-rotulo="Área" class="numero">{{ formatarArea(c.areaContratada) }}</td>
+                  <td data-rotulo="Registrado em">{{ c.criadoEm | instante }}</td>
+                  <td data-rotulo="Área" class="numero">{{ c.areaContratada | area }}</td>
                   <td data-rotulo="Revisão" class="numero">{{ c.revisaoDiagnostico }}</td>
                   <td data-rotulo="Valor anual" class="numero">
-                    {{ formatarMoeda(c.valorAnual) }}
+                    {{ c.valorAnual | moeda }}
                   </td>
                   <td>
                     <button

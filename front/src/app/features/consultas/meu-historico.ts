@@ -4,7 +4,6 @@ import { firstValueFrom } from 'rxjs';
 import { FalhaExibivel, interpretarErro } from '../../core/api/erros';
 import { Pagina } from '../../core/api/modelos';
 import { AuthService } from '../../core/auth/auth.service';
-import { formatarArea, formatarData, formatarMoeda } from '../../shared/formatos';
 import { MensagemErro } from '../../shared/ui/mensagem-erro';
 import { Paginacao } from '../../shared/ui/paginacao';
 import { CalculoService } from '../calculo/calculo.service';
@@ -22,6 +21,7 @@ import { restante } from '../financeiro/financeiro.regras';
 import { ContratoHistorico, PagamentoExtrato } from './consultas.modelos';
 import { ConsultasService } from './consultas.service';
 import { UltimaCarga } from '../../shared/ultima-carga';
+import { AreaPipe, DataPipe, DecimalBrPipe, MoedaPipe } from '../../shared/pipes';
 
 type FiltroVencimento = Exclude<SituacaoVencimento, 'NAO_APLICAVEL'> | undefined;
 
@@ -37,7 +37,7 @@ interface Detalhe {
  */
 @Component({
   selector: 'app-meu-historico',
-  imports: [FormsModule, MensagemErro, Paginacao],
+  imports: [FormsModule, MensagemErro, Paginacao, AreaPipe, DataPipe, DecimalBrPipe, MoedaPipe],
   templateUrl: './meu-historico.html',
   styles: `
     .contrato {
@@ -61,9 +61,6 @@ export class MeuHistorico {
   private readonly calculos = inject(CalculoService);
   private readonly auth = inject(AuthService);
 
-  protected readonly formatarMoeda = formatarMoeda;
-  protected readonly formatarData = formatarData;
-  protected readonly formatarArea = formatarArea;
   protected readonly nomesStatus = NOMES_STATUS_CONTRATO;
   protected readonly situacoes = SITUACOES_FILTRO;
   protected readonly tamanho = 20;

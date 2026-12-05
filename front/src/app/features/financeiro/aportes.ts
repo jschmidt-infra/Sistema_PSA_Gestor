@@ -18,13 +18,7 @@ import {
   MENSAGEM_ALTERACOES_PENDENTES,
   avisarAoFecharAba,
 } from '../../shared/alteracoes-pendentes';
-import {
-  formatarData,
-  formatarInstante,
-  formatarMoeda,
-  hoje,
-  normalizarDecimal,
-} from '../../shared/formatos';
+import { formatarMoeda, hoje, normalizarDecimal } from '../../shared/formatos';
 import { MensagemErro } from '../../shared/ui/mensagem-erro';
 import { Paginacao } from '../../shared/ui/paginacao';
 import { CadastrosService } from '../cadastros/cadastros.service';
@@ -41,6 +35,7 @@ import { ResumoSaldo } from './resumo-saldo';
 import { carregarTodas } from '../../core/api/paginacao';
 import { FalhaApoio } from '../../shared/falha-apoio';
 import { UltimaCarga } from '../../shared/ultima-carga';
+import { DataPipe, InstantePipe, MoedaPipe } from '../../shared/pipes';
 
 interface FormAporte {
   tipo: TipoAporte | null;
@@ -57,7 +52,16 @@ const VAZIO: FormAporte = { tipo: null, dataAporte: '', valor: '', descricao: ''
  */
 @Component({
   selector: 'app-aportes',
-  imports: [FormsModule, RouterLink, MensagemErro, Paginacao, ResumoSaldo],
+  imports: [
+    FormsModule,
+    RouterLink,
+    MensagemErro,
+    Paginacao,
+    ResumoSaldo,
+    DataPipe,
+    InstantePipe,
+    MoedaPipe,
+  ],
   templateUrl: './aportes.html',
 })
 export class Aportes implements ComAlteracoesPendentes {
@@ -65,9 +69,6 @@ export class Aportes implements ComAlteracoesPendentes {
   private readonly service = inject(FinanceiroService);
   private readonly cadastros = inject(CadastrosService);
 
-  protected readonly formatarMoeda = formatarMoeda;
-  protected readonly formatarData = formatarData;
-  protected readonly formatarInstante = formatarInstante;
   protected readonly nomesTipo = NOMES_TIPO_APORTE;
   protected readonly hoje = hoje();
   protected readonly tamanho = 20;

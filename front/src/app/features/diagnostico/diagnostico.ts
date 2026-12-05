@@ -16,7 +16,6 @@ import { firstValueFrom } from 'rxjs';
 import { FalhaExibivel, interpretarErro } from '../../core/api/erros';
 import { AuthService } from '../../core/auth/auth.service';
 import { ComAlteracoesPendentes, avisarAoFecharAba } from '../../shared/alteracoes-pendentes';
-import { formatarData, formatarInstante } from '../../shared/formatos';
 import { idObrigatorio } from '../../shared/rotas';
 import { MensagemErro } from '../../shared/ui/mensagem-erro';
 import { Propriedade } from '../cadastros/cadastros.modelos';
@@ -34,6 +33,7 @@ import {
 } from './diagnostico.regras';
 import { DiagnosticoService } from './diagnostico.service';
 import { FalhaApoio } from '../../shared/falha-apoio';
+import { DataPipe, DecimalBrPipe, InstantePipe } from '../../shared/pipes';
 
 const MSG06 =
   'Não foi possível apurar. Solicite a configuração válida da metodologia e dos pesos ao administrador.';
@@ -46,7 +46,7 @@ const MSG07 = 'Responda às perguntas obrigatórias indicadas antes de concluir.
  */
 @Component({
   selector: 'app-diagnostico',
-  imports: [FormsModule, RouterLink, MensagemErro],
+  imports: [FormsModule, RouterLink, MensagemErro, DataPipe, DecimalBrPipe, InstantePipe],
   templateUrl: './diagnostico.html',
   styles: `
     .grupo-questionario {
@@ -116,8 +116,6 @@ export class Diagnostico implements ComAlteracoesPendentes {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   protected readonly nomesStatus = NOMES_STATUS;
-  protected readonly formatarData = formatarData;
-  protected readonly formatarInstante = formatarInstante;
   protected readonly ehTecnico = inject(AuthService).temPerfil('TECNICO');
 
   protected readonly falhaApoio = new FalhaApoio();

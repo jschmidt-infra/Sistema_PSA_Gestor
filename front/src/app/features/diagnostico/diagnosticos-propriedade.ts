@@ -4,18 +4,19 @@ import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angula
 import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { FalhaExibivel, interpretarErro } from '../../core/api/erros';
-import { formatarData, hoje } from '../../shared/formatos';
+import { hoje } from '../../shared/formatos';
 import { MensagemErro } from '../../shared/ui/mensagem-erro';
 import { CadastrosService } from '../cadastros/cadastros.service';
 import { Diagnostico, NOMES_STATUS } from './diagnostico.modelos';
 import { DiagnosticoService } from './diagnostico.service';
 import { carregarTodas } from '../../core/api/paginacao';
 import { FalhaApoio } from '../../shared/falha-apoio';
+import { DataPipe } from '../../shared/pipes';
 
 /** Diagnósticos da propriedade (UC03): histórico e início de nova avaliação pelo técnico. */
 @Component({
   selector: 'app-diagnosticos-propriedade',
-  imports: [ReactiveFormsModule, RouterLink, MensagemErro],
+  imports: [ReactiveFormsModule, RouterLink, MensagemErro, DataPipe],
   template: `
     <div class="cartao">
       <div class="cartao-cabecalho">
@@ -88,7 +89,7 @@ import { FalhaApoio } from '../../shared/falha-apoio';
             <tbody>
               @for (d of diagnosticos(); track d.id) {
                 <tr>
-                  <td data-rotulo="Data da visita">{{ formatarData(d.dataVisita) }}</td>
+                  <td data-rotulo="Data da visita">{{ d.dataVisita | data }}</td>
                   <td data-rotulo="Projeto">{{ nomeProjeto(d.projetoId) }}</td>
                   <td data-rotulo="Situação">
                     <span
@@ -126,7 +127,6 @@ export class DiagnosticosPropriedade {
   private readonly router = inject(Router);
   private readonly fb = inject(NonNullableFormBuilder);
 
-  protected readonly formatarData = formatarData;
   protected readonly nomesStatus = NOMES_STATUS;
   protected readonly hoje = hoje();
 

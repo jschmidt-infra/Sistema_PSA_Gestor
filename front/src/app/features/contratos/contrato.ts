@@ -15,13 +15,7 @@ import { firstValueFrom } from 'rxjs';
 import { FalhaExibivel, interpretarErro } from '../../core/api/erros';
 import { AuthService } from '../../core/auth/auth.service';
 import { ComAlteracoesPendentes, avisarAoFecharAba } from '../../shared/alteracoes-pendentes';
-import {
-  formatarArea,
-  formatarData,
-  formatarInstante,
-  formatarMoeda,
-  hoje,
-} from '../../shared/formatos';
+import { hoje } from '../../shared/formatos';
 import { idOpcional } from '../../shared/rotas';
 import { MensagemErro } from '../../shared/ui/mensagem-erro';
 import { CalculoPsa, Croqui } from '../calculo/calculo.modelos';
@@ -38,6 +32,7 @@ import { avisoVencimento, exercicioInicial, vigenciaValida } from './contratos.r
 import { ContratosService } from './contratos.service';
 import { carregarTodas } from '../../core/api/paginacao';
 import { FalhaApoio } from '../../shared/falha-apoio';
+import { AreaPipe, DataPipe, InstantePipe, MoedaPipe } from '../../shared/pipes';
 
 const MSG09 =
   'O documento está ausente ou os dados mudaram. Revise e gere novamente antes de aprovar.';
@@ -58,7 +53,7 @@ interface Rascunho {
  */
 @Component({
   selector: 'app-contrato',
-  imports: [FormsModule, RouterLink, MensagemErro],
+  imports: [FormsModule, RouterLink, MensagemErro, AreaPipe, DataPipe, InstantePipe, MoedaPipe],
   templateUrl: './contrato.html',
 })
 export class ContratoPagina implements ComAlteracoesPendentes {
@@ -76,10 +71,6 @@ export class ContratoPagina implements ComAlteracoesPendentes {
 
   protected readonly ehGestor = inject(AuthService).temPerfil('GESTOR');
   protected readonly nomesStatus = NOMES_STATUS_CONTRATO;
-  protected readonly formatarMoeda = formatarMoeda;
-  protected readonly formatarArea = formatarArea;
-  protected readonly formatarData = formatarData;
-  protected readonly formatarInstante = formatarInstante;
   protected readonly hoje = hoje();
 
   protected readonly falhaApoio = new FalhaApoio();

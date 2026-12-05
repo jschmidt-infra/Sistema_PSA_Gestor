@@ -3,7 +3,6 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom, map } from 'rxjs';
 import { FalhaExibivel, interpretarErro } from '../../core/api/erros';
-import { formatarData, formatarMoeda } from '../../shared/formatos';
 import { MensagemErro } from '../../shared/ui/mensagem-erro';
 import { Paginacao } from '../../shared/ui/paginacao';
 import { CadastrosService } from '../cadastros/cadastros.service';
@@ -14,6 +13,7 @@ import { FiltrosConsultaForm } from './filtros-consulta';
 import { carregarTodas } from '../../core/api/paginacao';
 import { FalhaApoio } from '../../shared/falha-apoio';
 import { UltimaCarga } from '../../shared/ultima-carga';
+import { DataPipe, MoedaPipe } from '../../shared/pipes';
 
 /**
  * TL11 / US04 — relatório de aplicação dos recursos por período, projeto ou sub-bacia.
@@ -21,7 +21,7 @@ import { UltimaCarga } from '../../shared/ultima-carga';
  */
 @Component({
   selector: 'app-relatorio',
-  imports: [RouterLink, MensagemErro, Paginacao, FiltrosConsultaForm],
+  imports: [RouterLink, MensagemErro, Paginacao, FiltrosConsultaForm, DataPipe, MoedaPipe],
   template: `
     <div class="cabecalho-pagina">
       <div>
@@ -44,7 +44,7 @@ import { UltimaCarga } from '../../shared/ultima-carga';
           </div>
           <div>
             <span class="ajuda">Total pago no recorte</span>
-            <strong>{{ formatarMoeda(r.totalPago) }}</strong>
+            <strong>{{ r.totalPago | moeda }}</strong>
           </div>
         </div>
         @if (r.totalItems === 0) {
@@ -65,7 +65,7 @@ import { UltimaCarga } from '../../shared/ultima-carga';
               <tbody>
                 @for (l of r.items; track l.id) {
                   <tr>
-                    <td data-rotulo="Data">{{ formatarData(l.dataPagamento) }}</td>
+                    <td data-rotulo="Data">{{ l.dataPagamento | data }}</td>
                     <td data-rotulo="Produtor">{{ nomeProdutor(l.produtorId) }}</td>
                     <td data-rotulo="Contrato">
                       <a [routerLink]="['/contratos', l.contratoId]">{{
@@ -74,7 +74,7 @@ import { UltimaCarga } from '../../shared/ultima-carga';
                     </td>
                     <td data-rotulo="Projeto">{{ nomeProjeto(l.projetoId) }}</td>
                     <td data-rotulo="Referência">{{ l.referencia }}</td>
-                    <td data-rotulo="Valor" class="numero">{{ formatarMoeda(l.valor) }}</td>
+                    <td data-rotulo="Valor" class="numero">{{ l.valor | moeda }}</td>
                   </tr>
                 }
               </tbody>
@@ -119,8 +119,6 @@ export class Relatorio {
   private readonly cadastros = inject(CadastrosService);
   private readonly contratos = inject(ContratosService);
 
-  protected readonly formatarData = formatarData;
-  protected readonly formatarMoeda = formatarMoeda;
   protected readonly tamanho = 20;
 
   private filtros: FiltrosConsulta = {};

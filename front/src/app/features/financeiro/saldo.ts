@@ -4,7 +4,6 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { FalhaExibivel, interpretarErro } from '../../core/api/erros';
-import { formatarInstante } from '../../shared/formatos';
 import { MensagemErro } from '../../shared/ui/mensagem-erro';
 import { CadastrosService } from '../cadastros/cadastros.service';
 import { SaldoFinanceiro } from './financeiro.modelos';
@@ -12,6 +11,7 @@ import { FinanceiroService } from './financeiro.service';
 import { ResumoSaldo } from './resumo-saldo';
 import { FalhaApoio } from '../../shared/falha-apoio';
 import { UltimaCarga } from '../../shared/ultima-carga';
+import { InstantePipe } from '../../shared/pipes';
 
 const MSG14 =
   'O serviço está indisponível. Os valores não foram atualizados; tente consultar novamente.';
@@ -19,7 +19,7 @@ const MSG14 =
 /** TL09 / UC08 — saldo, montante comprometido e conferência, global ou por projeto. */
 @Component({
   selector: 'app-saldo',
-  imports: [FormsModule, RouterLink, MensagemErro, ResumoSaldo],
+  imports: [FormsModule, RouterLink, MensagemErro, ResumoSaldo, InstantePipe],
   template: `
     <div class="cabecalho-pagina">
       <div>
@@ -63,7 +63,7 @@ const MSG14 =
       @if (saldo(); as s) {
         <app-resumo-saldo [saldo]="s" [global]="projetoId() === undefined" />
         @if (consultadoEm()) {
-          <p class="ajuda">Consultado em {{ formatarInstante(consultadoEm()) }}.</p>
+          <p class="ajuda">Consultado em {{ consultadoEm() | instante }}.</p>
         }
       } @else if (carregando()) {
         <p class="vazio" role="status">Carregando…</p>
@@ -78,7 +78,6 @@ export class Saldo {
   private readonly service = inject(FinanceiroService);
   private readonly cadastros = inject(CadastrosService);
 
-  protected readonly formatarInstante = formatarInstante;
   protected readonly falhaApoio = new FalhaApoio();
   protected readonly projetos = toSignal(
     this.cadastros.projetos().pipe(this.falhaApoio.tratar([])),

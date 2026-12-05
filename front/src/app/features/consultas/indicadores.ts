@@ -2,18 +2,13 @@ import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { FalhaExibivel, interpretarErro } from '../../core/api/erros';
-import {
-  formatarArea,
-  formatarData,
-  formatarInstante,
-  formatarMoeda,
-  hoje,
-} from '../../shared/formatos';
+import { hoje } from '../../shared/formatos';
 import { MensagemErro } from '../../shared/ui/mensagem-erro';
 import { FiltrosConsulta, Indicadores as DadosIndicadores } from './consultas.modelos';
 import { ConsultasService } from './consultas.service';
 import { FiltrosConsultaForm } from './filtros-consulta';
 import { UltimaCarga } from '../../shared/ultima-carga';
+import { AreaPipe, DataPipe, InstantePipe, MoedaPipe } from '../../shared/pipes';
 
 /**
  * TL11 / US05 — indicadores consolidados. Produtores e área podem vir do cache com até
@@ -21,7 +16,15 @@ import { UltimaCarga } from '../../shared/ultima-carga';
  */
 @Component({
   selector: 'app-indicadores',
-  imports: [FormsModule, MensagemErro, FiltrosConsultaForm],
+  imports: [
+    FormsModule,
+    MensagemErro,
+    FiltrosConsultaForm,
+    AreaPipe,
+    DataPipe,
+    InstantePipe,
+    MoedaPipe,
+  ],
   template: `
     <div class="cabecalho-pagina">
       <div>
@@ -62,13 +65,13 @@ import { UltimaCarga } from '../../shared/ultima-carga';
           </div>
           <div class="indicador">
             <span class="rotulo">Área protegida contratada</span>
-            <strong>{{ formatarArea(d.areaProtegida) }}</strong>
+            <strong>{{ d.areaProtegida | area }}</strong>
           </div>
         </div>
         <p class="ajuda">
-          Em {{ formatarData(referenciaUsada()) }}. Apurado em {{ formatarInstante(d.apuradoEm) }};
-          pode refletir dados de até 60 segundos atrás. A área é a soma das áreas contratadas, não
-          uma união geográfica.
+          Em {{ referenciaUsada() | data }}. Apurado em {{ d.apuradoEm | instante }}; pode refletir
+          dados de até 60 segundos atrás. A área é a soma das áreas contratadas, não uma união
+          geográfica.
         </p>
       </div>
 
@@ -77,17 +80,17 @@ import { UltimaCarga } from '../../shared/ultima-carga';
         <div class="indicadores">
           <div class="indicador">
             <span class="rotulo">Total pago</span>
-            <strong>{{ formatarMoeda(d.totalPago) }}</strong>
+            <strong>{{ d.totalPago | moeda }}</strong>
           </div>
           <div class="indicador">
             <span class="rotulo">Valor médio por pagamento</span>
             <strong>{{
-              d.mediaPorPagamento === null ? 'Não disponível' : formatarMoeda(d.mediaPorPagamento)
+              d.mediaPorPagamento === null ? 'Não disponível' : (d.mediaPorPagamento | moeda)
             }}</strong>
           </div>
         </div>
         <p class="ajuda">
-          Consultado no banco em {{ formatarInstante(d.financeiroApuradoEm) }}.
+          Consultado no banco em {{ d.financeiroApuradoEm | instante }}.
           @if (d.mediaPorPagamento === null) {
             Não há pagamentos no recorte, por isso a média não é calculada.
           }
@@ -123,11 +126,6 @@ import { UltimaCarga } from '../../shared/ultima-carga';
 export class Indicadores {
   private readonly carga = new UltimaCarga();
   private readonly service = inject(ConsultasService);
-
-  protected readonly formatarArea = formatarArea;
-  protected readonly formatarData = formatarData;
-  protected readonly formatarInstante = formatarInstante;
-  protected readonly formatarMoeda = formatarMoeda;
 
   /** Data de referência explícita no painel (TL11); padrão: hoje. */
   protected dataReferencia = hoje();

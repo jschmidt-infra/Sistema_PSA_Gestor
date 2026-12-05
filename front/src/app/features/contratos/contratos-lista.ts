@@ -6,7 +6,6 @@ import { firstValueFrom, map } from 'rxjs';
 import { FalhaExibivel, interpretarErro } from '../../core/api/erros';
 import { Pagina } from '../../core/api/modelos';
 import { AuthService } from '../../core/auth/auth.service';
-import { formatarData } from '../../shared/formatos';
 import { MensagemErro } from '../../shared/ui/mensagem-erro';
 import { Paginacao } from '../../shared/ui/paginacao';
 import { CadastrosService } from '../cadastros/cadastros.service';
@@ -22,6 +21,7 @@ import { ContratosService } from './contratos.service';
 import { carregarTodas } from '../../core/api/paginacao';
 import { FalhaApoio } from '../../shared/falha-apoio';
 import { UltimaCarga } from '../../shared/ultima-carga';
+import { DataPipe } from '../../shared/pipes';
 
 /**
  * TL08 / US06 — contratos com filtros de projeto, situação e vencimento. O aviso vem
@@ -29,7 +29,7 @@ import { UltimaCarga } from '../../shared/ultima-carga';
  */
 @Component({
   selector: 'app-contratos-lista',
-  imports: [FormsModule, RouterLink, MensagemErro, Paginacao],
+  imports: [FormsModule, RouterLink, MensagemErro, Paginacao, DataPipe],
   template: `
     <div class="cabecalho-pagina">
       <div>
@@ -112,9 +112,7 @@ import { UltimaCarga } from '../../shared/ultima-carga';
                     </td>
                     <td data-rotulo="Produtor">{{ nomeProdutor(c.produtorId) }}</td>
                     <td data-rotulo="Projeto">{{ nomeProjeto(c.projetoId) }}</td>
-                    <td data-rotulo="Vigência">
-                      {{ formatarData(c.inicio) }} a {{ formatarData(c.fim) }}
-                    </td>
+                    <td data-rotulo="Vigência">{{ c.inicio | data }} a {{ c.fim | data }}</td>
                     <td data-rotulo="Situação">
                       <span
                         class="selo"
@@ -136,9 +134,8 @@ import { UltimaCarga } from '../../shared/ultima-carga';
             </table>
           </div>
           <p class="ajuda">
-            Avisos calculados em {{ formatarData(p.items[0].dataReferenciaVencimento) }} com
-            antecedência de {{ p.items[0].antecedenciaAvisoDias }} dia(s). Avisos não renovam
-            contratos.
+            Avisos calculados em {{ p.items[0].dataReferenciaVencimento | data }} com antecedência
+            de {{ p.items[0].antecedenciaAvisoDias }} dia(s). Avisos não renovam contratos.
           </p>
           <app-paginacao
             [pagina]="p.page"
@@ -159,7 +156,6 @@ export class ContratosLista {
   private readonly cadastros = inject(CadastrosService);
 
   protected readonly ehGestor = inject(AuthService).temPerfil('GESTOR');
-  protected readonly formatarData = formatarData;
   protected readonly nomesStatus = NOMES_STATUS_CONTRATO;
   protected readonly statusOpcoes = Object.keys(NOMES_STATUS_CONTRATO) as StatusContrato[];
   protected readonly situacoes = SITUACOES_FILTRO;

@@ -2,16 +2,17 @@ import { Component, effect, inject, input, signal, untracked } from '@angular/co
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { FalhaExibivel, interpretarErro } from '../../core/api/erros';
-import { formatarData, hoje } from '../../shared/formatos';
+import { hoje } from '../../shared/formatos';
 import { MensagemErro } from '../../shared/ui/mensagem-erro';
 import { Visita } from './cadastros.modelos';
 import { CadastrosService } from './cadastros.service';
 import { carregarTodas } from '../../core/api/paginacao';
+import { DataPipe } from '../../shared/pipes';
 
 /** RF17 / US08 — visitas técnicas de acompanhamento da propriedade. */
 @Component({
   selector: 'app-visitas',
-  imports: [ReactiveFormsModule, MensagemErro],
+  imports: [ReactiveFormsModule, MensagemErro, DataPipe],
   template: `
     <div class="cartao">
       <div class="cartao-cabecalho">
@@ -59,7 +60,7 @@ import { carregarTodas } from '../../core/api/paginacao';
           @for (v of visitas(); track v.id) {
             <li>
               <div class="linha-tempo-cabecalho">
-                <strong>{{ formatarData(v.dataVisita) }}</strong>
+                <strong>{{ v.dataVisita | data }}</strong>
                 @if (podeEditar()) {
                   <button type="button" class="botao secundario pequeno" (click)="editar(v)">
                     Editar
@@ -102,7 +103,6 @@ export class Visitas {
   private readonly service = inject(CadastrosService);
   private readonly fb = inject(NonNullableFormBuilder);
 
-  protected readonly formatarData = formatarData;
   protected readonly hoje = hoje();
   protected readonly visitas = signal<Visita[]>([]);
   protected readonly falha = signal<FalhaExibivel | null>(null);

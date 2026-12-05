@@ -4,13 +4,14 @@ import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { FalhaExibivel, interpretarErro } from '../../core/api/erros';
 import { AuthService } from '../../core/auth/auth.service';
-import { formatarArea, somenteDigitos, vazioParaNulo } from '../../shared/formatos';
+import { somenteDigitos, vazioParaNulo } from '../../shared/formatos';
 import { idOpcional } from '../../shared/rotas';
 import { Mascara, telefoneValido } from '../../shared/mascaras';
 import { MensagemErro } from '../../shared/ui/mensagem-erro';
 import { Propriedade } from './cadastros.modelos';
 import { CadastrosService } from './cadastros.service';
 import { carregarTodas } from '../../core/api/paginacao';
+import { AreaPipe } from '../../shared/pipes';
 
 /** CPF/CNPJ com ou sem máscara; a máscara é removida antes do envio. */
 const DOCUMENTO = /^(\d{11}|\d{14}|\d{3}\.\d{3}\.\d{3}-\d{2}|\d{2}\.\d{3}\.\d{3}\/\d{4}-\d{2})$/;
@@ -21,7 +22,7 @@ const DOCUMENTO = /^(\d{11}|\d{14}|\d{3}\.\d{3}\.\d{3}-\d{2}|\d{2}\.\d{3}\.\d{3}
  */
 @Component({
   selector: 'app-produtor-form',
-  imports: [ReactiveFormsModule, RouterLink, MensagemErro, Mascara],
+  imports: [ReactiveFormsModule, RouterLink, MensagemErro, Mascara, AreaPipe],
   templateUrl: './produtor-form.html',
 })
 export class ProdutorForm {
@@ -31,7 +32,6 @@ export class ProdutorForm {
   private readonly service = inject(CadastrosService);
   private readonly router = inject(Router);
 
-  protected readonly formatarArea = formatarArea;
   protected readonly ehNovo = computed(() => this.id() === undefined);
   protected readonly podeCriarPropriedade = inject(AuthService).temPerfil('TECNICO');
 

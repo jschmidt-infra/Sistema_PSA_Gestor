@@ -110,7 +110,7 @@
                 <td data-rotulo="Propriedade">
                   <a [routerLink]="['/propriedades', p.id]">{{ p.nome }}</a>
                 </td>
-                <td data-rotulo="Área total" class="numero">{{ formatarArea(p.areaTotal) }}</td>
+                <td data-rotulo="Área total" class="numero">{{ p.areaTotal | area }}</td>
               </tr>
             }
           </tbody>

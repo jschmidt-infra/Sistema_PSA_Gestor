@@ -5,12 +5,7 @@ import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { FalhaExibivel, interpretarErro } from '../../core/api/erros';
 import { AuthService } from '../../core/auth/auth.service';
-import {
-  formatarArea,
-  formatarInstante,
-  formatarMoeda,
-  normalizarDecimal,
-} from '../../shared/formatos';
+import { formatarArea, normalizarDecimal } from '../../shared/formatos';
 import { idObrigatorio } from '../../shared/rotas';
 import { MensagemErro } from '../../shared/ui/mensagem-erro';
 import { Propriedade } from '../cadastros/cadastros.modelos';
@@ -25,6 +20,8 @@ import { Memoria, detalharMemoria, validarArea } from './calculo.regras';
 import { CalculoService } from './calculo.service';
 import { CroquisPropriedade } from './croquis-propriedade';
 import { carregarTodas } from '../../core/api/paginacao';
+import { AreaPipe, DecimalBrPipe, InstantePipe, MoedaPipe } from '../../shared/pipes';
+import { decimalBr } from '../../shared/decimal';
 
 /**
  * TL07 — cálculo do valor anual do PSA (RF05/UC05) e croqui (RF07/US02).
@@ -33,7 +30,16 @@ import { carregarTodas } from '../../core/api/paginacao';
  */
 @Component({
   selector: 'app-calculo-psa',
-  imports: [FormsModule, RouterLink, MensagemErro, CroquisPropriedade],
+  imports: [
+    FormsModule,
+    RouterLink,
+    MensagemErro,
+    CroquisPropriedade,
+    AreaPipe,
+    DecimalBrPipe,
+    InstantePipe,
+    MoedaPipe,
+  ],
   templateUrl: './calculo-psa.html',
   styles: `
     .valor-anual {
@@ -60,9 +66,6 @@ export class CalculoPsaPagina {
   private readonly configuracao = inject(ConfiguracaoService);
   private readonly auth = inject(AuthService);
 
-  protected readonly formatarMoeda = formatarMoeda;
-  protected readonly formatarArea = formatarArea;
-  protected readonly formatarInstante = formatarInstante;
   protected readonly podeCalcular = this.auth.temPerfil('GESTOR', 'TECNICO');
   protected readonly ehTecnico = this.auth.temPerfil('TECNICO');
   protected readonly ehGestor = this.auth.temPerfil('GESTOR');
@@ -101,7 +104,7 @@ export class CalculoPsaPagina {
 
   protected percentual(fracao: string | null | undefined): string {
     if (!fracao) return '—';
-    return `${(fracaoParaPercentual(fracao) ?? fracao).replace('.', ',')}%`;
+    return `${decimalBr(fracaoParaPercentual(fracao) ?? fracao)}%`;
   }
 
   protected erroArea(): string | null {

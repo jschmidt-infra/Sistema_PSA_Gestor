@@ -11,18 +11,14 @@ import {
 import { FormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { FalhaExibivel, interpretarErro } from '../../core/api/erros';
-import {
-  formatarArea,
-  formatarInstante,
-  normalizarDecimal,
-  vazioParaNulo,
-} from '../../shared/formatos';
+import { formatarArea, normalizarDecimal, vazioParaNulo } from '../../shared/formatos';
 import { MensagemErro } from '../../shared/ui/mensagem-erro';
 import { ARQUIVO_CROQUI, Croqui } from './calculo.modelos';
-import { compararDecimais } from '../../shared/decimal';
+import { compararDecimais, decimalBr } from '../../shared/decimal';
 import { formatarTamanho, validarArea, validarArquivo } from './calculo.regras';
 import { CalculoService } from './calculo.service';
 import { carregarTodas } from '../../core/api/paginacao';
+import { AreaPipe, InstantePipe } from '../../shared/pipes';
 
 const MENSAGENS_ARQUIVO = {
   tipo: 'Envie um arquivo PDF, PNG ou JPEG.',
@@ -36,7 +32,7 @@ const MENSAGENS_ARQUIVO = {
  */
 @Component({
   selector: 'app-croquis-propriedade',
-  imports: [FormsModule, MensagemErro],
+  imports: [FormsModule, MensagemErro, AreaPipe, InstantePipe],
   template: `
     <div class="cartao">
       <div class="cartao-cabecalho">
@@ -87,8 +83,8 @@ const MENSAGENS_ARQUIVO = {
                 aria-describedby="ajuda-area-croqui"
               />
               <span id="ajuda-area-croqui" class="ajuda"
-                >Área total da propriedade: {{ formatarArea(areaTotal()) }}. Para o contrato, deve
-                ser igual à área contratada do cálculo.</span
+                >Área total da propriedade: {{ areaTotal() | area }}. Para o contrato, deve ser
+                igual à área contratada do cálculo.</span
               >
               @if (tentou() && erroArea()) {
                 <span class="erro-campo">{{ erroArea() }}</span>
@@ -144,14 +140,14 @@ const MENSAGENS_ARQUIVO = {
                     <span class="ajuda">({{ formatarTamanho(c.tamanho) }})</span>
                   </td>
                   <td data-rotulo="Área de PSA" class="numero">
-                    {{ formatarArea(c.areaPsa) }}
+                    {{ c.areaPsa | area }}
                     @if (areaReferencia(); as ref) {
                       @if (compararDecimais(c.areaPsa, ref) === 0) {
                         <span class="selo ok">igual ao cálculo</span>
                       }
                     }
                   </td>
-                  <td data-rotulo="Enviado em">{{ formatarInstante(c.criadoEm) }}</td>
+                  <td data-rotulo="Enviado em">{{ c.criadoEm | instante }}</td>
                   <td data-rotulo="Observações">{{ c.observacoes ?? '—' }}</td>
                   <td>
                     <div class="acoes" style="margin: 0">
@@ -182,8 +178,6 @@ export class CroquisPropriedade {
   private readonly service = inject(CalculoService);
   private readonly campoArquivo = viewChild<ElementRef<HTMLInputElement>>('arquivo');
 
-  protected readonly formatarArea = formatarArea;
-  protected readonly formatarInstante = formatarInstante;
   protected readonly formatarTamanho = formatarTamanho;
   protected readonly compararDecimais = compararDecimais;
   protected readonly extensoes = ARQUIVO_CROQUI.extensoes;
@@ -228,7 +222,7 @@ export class CroquisPropriedade {
 
   protected abrir(c: Croqui | null): void {
     this.modo.set(c ? c.id : 0);
-    this.area = c ? c.areaPsa.replace('.', ',') : '';
+    this.area = c ? decimalBr(c.areaPsa) : '';
     this.observacoes = c?.observacoes ?? '';
     this.arquivoEscolhido = null;
     this.tentou.set(false);

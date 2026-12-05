@@ -5,17 +5,17 @@ import { firstValueFrom } from 'rxjs';
 import { FalhaExibivel, interpretarErro } from '../../core/api/erros';
 import { Pagina } from '../../core/api/modelos';
 import { AuthService } from '../../core/auth/auth.service';
-import { formatarArea } from '../../shared/formatos';
 import { MensagemErro } from '../../shared/ui/mensagem-erro';
 import { Paginacao } from '../../shared/ui/paginacao';
 import { NOMES_CAR, NOMES_FONTES_SITUACAO, Propriedade } from './cadastros.modelos';
 import { CadastrosService } from './cadastros.service';
 import { FalhaApoio } from '../../shared/falha-apoio';
 import { UltimaCarga } from '../../shared/ultima-carga';
+import { AreaPipe } from '../../shared/pipes';
 
 @Component({
   selector: 'app-propriedades-lista',
-  imports: [RouterLink, MensagemErro, Paginacao],
+  imports: [RouterLink, MensagemErro, Paginacao, AreaPipe],
   template: `
     <div class="cabecalho-pagina">
       <div>
@@ -59,7 +59,7 @@ import { UltimaCarga } from '../../shared/ultima-carga';
                     </td>
                     <td data-rotulo="Localidade">{{ nomeLocalidade(pr.localidadeId) }}</td>
                     <td data-rotulo="Área total" class="numero">
-                      {{ formatarArea(pr.areaTotal) }}
+                      {{ pr.areaTotal | area }}
                     </td>
                     <td data-rotulo="CAR">{{ nomesCar[pr.carSituacao] }}</td>
                     <td data-rotulo="Fontes hídricas">
@@ -89,7 +89,6 @@ export class PropriedadesLista {
   private readonly carga = new UltimaCarga();
   private readonly service = inject(CadastrosService);
   protected readonly podeCriar = inject(AuthService).temPerfil('TECNICO');
-  protected readonly formatarArea = formatarArea;
   protected readonly nomesCar = NOMES_CAR;
   protected readonly nomesFontes = NOMES_FONTES_SITUACAO;
   protected readonly tamanho = 20;
