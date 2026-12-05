@@ -13,6 +13,7 @@ import { FalhaApoio } from '../../shared/falha-apoio';
 import { UltimaCarga } from '../../shared/ultima-carga';
 import { InstantePipe } from '../../shared/pipes';
 import { Carregando, Vazio } from '../../shared/ui/estados';
+import { CabecalhoPagina } from '../../shared/ui/cabecalho-pagina';
 
 const MSG14 =
   'O serviço está indisponível. Os valores não foram atualizados; tente consultar novamente.';
@@ -20,15 +21,20 @@ const MSG14 =
 /** TL09 / UC08 — saldo, montante comprometido e conferência, global ou por projeto. */
 @Component({
   selector: 'app-saldo',
-  imports: [FormsModule, RouterLink, MensagemErro, ResumoSaldo, InstantePipe, Carregando, Vazio],
+  imports: [
+    FormsModule,
+    RouterLink,
+    MensagemErro,
+    ResumoSaldo,
+    InstantePipe,
+    Carregando,
+    Vazio,
+    CabecalhoPagina,
+  ],
   template: `
-    <div class="cabecalho-pagina">
-      <div>
-        <div class="migalhas">Financeiro ›</div>
-        <h1>Saldo e conferência</h1>
-      </div>
+    <app-cabecalho-pagina titulo="Saldo e conferência" [caminho]="[{ rotulo: 'Financeiro' }]">
       <a routerLink="/financeiro/aportes" class="botao secundario">Registrar aporte</a>
-    </div>
+    </app-cabecalho-pagina>
 
     <div class="cartao">
       <div class="formulario">

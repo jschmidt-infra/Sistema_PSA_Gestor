@@ -11,6 +11,7 @@ import { FalhaExibivel, interpretarErro } from '../../core/api/erros';
 import { AuthService } from '../../core/auth/auth.service';
 import { MensagemErro } from '../../shared/ui/mensagem-erro';
 import { validarSenha } from './senha';
+import { CabecalhoPagina } from '../../shared/ui/cabecalho-pagina';
 
 function confirmacaoIgual(grupo: AbstractControl): ValidationErrors | null {
   const nova = grupo.get('novaSenha')?.value;
@@ -21,14 +22,12 @@ function confirmacaoIgual(grupo: AbstractControl): ValidationErrors | null {
 /** Troca da própria senha. A API encerra a sessão em seguida. */
 @Component({
   selector: 'app-alterar-senha',
-  imports: [ReactiveFormsModule, MensagemErro],
+  imports: [ReactiveFormsModule, MensagemErro, CabecalhoPagina],
   template: `
-    <div class="cabecalho-pagina">
-      <div>
-        <h1>Alterar senha</h1>
-        <p>Após a alteração, será preciso entrar novamente.</p>
-      </div>
-    </div>
+    <app-cabecalho-pagina
+      titulo="Alterar senha"
+      descricao="Após a alteração, será preciso entrar novamente."
+    ></app-cabecalho-pagina>
 
     <div class="cartao limite">
       <app-mensagem-erro [falha]="falha()" />

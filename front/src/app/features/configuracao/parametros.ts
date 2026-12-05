@@ -48,6 +48,7 @@ import { ConfiguracaoService } from './configuracao.service';
 import { REGRAS, decimalBr, validadorDecimal } from '../../shared/decimal';
 import { InstantePipe, MoedaPipe } from '../../shared/pipes';
 import { Carregando } from '../../shared/ui/estados';
+import { CabecalhoPagina } from '../../shared/ui/cabecalho-pagina';
 
 /** Percentual entre 0 e 100, até 4 decimais; enviado depois como fração. */
 const percentualValido = validadorDecimal({ inteiros: 3, casas: 4, maximo: '100' });
@@ -63,7 +64,14 @@ function fracao(minimo: string) {
  */
 @Component({
   selector: 'app-parametros',
-  imports: [ReactiveFormsModule, MensagemErro, InstantePipe, MoedaPipe, Carregando],
+  imports: [
+    ReactiveFormsModule,
+    MensagemErro,
+    InstantePipe,
+    MoedaPipe,
+    Carregando,
+    CabecalhoPagina,
+  ],
   templateUrl: './parametros.html',
   styles: `
     .grupo {

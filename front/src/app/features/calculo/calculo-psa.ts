@@ -23,6 +23,7 @@ import { carregarTodas } from '../../core/api/paginacao';
 import { AreaPipe, DecimalBrPipe, InstantePipe, MoedaPipe } from '../../shared/pipes';
 import { decimalBr } from '../../shared/decimal';
 import { Carregando, Vazio } from '../../shared/ui/estados';
+import { CabecalhoPagina, Migalha } from '../../shared/ui/cabecalho-pagina';
 
 /**
  * TL07 — cálculo do valor anual do PSA (RF05/UC05) e croqui (RF07/US02).
@@ -42,6 +43,7 @@ import { Carregando, Vazio } from '../../shared/ui/estados';
     MoedaPipe,
     Carregando,
     Vazio,
+    CabecalhoPagina,
   ],
   templateUrl: './calculo-psa.html',
   styles: `
@@ -75,6 +77,14 @@ export class CalculoPsaPagina {
 
   protected readonly diagnostico = signal<Diagnostico | null>(null);
   protected readonly propriedade = signal<Propriedade | null>(null);
+  protected readonly caminho = computed<Migalha[]>(() => {
+    const p = this.propriedade();
+    return [
+      { rotulo: 'Propriedades', link: '/propriedades' },
+      ...(p ? [{ rotulo: p.nome, link: ['/propriedades', p.id] }] : []),
+      { rotulo: 'Diagnóstico', link: ['/diagnosticos', this.id()] },
+    ];
+  });
   /** Valores monetários vigentes do projeto; null se ainda não configurados. */
   protected readonly parametros = signal<ParametroProjeto | null>(null);
   protected readonly calculos = signal<CalculoPsa[] | null>(null);

@@ -15,6 +15,7 @@ import { FalhaApoio } from '../../shared/falha-apoio';
 import { UltimaCarga } from '../../shared/ultima-carga';
 import { DataPipe, MoedaPipe } from '../../shared/pipes';
 import { Carregando, Vazio } from '../../shared/ui/estados';
+import { CabecalhoPagina } from '../../shared/ui/cabecalho-pagina';
 
 /**
  * TL11 / US04 — relatório de aplicação dos recursos por período, projeto ou sub-bacia.
@@ -31,15 +32,14 @@ import { Carregando, Vazio } from '../../shared/ui/estados';
     MoedaPipe,
     Carregando,
     Vazio,
+    CabecalhoPagina,
   ],
   template: `
-    <div class="cabecalho-pagina">
-      <div>
-        <div class="migalhas">Consultas ›</div>
-        <h1>Aplicação dos recursos</h1>
-        <p>Pagamentos simulados, com produtor beneficiado e projeto de origem.</p>
-      </div>
-    </div>
+    <app-cabecalho-pagina
+      titulo="Aplicação dos recursos"
+      [caminho]="[{ rotulo: 'Consultas' }]"
+      descricao="Pagamentos simulados, com produtor beneficiado e projeto de origem."
+    ></app-cabecalho-pagina>
 
     <app-filtros-consulta (aplicar)="aplicar($event)" />
 

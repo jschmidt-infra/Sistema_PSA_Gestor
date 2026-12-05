@@ -1,9 +1,7 @@
-<div class="cabecalho-pagina">
-  <div>
-    <div class="migalhas">Administração ›</div>
-    <h1>Parâmetros dos projetos</h1>
-  </div>
-</div>
+<app-cabecalho-pagina
+  titulo="Parâmetros dos projetos"
+  [caminho]="[{ rotulo: 'Administração' }]"
+></app-cabecalho-pagina>
 
 <app-mensagem-erro [falha]="falhaProjetos()" />
 

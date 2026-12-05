@@ -1,9 +1,7 @@
-<div class="cabecalho-pagina">
-  <div>
-    <div class="migalhas"><a routerLink="/propriedades">Propriedades</a> ›</div>
-    <h1>{{ ehNovo() ? 'Nova propriedade' : 'Editar propriedade' }}</h1>
-  </div>
-</div>
+<app-cabecalho-pagina
+  [titulo]="ehNovo() ? 'Nova propriedade' : 'Editar propriedade'"
+  [caminho]="[{ rotulo: 'Propriedades', link: '/propriedades' }]"
+></app-cabecalho-pagina>
 
 <app-mensagem-erro [falha]="falhaApoio.falha()" />
 <app-mensagem-erro [falha]="falha()" />

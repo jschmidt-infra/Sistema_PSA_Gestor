@@ -1,16 +1,4 @@
-<div class="cabecalho-pagina">
-  <div>
-    <div class="migalhas">
-      @if (propriedade(); as p) {
-        <a routerLink="/propriedades">Propriedades</a> ›
-        <a [routerLink]="['/propriedades', p.id]">{{ p.nome }}</a> ›
-      } @else {
-        <a routerLink="/propriedades">Propriedades</a> ›
-      }
-    </div>
-    <h1>Diagnóstico ambiental</h1>
-  </div>
-</div>
+<app-cabecalho-pagina titulo="Diagnóstico ambiental" [caminho]="caminho()" />
 
 <app-mensagem-erro [falha]="falhaApoio.falha()" />
 <app-mensagem-erro [falha]="falhaCarga()" />

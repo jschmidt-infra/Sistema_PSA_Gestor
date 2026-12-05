@@ -14,20 +14,29 @@ import { UltimaCarga } from '../../shared/ultima-carga';
 import { AreaPipe } from '../../shared/pipes';
 import { Selo } from '../../shared/ui/selo';
 import { Carregando, Vazio } from '../../shared/ui/estados';
+import { CabecalhoPagina } from '../../shared/ui/cabecalho-pagina';
 
 @Component({
   selector: 'app-propriedades-lista',
-  imports: [RouterLink, MensagemErro, Paginacao, AreaPipe, Selo, Carregando, Vazio],
+  imports: [
+    RouterLink,
+    MensagemErro,
+    Paginacao,
+    AreaPipe,
+    Selo,
+    Carregando,
+    Vazio,
+    CabecalhoPagina,
+  ],
   template: `
-    <div class="cabecalho-pagina">
-      <div>
-        <h1>Propriedades</h1>
-        <p>Propriedades rurais cadastradas no programa.</p>
-      </div>
+    <app-cabecalho-pagina
+      titulo="Propriedades"
+      descricao="Propriedades rurais cadastradas no programa."
+    >
       @if (podeCriar) {
         <a routerLink="/propriedades/nova" class="botao">Nova propriedade</a>
       }
-    </div>
+    </app-cabecalho-pagina>
 
     <app-mensagem-erro [falha]="falhaApoio.falha()" />
     <app-mensagem-erro [falha]="falha()" />

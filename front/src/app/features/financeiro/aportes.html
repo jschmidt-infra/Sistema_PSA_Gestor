@@ -1,11 +1,10 @@
-<div class="cabecalho-pagina">
-  <div>
-    <div class="migalhas">Financeiro ›</div>
-    <h1>Aportes e saldo inicial</h1>
-    <p>Recursos do Fundo Municipal registrados manualmente. Não há integração automática.</p>
-  </div>
+<app-cabecalho-pagina
+  titulo="Aportes e saldo inicial"
+  [caminho]="[{ rotulo: 'Financeiro' }]"
+  descricao="Recursos do Fundo Municipal registrados manualmente. Não há integração automática."
+>
   <a routerLink="/financeiro/saldo" class="botao secundario">Saldo e conferência</a>
-</div>
+</app-cabecalho-pagina>
 
 <div class="cartao">
   <div class="formulario">

@@ -14,13 +14,14 @@ import { carregarTodas } from '../../core/api/paginacao';
 import { FalhaApoio } from '../../shared/falha-apoio';
 import { REGRAS, validadorDecimal } from '../../shared/decimal';
 import { Carregando } from '../../shared/ui/estados';
+import { CabecalhoPagina } from '../../shared/ui/cabecalho-pagina';
 
 /** Área em hectares: até 8 dígitos inteiros e 4 decimais, aceitando vírgula. */
 
 /** UC01 — cadastro e edição da propriedade (área total e CAR). */
 @Component({
   selector: 'app-propriedade-form',
-  imports: [ReactiveFormsModule, RouterLink, MensagemErro, Mascara, Carregando],
+  imports: [ReactiveFormsModule, RouterLink, MensagemErro, Mascara, Carregando, CabecalhoPagina],
   templateUrl: './propriedade-form.html',
 })
 export class PropriedadeForm {

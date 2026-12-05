@@ -10,6 +10,7 @@ import { FiltrosConsultaForm } from './filtros-consulta';
 import { UltimaCarga } from '../../shared/ultima-carga';
 import { AreaPipe, DataPipe, InstantePipe, MoedaPipe } from '../../shared/pipes';
 import { Carregando } from '../../shared/ui/estados';
+import { CabecalhoPagina } from '../../shared/ui/cabecalho-pagina';
 
 /**
  * TL11 / US05 — indicadores consolidados. Produtores e área podem vir do cache com até
@@ -26,14 +27,13 @@ import { Carregando } from '../../shared/ui/estados';
     InstantePipe,
     MoedaPipe,
     Carregando,
+    CabecalhoPagina,
   ],
   template: `
-    <div class="cabecalho-pagina">
-      <div>
-        <div class="migalhas">Consultas ›</div>
-        <h1>Indicadores do programa</h1>
-      </div>
-    </div>
+    <app-cabecalho-pagina
+      titulo="Indicadores do programa"
+      [caminho]="[{ rotulo: 'Consultas' }]"
+    ></app-cabecalho-pagina>
 
     <div class="cartao">
       <div class="formulario">

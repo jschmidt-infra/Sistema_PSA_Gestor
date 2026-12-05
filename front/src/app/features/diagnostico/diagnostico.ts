@@ -36,6 +36,7 @@ import { FalhaApoio } from '../../shared/falha-apoio';
 import { DataPipe, DecimalBrPipe, InstantePipe } from '../../shared/pipes';
 import { Selo } from '../../shared/ui/selo';
 import { Carregando, Vazio } from '../../shared/ui/estados';
+import { CabecalhoPagina, Migalha } from '../../shared/ui/cabecalho-pagina';
 
 const MSG06 =
   'Não foi possível apurar. Solicite a configuração válida da metodologia e dos pesos ao administrador.';
@@ -58,6 +59,7 @@ const MSG07 = 'Responda às perguntas obrigatórias indicadas antes de concluir.
     Selo,
     Carregando,
     Vazio,
+    CabecalhoPagina,
   ],
   templateUrl: './diagnostico.html',
   styles: `
@@ -140,6 +142,13 @@ export class Diagnostico implements ComAlteracoesPendentes {
 
   protected readonly diagnostico = signal<DiagnosticoDados | null>(null);
   protected readonly propriedade = signal<Propriedade | null>(null);
+  protected readonly caminho = computed<Migalha[]>(() => {
+    const p = this.propriedade();
+    return [
+      { rotulo: 'Propriedades', link: '/propriedades' },
+      ...(p ? [{ rotulo: p.nome, link: ['/propriedades', p.id] }] : []),
+    ];
+  });
   protected readonly grupos = signal<Grupo[]>([]);
   protected readonly metodologia = signal<Metodologia>('PENDENTE');
   protected readonly falhaCarga = signal<FalhaExibivel | null>(null);

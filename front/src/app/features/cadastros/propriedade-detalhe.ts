@@ -15,6 +15,7 @@ import { DiagnosticosPropriedade } from '../diagnostico/diagnosticos-propriedade
 import { FalhaApoio } from '../../shared/falha-apoio';
 import { AreaPipe, InstantePipe } from '../../shared/pipes';
 import { Carregando } from '../../shared/ui/estados';
+import { CabecalhoPagina } from '../../shared/ui/cabecalho-pagina';
 
 /** Visão da propriedade: dados cadastrais, fontes hídricas, diagnósticos e visitas técnicas. */
 @Component({
@@ -29,12 +30,14 @@ import { Carregando } from '../../shared/ui/estados';
     AreaPipe,
     InstantePipe,
     Carregando,
+    CabecalhoPagina,
   ],
   template: `
-    <div class="cabecalho-pagina">
-      <div>
-        <div class="migalhas"><a routerLink="/propriedades">Propriedades</a> ›</div>
-        <h1>{{ propriedade()?.nome ?? 'Propriedade' }}</h1>
+    <app-cabecalho-pagina
+      [titulo]="propriedade()?.nome ?? 'Propriedade'"
+      [caminho]="[{ rotulo: 'Propriedades', link: '/propriedades' }]"
+    >
+      <div descricao>
         @if (produtor(); as pr) {
           <p>
             Produtor: <a [routerLink]="['/produtores', pr.id]">{{ pr.nome }}</a>
@@ -46,7 +49,7 @@ import { Carregando } from '../../shared/ui/estados';
           >Editar dados</a
         >
       }
-    </div>
+    </app-cabecalho-pagina>
 
     @if (mensagem()) {
       <div class="aviso sucesso" role="status">{{ mensagem() }}</div>

@@ -24,6 +24,7 @@ import { UltimaCarga } from '../../shared/ultima-carga';
 import { DataPipe } from '../../shared/pipes';
 import { Selo } from '../../shared/ui/selo';
 import { Carregando, Vazio } from '../../shared/ui/estados';
+import { CabecalhoPagina } from '../../shared/ui/cabecalho-pagina';
 
 /**
  * TL08 / US06 — contratos com filtros de projeto, situação e vencimento. O aviso vem
@@ -31,14 +32,22 @@ import { Carregando, Vazio } from '../../shared/ui/estados';
  */
 @Component({
   selector: 'app-contratos-lista',
-  imports: [FormsModule, RouterLink, MensagemErro, Paginacao, DataPipe, Selo, Carregando, Vazio],
+  imports: [
+    FormsModule,
+    RouterLink,
+    MensagemErro,
+    Paginacao,
+    DataPipe,
+    Selo,
+    Carregando,
+    Vazio,
+    CabecalhoPagina,
+  ],
   template: `
-    <div class="cabecalho-pagina">
-      <div>
-        <h1>Contratos</h1>
-        <p>Instrumentos de PSA, vigências e avisos de vencimento.</p>
-      </div>
-    </div>
+    <app-cabecalho-pagina
+      titulo="Contratos"
+      descricao="Instrumentos de PSA, vigências e avisos de vencimento."
+    ></app-cabecalho-pagina>
 
     @if (ehGestor) {
       <div class="aviso info" role="note">

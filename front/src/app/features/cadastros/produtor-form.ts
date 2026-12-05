@@ -13,6 +13,7 @@ import { CadastrosService } from './cadastros.service';
 import { carregarTodas } from '../../core/api/paginacao';
 import { AreaPipe } from '../../shared/pipes';
 import { Carregando, Vazio } from '../../shared/ui/estados';
+import { CabecalhoPagina } from '../../shared/ui/cabecalho-pagina';
 
 /** CPF/CNPJ com ou sem máscara; a máscara é removida antes do envio. */
 const DOCUMENTO = /^(\d{11}|\d{14}|\d{3}\.\d{3}\.\d{3}-\d{2}|\d{2}\.\d{3}\.\d{3}\/\d{4}-\d{2})$/;
@@ -23,7 +24,16 @@ const DOCUMENTO = /^(\d{11}|\d{14}|\d{3}\.\d{3}\.\d{3}-\d{2}|\d{2}\.\d{3}\.\d{3}
  */
 @Component({
   selector: 'app-produtor-form',
-  imports: [ReactiveFormsModule, RouterLink, MensagemErro, Mascara, AreaPipe, Carregando, Vazio],
+  imports: [
+    ReactiveFormsModule,
+    RouterLink,
+    MensagemErro,
+    Mascara,
+    AreaPipe,
+    Carregando,
+    Vazio,
+    CabecalhoPagina,
+  ],
   templateUrl: './produtor-form.html',
 })
 export class ProdutorForm {

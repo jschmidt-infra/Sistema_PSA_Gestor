@@ -1,15 +1,4 @@
-<div class="cabecalho-pagina">
-  <div>
-    <div class="migalhas">
-      <a routerLink="/propriedades">Propriedades</a> ›
-      @if (propriedade(); as p) {
-        <a [routerLink]="['/propriedades', p.id]">{{ p.nome }}</a> ›
-      }
-      <a [routerLink]="['/diagnosticos', id()]">Diagnóstico</a> ›
-    </div>
-    <h1>Cálculo do PSA e croqui</h1>
-  </div>
-</div>
+<app-cabecalho-pagina titulo="Cálculo do PSA e croqui" [caminho]="caminho()" />
 
 <app-mensagem-erro [falha]="falhaCarga()" />
 

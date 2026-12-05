@@ -24,6 +24,7 @@ import { UltimaCarga } from '../../shared/ultima-carga';
 import { AreaPipe, DataPipe, DecimalBrPipe, MoedaPipe } from '../../shared/pipes';
 import { Selo } from '../../shared/ui/selo';
 import { Carregando, Vazio } from '../../shared/ui/estados';
+import { CabecalhoPagina } from '../../shared/ui/cabecalho-pagina';
 
 type FiltroVencimento = Exclude<SituacaoVencimento, 'NAO_APLICAVEL'> | undefined;
 
@@ -50,6 +51,7 @@ interface Detalhe {
     Selo,
     Carregando,
     Vazio,
+    CabecalhoPagina,
   ],
   templateUrl: './meu-historico.html',
   styles: `

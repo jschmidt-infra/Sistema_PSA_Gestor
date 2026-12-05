@@ -1,12 +1,13 @@
-<div class="cabecalho-pagina">
-  <div>
-    <div class="migalhas"><a routerLink="/produtores">Produtores</a> ›</div>
-    <h1>{{ ehNovo() ? 'Novo produtor' : form.controls.nome.value || 'Produtor' }}</h1>
+<app-cabecalho-pagina
+  [titulo]="ehNovo() ? 'Novo produtor' : form.controls.nome.value || 'Produtor'"
+  [caminho]="[{ rotulo: 'Produtores', link: '/produtores' }]"
+>
+  <div descricao>
     @if (!ehNovo()) {
       <p>Código {{ id() }}</p>
     }
   </div>
-</div>
+</app-cabecalho-pagina>
 
 @if (mensagem()) {
   <div class="aviso sucesso" role="status">{{ mensagem() }}</div>

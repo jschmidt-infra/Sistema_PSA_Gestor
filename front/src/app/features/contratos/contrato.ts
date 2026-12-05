@@ -35,6 +35,7 @@ import { FalhaApoio } from '../../shared/falha-apoio';
 import { AreaPipe, DataPipe, InstantePipe, MoedaPipe } from '../../shared/pipes';
 import { Selo } from '../../shared/ui/selo';
 import { Carregando, Vazio } from '../../shared/ui/estados';
+import { CabecalhoPagina } from '../../shared/ui/cabecalho-pagina';
 
 const MSG09 =
   'O documento está ausente ou os dados mudaram. Revise e gere novamente antes de aprovar.';
@@ -66,6 +67,7 @@ interface Rascunho {
     Selo,
     Carregando,
     Vazio,
+    CabecalhoPagina,
   ],
   templateUrl: './contrato.html',
 })

@@ -1,9 +1,7 @@
-<div class="cabecalho-pagina">
-  <div>
-    <div class="migalhas"><a routerLink="/contratos">Contratos</a> ›</div>
-    <h1>{{ ehNovo() ? 'Novo contrato' : (contrato()?.numero ?? 'Contrato') }}</h1>
-  </div>
-</div>
+<app-cabecalho-pagina
+  [titulo]="ehNovo() ? 'Novo contrato' : (contrato()?.numero ?? 'Contrato')"
+  [caminho]="[{ rotulo: 'Contratos', link: '/contratos' }]"
+></app-cabecalho-pagina>
 
 <app-mensagem-erro [falha]="falhaApoio.falha()" />
 <app-mensagem-erro [falha]="falhaCarga()" />

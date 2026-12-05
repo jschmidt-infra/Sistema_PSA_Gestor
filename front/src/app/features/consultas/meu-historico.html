@@ -1,11 +1,10 @@
-<div class="cabecalho-pagina">
-  <div>
-    <h1>Meu histórico</h1>
+<app-cabecalho-pagina titulo="Meu histórico">
+  <div descricao>
     @if (nomeProdutor()) {
       <p>{{ nomeProdutor() }} · sua conta</p>
     }
   </div>
-</div>
+</app-cabecalho-pagina>
 
 @if (semVinculo()) {
   <div class="aviso alerta" role="alert">

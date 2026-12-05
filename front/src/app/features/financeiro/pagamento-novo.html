@@ -1,9 +1,7 @@
-<div class="cabecalho-pagina">
-  <div>
-    <div class="migalhas"><a routerLink="/financeiro/pagamentos">Pagamentos</a> ›</div>
-    <h1>Novo pagamento simulado</h1>
-  </div>
-</div>
+<app-cabecalho-pagina
+  titulo="Novo pagamento simulado"
+  [caminho]="[{ rotulo: 'Pagamentos', link: '/financeiro/pagamentos' }]"
+></app-cabecalho-pagina>
 
 <div class="aviso alerta" role="note">
   <strong>Este registro não executa transferência bancária.</strong> Ele documenta um repasse

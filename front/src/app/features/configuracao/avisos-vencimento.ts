@@ -6,6 +6,7 @@ import { MensagemErro } from '../../shared/ui/mensagem-erro';
 import { LIMITES } from './configuracao.modelos';
 import { ConfiguracaoService } from './configuracao.service';
 import { Carregando } from '../../shared/ui/estados';
+import { CabecalhoPagina } from '../../shared/ui/cabecalho-pagina';
 
 /**
  * TL05 / US06 — antecedência global dos avisos de vencimento (RN21). Altera só a
@@ -13,14 +14,12 @@ import { Carregando } from '../../shared/ui/estados';
  */
 @Component({
   selector: 'app-avisos-vencimento',
-  imports: [ReactiveFormsModule, MensagemErro, Carregando],
+  imports: [ReactiveFormsModule, MensagemErro, Carregando, CabecalhoPagina],
   template: `
-    <div class="cabecalho-pagina">
-      <div>
-        <div class="migalhas">Administração ›</div>
-        <h1>Avisos de vencimento</h1>
-      </div>
-    </div>
+    <app-cabecalho-pagina
+      titulo="Avisos de vencimento"
+      [caminho]="[{ rotulo: 'Administração' }]"
+    ></app-cabecalho-pagina>
 
     @if (mensagem()) {
       <div class="aviso sucesso" role="status">{{ mensagem() }}</div>

@@ -11,6 +11,7 @@ import { BloqueioLogin, UsuariosService } from './usuarios.service';
 import { UltimaCarga } from '../../shared/ultima-carga';
 import { Selo } from '../../shared/ui/selo';
 import { Carregando, Vazio } from '../../shared/ui/estados';
+import { CabecalhoPagina } from '../../shared/ui/cabecalho-pagina';
 
 type Modo = { tipo: 'lista' } | { tipo: 'novo' } | { tipo: 'editar'; usuario: Usuario };
 
@@ -20,7 +21,7 @@ type Modo = { tipo: 'lista' } | { tipo: 'novo' } | { tipo: 'editar'; usuario: Us
  */
 @Component({
   selector: 'app-usuarios',
-  imports: [ReactiveFormsModule, MensagemErro, Paginacao, Selo, Carregando, Vazio],
+  imports: [ReactiveFormsModule, MensagemErro, Paginacao, Selo, Carregando, Vazio, CabecalhoPagina],
   templateUrl: './usuarios.html',
 })
 export class Usuarios {

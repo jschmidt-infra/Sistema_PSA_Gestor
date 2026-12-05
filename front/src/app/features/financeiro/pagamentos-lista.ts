@@ -17,6 +17,7 @@ import { FalhaApoio } from '../../shared/falha-apoio';
 import { UltimaCarga } from '../../shared/ultima-carga';
 import { DataPipe, MoedaPipe } from '../../shared/pipes';
 import { Carregando, Vazio } from '../../shared/ui/estados';
+import { CabecalhoPagina } from '../../shared/ui/cabecalho-pagina';
 
 /** TL10 — histórico de pagamentos simulados, rastreáveis a contrato, produtor e projeto (RN10). */
 @Component({
@@ -30,16 +31,16 @@ import { Carregando, Vazio } from '../../shared/ui/estados';
     MoedaPipe,
     Carregando,
     Vazio,
+    CabecalhoPagina,
   ],
   template: `
-    <div class="cabecalho-pagina">
-      <div>
-        <div class="migalhas">Financeiro ›</div>
-        <h1>Pagamentos simulados</h1>
-        <p>Registros de repasse sem transferência bancária.</p>
-      </div>
+    <app-cabecalho-pagina
+      titulo="Pagamentos simulados"
+      [caminho]="[{ rotulo: 'Financeiro' }]"
+      descricao="Registros de repasse sem transferência bancária."
+    >
       <a routerLink="/financeiro/pagamentos/novo" class="botao">Novo pagamento</a>
-    </div>
+    </app-cabecalho-pagina>
 
     <form class="cartao" (ngSubmit)="aplicar()" novalidate>
       <div class="formulario">

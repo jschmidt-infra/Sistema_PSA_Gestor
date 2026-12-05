@@ -1,12 +1,11 @@
-<div class="cabecalho-pagina">
-  <div>
-    <h1>Usuários</h1>
-    <p>Contas de acesso ao PSA Gestor. Somente o administrador cria contas.</p>
-  </div>
+<app-cabecalho-pagina
+  titulo="Usuários"
+  descricao="Contas de acesso ao PSA Gestor. Somente o administrador cria contas."
+>
   @if (modo().tipo === 'lista') {
     <button type="button" class="botao" (click)="novo()">Nova conta</button>
   }
-</div>
+</app-cabecalho-pagina>
 
 @if (mensagem()) {
   <div class="aviso sucesso" role="status">{{ mensagem() }}</div>

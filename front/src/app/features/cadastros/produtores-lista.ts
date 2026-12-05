@@ -11,20 +11,20 @@ import { CadastrosService } from './cadastros.service';
 import { UltimaCarga } from '../../shared/ultima-carga';
 import { Selo } from '../../shared/ui/selo';
 import { Carregando, Vazio } from '../../shared/ui/estados';
+import { CabecalhoPagina } from '../../shared/ui/cabecalho-pagina';
 
 @Component({
   selector: 'app-produtores-lista',
-  imports: [RouterLink, MensagemErro, Paginacao, Selo, Carregando, Vazio],
+  imports: [RouterLink, MensagemErro, Paginacao, Selo, Carregando, Vazio, CabecalhoPagina],
   template: `
-    <div class="cabecalho-pagina">
-      <div>
-        <h1>Produtores</h1>
-        <p>Produtores rurais participantes do programa.</p>
-      </div>
+    <app-cabecalho-pagina
+      titulo="Produtores"
+      descricao="Produtores rurais participantes do programa."
+    >
       @if (podeCriar) {
         <a routerLink="/produtores/novo" class="botao">Novo produtor</a>
       }
-    </div>
+    </app-cabecalho-pagina>
 
     <app-mensagem-erro [falha]="falha()" />
     <div class="cartao">
