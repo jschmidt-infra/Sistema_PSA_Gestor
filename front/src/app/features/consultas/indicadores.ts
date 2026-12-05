@@ -11,6 +11,7 @@ import { UltimaCarga } from '../../shared/ultima-carga';
 import { AreaPipe, DataPipe, InstantePipe, MoedaPipe } from '../../shared/pipes';
 import { Carregando } from '../../shared/ui/estados';
 import { CabecalhoPagina } from '../../shared/ui/cabecalho-pagina';
+import { Indicador } from '../../shared/ui/indicador';
 
 /**
  * TL11 / US05 — indicadores consolidados. Produtores e área podem vir do cache com até
@@ -28,6 +29,7 @@ import { CabecalhoPagina } from '../../shared/ui/cabecalho-pagina';
     MoedaPipe,
     Carregando,
     CabecalhoPagina,
+    Indicador,
   ],
   template: `
     <app-cabecalho-pagina
@@ -61,14 +63,12 @@ import { CabecalhoPagina } from '../../shared/ui/cabecalho-pagina';
       <div class="cartao" [attr.aria-busy]="carregando()">
         <h2>Participação e área</h2>
         <div class="indicadores">
-          <div class="indicador">
-            <span class="rotulo">Produtores participantes</span>
-            <strong>{{ d.produtoresParticipantes }}</strong>
-          </div>
-          <div class="indicador">
-            <span class="rotulo">Área protegida contratada</span>
-            <strong>{{ d.areaProtegida | area }}</strong>
-          </div>
+          <app-indicador rotulo="Produtores participantes">{{
+            d.produtoresParticipantes
+          }}</app-indicador>
+          <app-indicador rotulo="Área protegida contratada">{{
+            d.areaProtegida | area
+          }}</app-indicador>
         </div>
         <p class="ajuda">
           Em {{ referenciaUsada() | data }}. Apurado em {{ d.apuradoEm | instante }}; pode refletir
@@ -80,16 +80,10 @@ import { CabecalhoPagina } from '../../shared/ui/cabecalho-pagina';
       <div class="cartao">
         <h2>Pagamentos</h2>
         <div class="indicadores">
-          <div class="indicador">
-            <span class="rotulo">Total pago</span>
-            <strong>{{ d.totalPago | moeda }}</strong>
-          </div>
-          <div class="indicador">
-            <span class="rotulo">Valor médio por pagamento</span>
-            <strong>{{
-              d.mediaPorPagamento === null ? 'Não disponível' : (d.mediaPorPagamento | moeda)
-            }}</strong>
-          </div>
+          <app-indicador rotulo="Total pago">{{ d.totalPago | moeda }}</app-indicador>
+          <app-indicador rotulo="Valor médio por pagamento">{{
+            d.mediaPorPagamento === null ? 'Não disponível' : (d.mediaPorPagamento | moeda)
+          }}</app-indicador>
         </div>
         <p class="ajuda">
           Consultado no banco em {{ d.financeiroApuradoEm | instante }}.
@@ -100,28 +94,6 @@ import { CabecalhoPagina } from '../../shared/ui/cabecalho-pagina';
       </div>
     } @else if (carregando()) {
       <app-carregando />
-    }
-  `,
-  styles: `
-    .indicadores {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
-      gap: 0.75rem;
-    }
-    .indicador {
-      display: flex;
-      flex-direction: column;
-      gap: 0.15rem;
-      padding: 0.75rem;
-      border: 1px solid var(--borda);
-      border-radius: var(--raio);
-    }
-    .indicador strong {
-      font-size: 1.5rem;
-    }
-    .rotulo {
-      font-size: 0.85rem;
-      color: var(--texto-suave);
     }
   `,
 })
