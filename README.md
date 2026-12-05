@@ -221,7 +221,7 @@ Os cookies de sessão estão configurados como seguros; o acesso autenticado dev
 
 A instalação fica em `/home/sysadmin/psagestor-local-20261203`, com a stack do Tunnel na subpasta `tunnel/`. Segredos ficam em arquivos privados, fora do repositório. O provisionamento inicial do administrador foi desativado após a criação da conta.
 
-Backups e testes de restauração continuam pendentes. A implantação atual em servidor local substitui o planejamento anterior de publicação na VPS Loophost com Nginx Proxy Manager para este ambiente.
+Os scripts de cópia cifrada, restauração e ensaio de restauração estão em `servidor/backup/` e foram validados numa cópia local da implantação (ver `servidor/README.md`). Falta ativar o agendamento diário e o bucket de cópias no servidor e registrar o primeiro ensaio lá. O ensaio de desempenho e seus resultados estão em `testes/desempenho/`. A implantação atual em servidor local substitui o planejamento anterior de publicação na VPS Loophost com Nginx Proxy Manager para este ambiente.
 
 ## 🧪 Desenvolvimento e testes
 
@@ -298,7 +298,8 @@ Os guias de cada módulo complementam esses documentos:
 - Questionário, pesos e metodologia oficiais; texto definitivo do contrato.
 - Esclarecer eventual fluxo de renovação: os alertas não renovam contratos automaticamente.
 - Validação final do domínio HTTPS, cookies e navegação pelo Cloudflare Tunnel.
-- Backup e restauração do ambiente implantado.
+- Ativar as cópias diárias no servidor (scripts prontos em `servidor/backup/`) e registrar o ensaio de restauração.
+- Repetir o ensaio de desempenho (`testes/desempenho/`) no servidor de produção.
 - Validação manual de usabilidade e aceitação com os quatro perfis.
 
 ### Implantação e verificações realizadas
@@ -318,7 +319,7 @@ Essas verificações de implantação não substituem uma nova execução integr
 
 1. Confirmar o hostname no Tunnel e validar o domínio HTTPS no navegador.
 2. Executar os testes manuais completos dos quatro perfis e atualizar as evidências.
-3. Configurar backups e comprovar a restauração dos dados e referências dos arquivos.
+3. Ativar as cópias diárias no servidor e registrar o ensaio de restauração nele; os scripts já foram validados localmente.
 4. Incorporar a metodologia e o modelo contratual oficiais quando definidos.
 
 ---
