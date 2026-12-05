@@ -182,10 +182,11 @@ export class ContratoPagina implements ComAlteracoesPendentes {
   }
 
   protected trocarCalculo(): void {
-    // O croqui precisa ter a mesma área do cálculo escolhido.
+    // Atualiza o cálculo escolhido antes de conferir o croqui: o croqui precisa ter a
+    // mesma área do cálculo novo, não do anterior.
+    this.marcarAlterado();
     const croqui = this.croquis().find((c) => c.id === this.form.croquiId);
     if (croqui && !this.croquiCompativel(croqui)) this.form.croquiId = null;
-    this.marcarAlterado();
   }
 
   protected erroVigencia(): string | null {
