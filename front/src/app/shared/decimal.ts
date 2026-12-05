@@ -140,4 +140,6 @@ export const REGRAS = {
   monetario: { inteiros: 13, casas: 2, minimo: '0.01' },
   /** Área em hectares: até 8 inteiros e 4 casas. */
   area: { inteiros: 8, casas: 4 },
+  /** Área total da propriedade: como a área, com mínimo de 0,0001 ha (DecimalMin da API). */
+  areaPositiva: { inteiros: 8, casas: 4, minimo: '0.0001' },
 } satisfies Record<string, RegraDecimal>;

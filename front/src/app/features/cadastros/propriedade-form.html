@@ -71,9 +71,9 @@
             inputmode="decimal"
             placeholder="10,5000"
           />
-          <span class="ajuda">Em hectares, até 4 casas decimais.</span>
+          <span class="ajuda">Em hectares, maior que zero, até 4 casas decimais.</span>
           @if (form.controls.areaTotal.touched && form.controls.areaTotal.invalid) {
-            <span class="erro-campo">Informe uma área válida, por exemplo 10,5.</span>
+            <span class="erro-campo">Informe uma área maior que zero, por exemplo 10,5.</span>
           }
         </div>
         <div class="campo">

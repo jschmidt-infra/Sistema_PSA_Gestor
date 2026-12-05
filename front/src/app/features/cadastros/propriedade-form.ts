@@ -63,7 +63,7 @@ export class PropriedadeForm {
     nome: ['', [Validators.required, Validators.maxLength(150)]],
     localidadeId: this.fb.control<number | null>(null, Validators.required),
     subBaciaId: this.fb.control<number | null>(null),
-    areaTotal: ['', [Validators.required, validadorDecimal(REGRAS.area)]],
+    areaTotal: ['', [Validators.required, validadorDecimal(REGRAS.areaPositiva)]],
     carSituacao: this.fb.control<CarSituacao>('NAO_POSSUI', Validators.required),
     carNumero: ['', Validators.maxLength(100)],
   });

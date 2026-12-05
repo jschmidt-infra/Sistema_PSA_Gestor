@@ -57,6 +57,9 @@ describe('decimal', () => {
     expect(decimalValido('-1', { inteiros: 2, casas: 0, negativo: true })).toBe(true);
     expect(decimalValido('100.0001', { inteiros: 3, casas: 4, maximo: '100' })).toBe(false);
     expect(decimalValido(null, REGRAS.area)).toBe(false);
+    expect(decimalValido('0', REGRAS.areaPositiva)).toBe(false);
+    expect(decimalValido('0.0000', REGRAS.areaPositiva)).toBe(false);
+    expect(decimalValido('0.0001', REGRAS.areaPositiva)).toBe(true);
   });
 
   it('valida campos digitados com vírgula e aceita vazio', () => {
