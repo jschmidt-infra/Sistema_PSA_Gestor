@@ -4,7 +4,7 @@ Arquivos públicos para reproduzir a implantação em Docker Compose. Não cont�
 
 ## Arquivos
 
-- `compose.yml`: API, frontend Nginx, MariaDB 13.0.2 e Redis 8.2.2-alpine.
+- `compose.yml`: API, frontend Nginx, MariaDB 13.0.2 e Redis 8.2.2-alpine, com rotação de logs de três arquivos de 10 MiB por contêiner.
 - `compose.tunnel.yml`: Cloudflare Tunnel exclusivo, conectado à rede da aplicação.
 - `api.Dockerfile` e `front.Dockerfile`: construção das imagens.
 - `nginx.conf`: frontend e encaminhamento de `/api/` ao backend.
