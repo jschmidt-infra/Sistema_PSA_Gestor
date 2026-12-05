@@ -36,6 +36,7 @@ import { FinanceiroService } from '../financeiro/financeiro.service';
 import { CompromissoAnual, Contrato, NOMES_STATUS_CONTRATO } from './contratos.modelos';
 import { avisoVencimento, exercicioInicial, vigenciaValida } from './contratos.regras';
 import { ContratosService } from './contratos.service';
+import { carregarTodas } from '../../core/api/paginacao';
 
 const MSG09 =
   'O documento está ausente ou os dados mudaram. Revise e gere novamente antes de aprovar.';
@@ -207,16 +208,20 @@ export class ContratoPagina implements ComAlteracoesPendentes {
       const prop = await firstValueFrom(this.cadastros.consultarPropriedade(diag.propriedadeId));
       const [produtor, croquis, lista] = await Promise.all([
         firstValueFrom(this.cadastros.consultarProdutor(prop.produtorId)),
-        firstValueFrom(this.calculos.listarCroquis(prop.id, 0, 100)),
-        firstValueFrom(this.calculos.listarDoDiagnostico(diag.id, 0, 100)),
+        firstValueFrom(
+          carregarTodas((page, size) => this.calculos.listarCroquis(prop.id, page, size)),
+        ),
+        firstValueFrom(
+          carregarTodas((page, size) => this.calculos.listarDoDiagnostico(diag.id, page, size)),
+        ),
       ]);
       this.contrato.set(contrato);
       this.calculo.set(calc);
       this.diagnostico.set(diag);
       this.propriedade.set(prop);
       this.produtor.set(produtor);
-      this.croquis.set(croquis.items);
-      this.calculosDisponiveis.set(lista.items);
+      this.croquis.set(croquis);
+      this.calculosDisponiveis.set(lista);
       this.preencher();
       if (this.ehGestor) await this.carregarFinanceiro(diag.projetoId);
     } catch (erro) {

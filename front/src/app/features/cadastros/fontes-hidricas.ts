@@ -23,6 +23,7 @@ import {
   TipoFonte,
 } from './cadastros.modelos';
 import { CadastrosService } from './cadastros.service';
+import { carregarTodas } from '../../core/api/paginacao';
 
 /**
  * UC02 — fontes hídricas da propriedade e seu estado de proteção.
@@ -72,8 +73,11 @@ export class FontesHidricas {
 
   private async carregar(id: number): Promise<void> {
     try {
-      const p = await firstValueFrom(this.service.listarFontes(id, 0, 100));
-      this.fontes.set(p.items);
+      this.fontes.set(
+        await firstValueFrom(
+          carregarTodas((page, size) => this.service.listarFontes(id, page, size)),
+        ),
+      );
     } catch (erro) {
       this.falha.set(interpretarErro(erro));
     }

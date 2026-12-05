@@ -24,6 +24,7 @@ import { CalculoPsa } from './calculo.modelos';
 import { Memoria, detalharMemoria, validarArea } from './calculo.regras';
 import { CalculoService } from './calculo.service';
 import { CroquisPropriedade } from './croquis-propriedade';
+import { carregarTodas } from '../../core/api/paginacao';
 
 /**
  * TL07 — cálculo do valor anual do PSA (RF05/UC05) e croqui (RF07/US02).
@@ -139,9 +140,11 @@ export class CalculoPsaPagina {
   }
 
   private async carregarCalculos(diagnosticoId: number, destacar?: number): Promise<void> {
-    const p = await firstValueFrom(this.service.listarDoDiagnostico(diagnosticoId, 0, 100));
-    this.calculos.set(p.items);
-    this.selecionado.set(p.items.find((c) => c.id === destacar) ?? p.items[0] ?? null);
+    const itens = await firstValueFrom(
+      carregarTodas((page, size) => this.service.listarDoDiagnostico(diagnosticoId, page, size)),
+    );
+    this.calculos.set(itens);
+    this.selecionado.set(itens.find((c) => c.id === destacar) ?? itens[0] ?? null);
   }
 
   protected selecionar(c: CalculoPsa): void {

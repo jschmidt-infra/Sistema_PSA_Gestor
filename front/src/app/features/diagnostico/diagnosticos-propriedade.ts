@@ -9,6 +9,7 @@ import { MensagemErro } from '../../shared/ui/mensagem-erro';
 import { CadastrosService } from '../cadastros/cadastros.service';
 import { Diagnostico, NOMES_STATUS } from './diagnostico.modelos';
 import { DiagnosticoService } from './diagnostico.service';
+import { carregarTodas } from '../../core/api/paginacao';
 
 /** Diagnósticos da propriedade (UC03): histórico e início de nova avaliação pelo técnico. */
 @Component({
@@ -160,9 +161,11 @@ export class DiagnosticosPropriedade {
 
   private async carregar(id: number): Promise<void> {
     try {
-      const p = await firstValueFrom(this.service.listar(id, 0, 100));
+      const itens = await firstValueFrom(
+        carregarTodas((page, size) => this.service.listar(id, page, size)),
+      );
       // Mais recentes primeiro.
-      this.diagnosticos.set([...p.items].sort((a, b) => b.id - a.id));
+      this.diagnosticos.set(itens.sort((a, b) => b.id - a.id));
     } catch (erro) {
       this.diagnosticos.set([]);
       this.falha.set(interpretarErro(erro));

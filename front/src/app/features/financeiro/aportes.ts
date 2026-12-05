@@ -38,6 +38,7 @@ import {
 import { valorMonetarioValido } from './financeiro.regras';
 import { FinanceiroService } from './financeiro.service';
 import { ResumoSaldo } from './resumo-saldo';
+import { carregarTodas } from '../../core/api/paginacao';
 
 interface FormAporte {
   tipo: TipoAporte | null;
@@ -134,15 +135,14 @@ export class Aportes implements ComAlteracoesPendentes {
     if (id === null) return;
     this.falha.set(null);
     try {
-      const [pagina, saldo, primeiros] = await Promise.all([
+      const [pagina, saldo, todos] = await Promise.all([
         firstValueFrom(this.service.listarAportes(id, page, this.tamanho)),
         firstValueFrom(this.service.saldo(id)),
-        // Até 100 lançamentos bastam para saber se o saldo inicial já existe; a API recusa duplicidade.
-        firstValueFrom(this.service.listarAportes(id, 0, 100)),
+        firstValueFrom(carregarTodas((pg, size) => this.service.listarAportes(id, pg, size))),
       ]);
       this.pagina.set(pagina);
       this.saldo.set(saldo);
-      this.temSaldoInicial.set(primeiros.items.some((a) => a.tipo === 'SALDO_INICIAL'));
+      this.temSaldoInicial.set(todos.some((a) => a.tipo === 'SALDO_INICIAL'));
     } catch (erro) {
       this.falha.set(interpretarErro(erro));
     }

@@ -13,6 +13,7 @@ import { ContratoResumo } from '../contratos/contratos.modelos';
 import { ContratosService } from '../contratos/contratos.service';
 import { FiltrosPagamento, Pagamento } from './financeiro.modelos';
 import { FinanceiroService } from './financeiro.service';
+import { carregarTodas } from '../../core/api/paginacao';
 
 /** TL10 — histórico de pagamentos simulados, rastreáveis a contrato, produtor e projeto (RN10). */
 @Component({
@@ -141,15 +142,13 @@ export class PagamentosLista {
     initialValue: [],
   });
   protected readonly aprovados = toSignal(
-    this.contratos.listar({ status: 'APROVADO' }, 0, 100).pipe(
-      map((p) => p.items),
+    carregarTodas((page, size) => this.contratos.listar({ status: 'APROVADO' }, page, size)).pipe(
       catchError(() => of([] as ContratoResumo[])),
     ),
     { initialValue: [] as ContratoResumo[] },
   );
   private readonly produtores = toSignal(
-    this.cadastros.listarProdutores(0, 100).pipe(
-      map((p) => p.items),
+    carregarTodas((page, size) => this.cadastros.listarProdutores(page, size)).pipe(
       catchError(() => of([])),
     ),
     { initialValue: [] },

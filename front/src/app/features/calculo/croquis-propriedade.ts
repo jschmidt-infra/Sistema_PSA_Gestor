@@ -21,6 +21,7 @@ import { MensagemErro } from '../../shared/ui/mensagem-erro';
 import { ARQUIVO_CROQUI, Croqui } from './calculo.modelos';
 import { compararDecimais, formatarTamanho, validarArea, validarArquivo } from './calculo.regras';
 import { CalculoService } from './calculo.service';
+import { carregarTodas } from '../../core/api/paginacao';
 
 const MENSAGENS_ARQUIVO = {
   tipo: 'Envie um arquivo PDF, PNG ou JPEG.',
@@ -213,8 +214,11 @@ export class CroquisPropriedade {
 
   private async carregar(id: number): Promise<void> {
     try {
-      const p = await firstValueFrom(this.service.listarCroquis(id, 0, 100));
-      this.croquis.set(p.items);
+      this.croquis.set(
+        await firstValueFrom(
+          carregarTodas((page, size) => this.service.listarCroquis(id, page, size)),
+        ),
+      );
     } catch (erro) {
       this.croquis.set([]);
       this.falha.set(interpretarErro(erro));

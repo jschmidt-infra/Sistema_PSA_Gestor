@@ -19,6 +19,7 @@ import {
 } from './contratos.modelos';
 import { avisoVencimento } from './contratos.regras';
 import { ContratosService } from './contratos.service';
+import { carregarTodas } from '../../core/api/paginacao';
 
 /**
  * TL08 / US06 — contratos com filtros de projeto, situação e vencimento. O aviso vem
@@ -171,8 +172,7 @@ export class ContratosLista {
     initialValue: [],
   });
   private readonly produtores = toSignal(
-    this.cadastros.listarProdutores(0, 100).pipe(
-      map((p) => p.items),
+    carregarTodas((page, size) => this.cadastros.listarProdutores(page, size)).pipe(
       catchError(() => of([])),
     ),
     { initialValue: [] },

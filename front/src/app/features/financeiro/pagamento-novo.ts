@@ -39,6 +39,7 @@ import {
   valorMonetarioValido,
 } from './financeiro.regras';
 import { FinanceiroService } from './financeiro.service';
+import { carregarTodas } from '../../core/api/paginacao';
 
 const MSG12 =
   'Esta chave já foi usada com outros dados ou usuário. Consulte o registro antes de prosseguir.';
@@ -83,8 +84,7 @@ export class PagamentoNovo implements ComAlteracoesPendentes {
   });
   /** Contratos aprovados para escolha quando a tela não vem de um contrato. */
   protected readonly aprovados = toSignal(
-    this.contratos.listar({ status: 'APROVADO' }, 0, 100).pipe(
-      map((p) => p.items),
+    carregarTodas((page, size) => this.contratos.listar({ status: 'APROVADO' }, page, size)).pipe(
       catchError(() => of([] as ContratoResumo[])),
     ),
     { initialValue: [] as ContratoResumo[] },
@@ -192,12 +192,9 @@ export class PagamentoNovo implements ComAlteracoesPendentes {
   }
 
   private async carregarPagos(contratoId: number): Promise<void> {
-    const todos: Pagamento[] = [];
-    for (let page = 0; ; page++) {
-      const p = await firstValueFrom(this.service.listarPagamentos({ contratoId }, page, 100));
-      todos.push(...p.items);
-      if ((page + 1) * 100 >= p.totalItems) break;
-    }
+    const todos = await firstValueFrom(
+      carregarTodas((page, size) => this.service.listarPagamentos({ contratoId }, page, size)),
+    );
     this.pagos.set(todos.filter((p) => p.compromissoId === this.compromisso()?.id));
   }
 

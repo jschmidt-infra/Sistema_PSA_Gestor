@@ -1,7 +1,8 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable, expand, map, reduce, EMPTY, shareReplay } from 'rxjs';
+import { Observable, shareReplay } from 'rxjs';
 import { Criado, Pagina } from '../../core/api/modelos';
+import { carregarTodas } from '../../core/api/paginacao';
 import {
   FonteEntrada,
   FonteHidrica,
@@ -126,16 +127,10 @@ export class CadastrosService {
     return (this.projetos$ ??= this.todas<Projeto>('projetos'));
   }
 
-  /** Percorre as páginas (máximo de 100 itens cada) até obter toda a coleção. */
+  /** Coleção completa, compartilhada enquanto a sessão durar. */
   private todas<T>(rota: string): Observable<T[]> {
-    const size = 100;
-    const pagina = (page: number) =>
-      this.http.get<Pagina<T>>(`${this.api}/${rota}`, { params: { page, size } });
-    return pagina(0).pipe(
-      expand((p) => ((p.page + 1) * size < p.totalItems ? pagina(p.page + 1) : EMPTY)),
-      map((p) => p.items),
-      reduce((todos, itens) => todos.concat(itens), [] as T[]),
-      shareReplay({ bufferSize: 1, refCount: false }),
-    );
+    return carregarTodas((page, size) =>
+      this.http.get<Pagina<T>>(`${this.api}/${rota}`, { params: { page, size } }),
+    ).pipe(shareReplay({ bufferSize: 1, refCount: false }));
   }
 }

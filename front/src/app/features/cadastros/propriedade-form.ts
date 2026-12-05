@@ -2,7 +2,7 @@ import { Component, computed, effect, inject, input, signal, untracked } from '@
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { catchError, firstValueFrom, map, of } from 'rxjs';
+import { catchError, firstValueFrom, of } from 'rxjs';
 import { FalhaExibivel, interpretarErro } from '../../core/api/erros';
 import { normalizarDecimal, vazioParaNulo } from '../../shared/formatos';
 import { idOpcional } from '../../shared/rotas';
@@ -10,6 +10,7 @@ import { Mascara, carValido } from '../../shared/mascaras';
 import { MensagemErro } from '../../shared/ui/mensagem-erro';
 import { CarSituacao, NOMES_CAR, PropriedadeEntrada } from './cadastros.modelos';
 import { CadastrosService } from './cadastros.service';
+import { carregarTodas } from '../../core/api/paginacao';
 
 /** Área em hectares: até 8 dígitos inteiros e 4 decimais, aceitando vírgula. */
 const AREA = /^\d{1,8}([.,]\d{1,4})?$/;
@@ -43,8 +44,7 @@ export class PropriedadeForm {
   });
   // Lista de apoio para escolher o produtor: primeiros 100 registros.
   protected readonly produtores = toSignal(
-    this.service.listarProdutores(0, 100).pipe(
-      map((p) => p.items),
+    carregarTodas((page, size) => this.service.listarProdutores(page, size)).pipe(
       catchError(() => of([])),
     ),
     { initialValue: [] },

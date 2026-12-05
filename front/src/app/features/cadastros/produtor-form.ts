@@ -10,6 +10,7 @@ import { Mascara, telefoneValido } from '../../shared/mascaras';
 import { MensagemErro } from '../../shared/ui/mensagem-erro';
 import { Propriedade } from './cadastros.modelos';
 import { CadastrosService } from './cadastros.service';
+import { carregarTodas } from '../../core/api/paginacao';
 
 /** CPF/CNPJ com ou sem máscara; a máscara é removida antes do envio. */
 const DOCUMENTO = /^(\d{11}|\d{14}|\d{3}\.\d{3}\.\d{3}-\d{2}|\d{2}\.\d{3}\.\d{3}\/\d{4}-\d{2})$/;
@@ -66,7 +67,9 @@ export class ProdutorForm {
     try {
       const [produtor, props] = await Promise.all([
         firstValueFrom(this.service.consultarProdutor(id)),
-        firstValueFrom(this.service.listarPropriedades(0, 100, id)),
+        firstValueFrom(
+          carregarTodas((page, size) => this.service.listarPropriedades(page, size, id)),
+        ),
       ]);
       this.form.reset({
         nome: produtor.nome,
@@ -75,7 +78,7 @@ export class ProdutorForm {
         telefone: produtor.telefone ?? '',
         email: produtor.email ?? '',
       });
-      this.propriedades.set(props.items);
+      this.propriedades.set(props);
     } catch (erro) {
       this.falha.set(interpretarErro(erro));
     } finally {

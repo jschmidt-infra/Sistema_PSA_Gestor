@@ -11,6 +11,7 @@ import { ContratosService } from '../contratos/contratos.service';
 import { FiltrosConsulta, RelatorioAplicacao } from './consultas.modelos';
 import { ConsultasService } from './consultas.service';
 import { FiltrosConsultaForm } from './filtros-consulta';
+import { carregarTodas } from '../../core/api/paginacao';
 
 /**
  * TL11 / US04 — relatório de aplicação dos recursos por período, projeto ou sub-bacia.
@@ -127,15 +128,14 @@ export class Relatorio {
     initialValue: [],
   });
   private readonly produtores = toSignal(
-    this.cadastros.listarProdutores(0, 100).pipe(
-      map((p) => p.items),
+    carregarTodas((page, size) => this.cadastros.listarProdutores(page, size)).pipe(
       catchError(() => of([])),
     ),
     { initialValue: [] },
   );
   private readonly numeros = toSignal(
-    this.contratos.listar({ status: 'APROVADO' }, 0, 100).pipe(
-      map((p) => new Map(p.items.map((c) => [c.id, c.numero]))),
+    carregarTodas((page, size) => this.contratos.listar({ status: 'APROVADO' }, page, size)).pipe(
+      map((itens) => new Map(itens.map((c) => [c.id, c.numero]))),
       catchError(() => of(new Map<number, string>())),
     ),
     { initialValue: new Map<number, string>() },

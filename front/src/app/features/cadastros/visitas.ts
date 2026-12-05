@@ -6,6 +6,7 @@ import { formatarData, hoje } from '../../shared/formatos';
 import { MensagemErro } from '../../shared/ui/mensagem-erro';
 import { Visita } from './cadastros.modelos';
 import { CadastrosService } from './cadastros.service';
+import { carregarTodas } from '../../core/api/paginacao';
 
 /** RF17 / US08 — visitas técnicas de acompanhamento da propriedade. */
 @Component({
@@ -122,9 +123,11 @@ export class Visitas {
 
   private async carregar(id: number): Promise<void> {
     try {
-      const p = await firstValueFrom(this.service.listarVisitas(id, 0, 100));
+      const itens = await firstValueFrom(
+        carregarTodas((page, size) => this.service.listarVisitas(id, page, size)),
+      );
       // Mais recentes primeiro.
-      this.visitas.set([...p.items].sort((a, b) => b.dataVisita.localeCompare(a.dataVisita)));
+      this.visitas.set(itens.sort((a, b) => b.dataVisita.localeCompare(a.dataVisita)));
     } catch (erro) {
       this.falha.set(interpretarErro(erro));
     }
