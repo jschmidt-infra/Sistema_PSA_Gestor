@@ -2,7 +2,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { catchError, firstValueFrom, map, of } from 'rxjs';
+import { firstValueFrom, map } from 'rxjs';
 import { FalhaExibivel, interpretarErro } from '../../core/api/erros';
 import { Pagina } from '../../core/api/modelos';
 import { formatarData, formatarMoeda } from '../../shared/formatos';
@@ -14,6 +14,7 @@ import { ContratosService } from '../contratos/contratos.service';
 import { FiltrosPagamento, Pagamento } from './financeiro.modelos';
 import { FinanceiroService } from './financeiro.service';
 import { carregarTodas } from '../../core/api/paginacao';
+import { FalhaApoio } from '../../shared/falha-apoio';
 
 /** TL10 — histórico de pagamentos simulados, rastreáveis a contrato, produtor e projeto (RN10). */
 @Component({
@@ -71,6 +72,7 @@ import { carregarTodas } from '../../core/api/paginacao';
       </div>
     </form>
 
+    <app-mensagem-erro [falha]="falhaApoio.falha()" />
     <app-mensagem-erro [falha]="falha()" />
     <div class="cartao">
       @if (pagina(); as p) {
@@ -138,18 +140,22 @@ export class PagamentosLista {
   protected readonly pagina = signal<Pagina<Pagamento> | null>(null);
   protected readonly falha = signal<FalhaExibivel | null>(null);
 
-  protected readonly projetos = toSignal(this.cadastros.projetos().pipe(catchError(() => of([]))), {
-    initialValue: [],
-  });
+  protected readonly falhaApoio = new FalhaApoio();
+  protected readonly projetos = toSignal(
+    this.cadastros.projetos().pipe(this.falhaApoio.tratar([])),
+    {
+      initialValue: [],
+    },
+  );
   protected readonly aprovados = toSignal(
     carregarTodas((page, size) => this.contratos.listar({ status: 'APROVADO' }, page, size)).pipe(
-      catchError(() => of([] as ContratoResumo[])),
+      this.falhaApoio.tratar([] as ContratoResumo[]),
     ),
     { initialValue: [] as ContratoResumo[] },
   );
   private readonly produtores = toSignal(
     carregarTodas((page, size) => this.cadastros.listarProdutores(page, size)).pipe(
-      catchError(() => of([])),
+      this.falhaApoio.tratar([]),
     ),
     { initialValue: [] },
   );

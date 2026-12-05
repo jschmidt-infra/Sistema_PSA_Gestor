@@ -12,6 +12,7 @@
   </div>
 </div>
 
+<app-mensagem-erro [falha]="falhaApoio.falha()" />
 <app-mensagem-erro [falha]="falhaCarga()" />
 
 @if (diagnostico(); as d) {

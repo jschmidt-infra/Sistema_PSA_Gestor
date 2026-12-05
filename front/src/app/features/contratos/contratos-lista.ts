@@ -2,7 +2,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { catchError, firstValueFrom, map, of } from 'rxjs';
+import { firstValueFrom, map } from 'rxjs';
 import { FalhaExibivel, interpretarErro } from '../../core/api/erros';
 import { Pagina } from '../../core/api/modelos';
 import { AuthService } from '../../core/auth/auth.service';
@@ -20,6 +20,7 @@ import {
 import { avisoVencimento } from './contratos.regras';
 import { ContratosService } from './contratos.service';
 import { carregarTodas } from '../../core/api/paginacao';
+import { FalhaApoio } from '../../shared/falha-apoio';
 
 /**
  * TL08 / US06 — contratos com filtros de projeto, situação e vencimento. O aviso vem
@@ -83,6 +84,7 @@ import { carregarTodas } from '../../core/api/paginacao';
       </div>
     </form>
 
+    <app-mensagem-erro [falha]="falhaApoio.falha()" />
     <app-mensagem-erro [falha]="falha()" />
     <div class="cartao">
       @if (pagina(); as p) {
@@ -168,12 +170,16 @@ export class ContratosLista {
   protected readonly pagina = signal<Pagina<ContratoResumo> | null>(null);
   protected readonly falha = signal<FalhaExibivel | null>(null);
 
-  protected readonly projetos = toSignal(this.cadastros.projetos().pipe(catchError(() => of([]))), {
-    initialValue: [],
-  });
+  protected readonly falhaApoio = new FalhaApoio();
+  protected readonly projetos = toSignal(
+    this.cadastros.projetos().pipe(this.falhaApoio.tratar([])),
+    {
+      initialValue: [],
+    },
+  );
   private readonly produtores = toSignal(
     carregarTodas((page, size) => this.cadastros.listarProdutores(page, size)).pipe(
-      catchError(() => of([])),
+      this.falhaApoio.tratar([]),
     ),
     { initialValue: [] },
   );

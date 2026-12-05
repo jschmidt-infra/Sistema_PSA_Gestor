@@ -12,7 +12,7 @@ import {
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { catchError, firstValueFrom, of } from 'rxjs';
+import { firstValueFrom } from 'rxjs';
 import { FalhaExibivel, interpretarErro } from '../../core/api/erros';
 import { AuthService } from '../../core/auth/auth.service';
 import { ComAlteracoesPendentes, avisarAoFecharAba } from '../../shared/alteracoes-pendentes';
@@ -33,6 +33,7 @@ import {
   progresso,
 } from './diagnostico.regras';
 import { DiagnosticoService } from './diagnostico.service';
+import { FalhaApoio } from '../../shared/falha-apoio';
 
 const MSG06 =
   'Não foi possível apurar. Solicite a configuração válida da metodologia e dos pesos ao administrador.';
@@ -119,9 +120,13 @@ export class Diagnostico implements ComAlteracoesPendentes {
   protected readonly formatarInstante = formatarInstante;
   protected readonly ehTecnico = inject(AuthService).temPerfil('TECNICO');
 
-  protected readonly projetos = toSignal(this.cadastros.projetos().pipe(catchError(() => of([]))), {
-    initialValue: [],
-  });
+  protected readonly falhaApoio = new FalhaApoio();
+  protected readonly projetos = toSignal(
+    this.cadastros.projetos().pipe(this.falhaApoio.tratar([])),
+    {
+      initialValue: [],
+    },
+  );
 
   protected readonly diagnostico = signal<DiagnosticoDados | null>(null);
   protected readonly propriedade = signal<Propriedade | null>(null);

@@ -12,7 +12,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { catchError, firstValueFrom, map, of } from 'rxjs';
+import { firstValueFrom, map } from 'rxjs';
 import { FalhaExibivel, interpretarErro } from '../../core/api/erros';
 import { ComAlteracoesPendentes, avisarAoFecharAba } from '../../shared/alteracoes-pendentes';
 import {
@@ -40,6 +40,7 @@ import {
 } from './financeiro.regras';
 import { FinanceiroService } from './financeiro.service';
 import { carregarTodas } from '../../core/api/paginacao';
+import { FalhaApoio } from '../../shared/falha-apoio';
 
 const MSG12 =
   'Esta chave já foi usada com outros dados ou usuário. Consulte o registro antes de prosseguir.';
@@ -79,13 +80,17 @@ export class PagamentoNovo implements ComAlteracoesPendentes {
   protected readonly formatarInstante = formatarInstante;
   protected readonly hoje = hoje();
 
-  protected readonly projetos = toSignal(this.cadastros.projetos().pipe(catchError(() => of([]))), {
-    initialValue: [],
-  });
+  protected readonly falhaApoio = new FalhaApoio();
+  protected readonly projetos = toSignal(
+    this.cadastros.projetos().pipe(this.falhaApoio.tratar([])),
+    {
+      initialValue: [],
+    },
+  );
   /** Contratos aprovados para escolha quando a tela não vem de um contrato. */
   protected readonly aprovados = toSignal(
     carregarTodas((page, size) => this.contratos.listar({ status: 'APROVADO' }, page, size)).pipe(
-      catchError(() => of([] as ContratoResumo[])),
+      this.falhaApoio.tratar([] as ContratoResumo[]),
     ),
     { initialValue: [] as ContratoResumo[] },
   );

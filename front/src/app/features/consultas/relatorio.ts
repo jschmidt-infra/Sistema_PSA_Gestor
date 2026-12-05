@@ -1,7 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-import { catchError, firstValueFrom, map, of } from 'rxjs';
+import { firstValueFrom, map } from 'rxjs';
 import { FalhaExibivel, interpretarErro } from '../../core/api/erros';
 import { formatarData, formatarMoeda } from '../../shared/formatos';
 import { MensagemErro } from '../../shared/ui/mensagem-erro';
@@ -12,6 +12,7 @@ import { FiltrosConsulta, RelatorioAplicacao } from './consultas.modelos';
 import { ConsultasService } from './consultas.service';
 import { FiltrosConsultaForm } from './filtros-consulta';
 import { carregarTodas } from '../../core/api/paginacao';
+import { FalhaApoio } from '../../shared/falha-apoio';
 
 /**
  * TL11 / US04 — relatório de aplicação dos recursos por período, projeto ou sub-bacia.
@@ -31,6 +32,7 @@ import { carregarTodas } from '../../core/api/paginacao';
 
     <app-filtros-consulta (aplicar)="aplicar($event)" />
 
+    <app-mensagem-erro [falha]="falhaApoio.falha()" />
     <app-mensagem-erro [falha]="falha()" />
     <div class="cartao" [attr.aria-busy]="carregando()">
       @if (relatorio(); as r) {
@@ -124,19 +126,20 @@ export class Relatorio {
   protected readonly carregando = signal(false);
   protected readonly falha = signal<FalhaExibivel | null>(null);
 
-  private readonly projetos = toSignal(this.cadastros.projetos().pipe(catchError(() => of([]))), {
+  protected readonly falhaApoio = new FalhaApoio();
+  private readonly projetos = toSignal(this.cadastros.projetos().pipe(this.falhaApoio.tratar([])), {
     initialValue: [],
   });
   private readonly produtores = toSignal(
     carregarTodas((page, size) => this.cadastros.listarProdutores(page, size)).pipe(
-      catchError(() => of([])),
+      this.falhaApoio.tratar([]),
     ),
     { initialValue: [] },
   );
   private readonly numeros = toSignal(
     carregarTodas((page, size) => this.contratos.listar({ status: 'APROVADO' }, page, size)).pipe(
       map((itens) => new Map(itens.map((c) => [c.id, c.numero]))),
-      catchError(() => of(new Map<number, string>())),
+      this.falhaApoio.tratar(new Map<number, string>()),
     ),
     { initialValue: new Map<number, string>() },
   );

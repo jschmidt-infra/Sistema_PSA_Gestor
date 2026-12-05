@@ -2,7 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { catchError, firstValueFrom, of } from 'rxjs';
+import { firstValueFrom } from 'rxjs';
 import { FalhaExibivel, interpretarErro } from '../../core/api/erros';
 import { formatarInstante } from '../../shared/formatos';
 import { MensagemErro } from '../../shared/ui/mensagem-erro';
@@ -10,6 +10,7 @@ import { CadastrosService } from '../cadastros/cadastros.service';
 import { SaldoFinanceiro } from './financeiro.modelos';
 import { FinanceiroService } from './financeiro.service';
 import { ResumoSaldo } from './resumo-saldo';
+import { FalhaApoio } from '../../shared/falha-apoio';
 
 const MSG14 =
   'O serviço está indisponível. Os valores não foram atualizados; tente consultar novamente.';
@@ -55,6 +56,7 @@ const MSG14 =
       </div>
     </div>
 
+    <app-mensagem-erro [falha]="falhaApoio.falha()" />
     <app-mensagem-erro [falha]="falha()" />
     <div class="cartao" [attr.aria-busy]="carregando()">
       @if (saldo(); as s) {
@@ -75,9 +77,13 @@ export class Saldo {
   private readonly cadastros = inject(CadastrosService);
 
   protected readonly formatarInstante = formatarInstante;
-  protected readonly projetos = toSignal(this.cadastros.projetos().pipe(catchError(() => of([]))), {
-    initialValue: [],
-  });
+  protected readonly falhaApoio = new FalhaApoio();
+  protected readonly projetos = toSignal(
+    this.cadastros.projetos().pipe(this.falhaApoio.tratar([])),
+    {
+      initialValue: [],
+    },
+  );
   protected readonly projetoId = signal<number | undefined>(undefined);
   protected readonly saldo = signal<SaldoFinanceiro | null>(null);
   protected readonly carregando = signal(false);

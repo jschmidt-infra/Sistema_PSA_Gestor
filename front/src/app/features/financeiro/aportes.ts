@@ -10,7 +10,7 @@ import {
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { catchError, firstValueFrom, of } from 'rxjs';
+import { firstValueFrom } from 'rxjs';
 import { FalhaExibivel, interpretarErro } from '../../core/api/erros';
 import { Pagina } from '../../core/api/modelos';
 import {
@@ -39,6 +39,7 @@ import { valorMonetarioValido } from './financeiro.regras';
 import { FinanceiroService } from './financeiro.service';
 import { ResumoSaldo } from './resumo-saldo';
 import { carregarTodas } from '../../core/api/paginacao';
+import { FalhaApoio } from '../../shared/falha-apoio';
 
 interface FormAporte {
   tipo: TipoAporte | null;
@@ -69,7 +70,10 @@ export class Aportes implements ComAlteracoesPendentes {
   protected readonly hoje = hoje();
   protected readonly tamanho = 20;
 
-  protected readonly projetos = toSignal(this.cadastros.projetos().pipe(catchError(() => of([]))));
+  protected readonly falhaApoio = new FalhaApoio();
+  protected readonly projetos = toSignal(
+    this.cadastros.projetos().pipe(this.falhaApoio.tratar([])),
+  );
   protected readonly projetoId = signal<number | null>(null);
   protected readonly projeto = computed(
     () => this.projetos()?.find((p) => p.id === this.projetoId()) ?? null,

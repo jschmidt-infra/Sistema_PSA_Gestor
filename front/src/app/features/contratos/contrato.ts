@@ -11,7 +11,7 @@ import {
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { catchError, firstValueFrom, of } from 'rxjs';
+import { firstValueFrom } from 'rxjs';
 import { FalhaExibivel, interpretarErro } from '../../core/api/erros';
 import { AuthService } from '../../core/auth/auth.service';
 import { ComAlteracoesPendentes, avisarAoFecharAba } from '../../shared/alteracoes-pendentes';
@@ -37,6 +37,7 @@ import { CompromissoAnual, Contrato, NOMES_STATUS_CONTRATO } from './contratos.m
 import { avisoVencimento, exercicioInicial, vigenciaValida } from './contratos.regras';
 import { ContratosService } from './contratos.service';
 import { carregarTodas } from '../../core/api/paginacao';
+import { FalhaApoio } from '../../shared/falha-apoio';
 
 const MSG09 =
   'O documento está ausente ou os dados mudaram. Revise e gere novamente antes de aprovar.';
@@ -81,9 +82,13 @@ export class ContratoPagina implements ComAlteracoesPendentes {
   protected readonly formatarInstante = formatarInstante;
   protected readonly hoje = hoje();
 
-  protected readonly projetos = toSignal(this.cadastros.projetos().pipe(catchError(() => of([]))), {
-    initialValue: [],
-  });
+  protected readonly falhaApoio = new FalhaApoio();
+  protected readonly projetos = toSignal(
+    this.cadastros.projetos().pipe(this.falhaApoio.tratar([])),
+    {
+      initialValue: [],
+    },
+  );
 
   protected readonly contrato = signal<Contrato | null>(null);
   protected readonly calculo = signal<CalculoPsa | null>(null);

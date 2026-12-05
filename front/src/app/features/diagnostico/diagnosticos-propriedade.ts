@@ -2,7 +2,7 @@ import { Component, computed, effect, inject, input, signal, untracked } from '@
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { catchError, firstValueFrom, of } from 'rxjs';
+import { firstValueFrom } from 'rxjs';
 import { FalhaExibivel, interpretarErro } from '../../core/api/erros';
 import { formatarData, hoje } from '../../shared/formatos';
 import { MensagemErro } from '../../shared/ui/mensagem-erro';
@@ -10,6 +10,7 @@ import { CadastrosService } from '../cadastros/cadastros.service';
 import { Diagnostico, NOMES_STATUS } from './diagnostico.modelos';
 import { DiagnosticoService } from './diagnostico.service';
 import { carregarTodas } from '../../core/api/paginacao';
+import { FalhaApoio } from '../../shared/falha-apoio';
 
 /** Diagnósticos da propriedade (UC03): histórico e início de nova avaliação pelo técnico. */
 @Component({
@@ -25,6 +26,7 @@ import { carregarTodas } from '../../core/api/paginacao';
           </button>
         }
       </div>
+      <app-mensagem-erro [falha]="falhaApoio.falha()" />
       <app-mensagem-erro [falha]="falha()" />
 
       @if (iniciando()) {
@@ -128,9 +130,13 @@ export class DiagnosticosPropriedade {
   protected readonly nomesStatus = NOMES_STATUS;
   protected readonly hoje = hoje();
 
-  protected readonly projetos = toSignal(this.cadastros.projetos().pipe(catchError(() => of([]))), {
-    initialValue: [],
-  });
+  protected readonly falhaApoio = new FalhaApoio();
+  protected readonly projetos = toSignal(
+    this.cadastros.projetos().pipe(this.falhaApoio.tratar([])),
+    {
+      initialValue: [],
+    },
+  );
   protected readonly diagnosticos = signal<Diagnostico[] | null>(null);
   protected readonly falha = signal<FalhaExibivel | null>(null);
   protected readonly iniciando = signal(false);

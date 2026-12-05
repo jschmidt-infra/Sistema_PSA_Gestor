@@ -1,7 +1,7 @@
 import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
-import { catchError, firstValueFrom, of } from 'rxjs';
+import { firstValueFrom } from 'rxjs';
 import { FalhaExibivel, interpretarErro } from '../../core/api/erros';
 import { AuthService } from '../../core/auth/auth.service';
 import { formatarArea, formatarInstante } from '../../shared/formatos';
@@ -13,6 +13,7 @@ import { FontesHidricas } from './fontes-hidricas';
 import { Visitas } from './visitas';
 import { CroquisPropriedade } from '../calculo/croquis-propriedade';
 import { DiagnosticosPropriedade } from '../diagnostico/diagnosticos-propriedade';
+import { FalhaApoio } from '../../shared/falha-apoio';
 
 /** Visão da propriedade: dados cadastrais, fontes hídricas, diagnósticos e visitas técnicas. */
 @Component({
@@ -46,6 +47,7 @@ import { DiagnosticosPropriedade } from '../diagnostico/diagnosticos-propriedade
     @if (mensagem()) {
       <div class="aviso sucesso" role="status">{{ mensagem() }}</div>
     }
+    <app-mensagem-erro [falha]="falhaApoio.falha()" />
     <app-mensagem-erro [falha]="falha()" />
 
     @if (propriedade(); as p) {
@@ -125,13 +127,14 @@ export class PropriedadeDetalhe {
   protected readonly falha = signal<FalhaExibivel | null>(null);
   protected readonly mensagem = signal<string | null>(null);
 
+  protected readonly falhaApoio = new FalhaApoio();
   private readonly localidades = toSignal(
-    this.service.localidades().pipe(catchError(() => of([]))),
+    this.service.localidades().pipe(this.falhaApoio.tratar([])),
     {
       initialValue: [],
     },
   );
-  private readonly subBacias = toSignal(this.service.subBacias().pipe(catchError(() => of([]))), {
+  private readonly subBacias = toSignal(this.service.subBacias().pipe(this.falhaApoio.tratar([])), {
     initialValue: [],
   });
 

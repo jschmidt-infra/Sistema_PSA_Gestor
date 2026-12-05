@@ -1,7 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-import { catchError, firstValueFrom, of } from 'rxjs';
+import { firstValueFrom } from 'rxjs';
 import { FalhaExibivel, interpretarErro } from '../../core/api/erros';
 import { Pagina } from '../../core/api/modelos';
 import { AuthService } from '../../core/auth/auth.service';
@@ -10,6 +10,7 @@ import { MensagemErro } from '../../shared/ui/mensagem-erro';
 import { Paginacao } from '../../shared/ui/paginacao';
 import { NOMES_CAR, NOMES_FONTES_SITUACAO, Propriedade } from './cadastros.modelos';
 import { CadastrosService } from './cadastros.service';
+import { FalhaApoio } from '../../shared/falha-apoio';
 
 @Component({
   selector: 'app-propriedades-lista',
@@ -25,6 +26,7 @@ import { CadastrosService } from './cadastros.service';
       }
     </div>
 
+    <app-mensagem-erro [falha]="falhaApoio.falha()" />
     <app-mensagem-erro [falha]="falha()" />
     <div class="cartao">
       @if (pagina(); as p) {
@@ -92,8 +94,9 @@ export class PropriedadesLista {
   protected readonly pagina = signal<Pagina<Propriedade> | null>(null);
   protected readonly falha = signal<FalhaExibivel | null>(null);
 
+  protected readonly falhaApoio = new FalhaApoio();
   private readonly localidades = toSignal(
-    this.service.localidades().pipe(catchError(() => of([]))),
+    this.service.localidades().pipe(this.falhaApoio.tratar([])),
     {
       initialValue: [],
     },

@@ -34,6 +34,7 @@
   @if (mensagem()) {
     <div class="aviso sucesso" role="status">{{ mensagem() }}</div>
   }
+  <app-mensagem-erro [falha]="falhaApoio.falha()" />
   <app-mensagem-erro [falha]="falha()" />
 
   <div class="cartao">
