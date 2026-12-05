@@ -9,10 +9,11 @@ import { Paginacao } from '../../shared/ui/paginacao';
 import { Produtor } from './cadastros.modelos';
 import { CadastrosService } from './cadastros.service';
 import { UltimaCarga } from '../../shared/ultima-carga';
+import { Selo } from '../../shared/ui/selo';
 
 @Component({
   selector: 'app-produtores-lista',
-  imports: [RouterLink, MensagemErro, Paginacao],
+  imports: [RouterLink, MensagemErro, Paginacao, Selo],
   template: `
     <div class="cabecalho-pagina">
       <div>
@@ -50,9 +51,9 @@ import { UltimaCarga } from '../../shared/ultima-carga';
                     <td data-rotulo="Contato">{{ pr.telefone || pr.email || '—' }}</td>
                     <td data-rotulo="Documento">
                       @if (pr.documento) {
-                        <span class="selo ok">Informado</span>
+                        <app-selo tom="ok">Informado</app-selo>
                       } @else {
-                        <span class="selo alerta">Pendente</span>
+                        <app-selo tom="alerta">Pendente</app-selo>
                       }
                     </td>
                   </tr>

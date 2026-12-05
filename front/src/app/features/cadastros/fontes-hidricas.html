@@ -1,13 +1,9 @@
 <div class="cartao">
   <div class="cartao-cabecalho">
     <h2>Fontes hídricas</h2>
-    <span
-      class="selo"
-      [class.ok]="situacao() !== 'NAO_AVALIADO'"
-      [class.alerta]="situacao() === 'NAO_AVALIADO'"
-    >
+    <app-selo [tom]="situacao() !== 'NAO_AVALIADO' ? 'ok' : 'alerta'">
       {{ nomesSituacao[situacao()] }}
-    </span>
+    </app-selo>
   </div>
 
   <app-mensagem-erro [falha]="falha()" />
@@ -41,9 +37,9 @@
               <td data-rotulo="Tipo">{{ nomesTipo[f.tipo] }}</td>
               <td data-rotulo="Proteção">{{ nomesProtecao[f.protecao] }}</td>
               <td data-rotulo="Situação">
-                <span class="selo" [class.ok]="f.ativo" [class.perigo]="!f.ativo">
+                <app-selo [tom]="f.ativo ? 'ok' : 'perigo'">
                   {{ f.ativo ? 'Ativa' : 'Inativa' }}
-                </span>
+                </app-selo>
               </td>
               <td data-rotulo="Observações">{{ f.observacoes || '—' }}</td>
               @if (podeEditar()) {

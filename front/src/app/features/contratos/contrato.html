@@ -47,12 +47,7 @@
         <div>
           <dt>Situação</dt>
           <dd>
-            <span
-              class="selo"
-              [class.ok]="c.status === 'APROVADO'"
-              [class.info]="c.status === 'RASCUNHO'"
-              >{{ nomesStatus[c.status] }}</span
-            >
+            <app-selo [status]="c.status">{{ nomesStatus[c.status] }}</app-selo>
             @if (aviso(); as a) {
               <span [class]="'selo ' + a.tom">{{ a.texto }}</span>
             }

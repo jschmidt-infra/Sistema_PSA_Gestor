@@ -29,13 +29,7 @@
       <div>
         <dt>Situação</dt>
         <dd>
-          <span
-            class="selo"
-            [class.ok]="d.status === 'CONCLUIDO'"
-            [class.info]="d.status === 'RASCUNHO'"
-            [class.alerta]="d.status === 'EM_CORRECAO'"
-            >{{ nomesStatus[d.status] }}</span
-          >
+          <app-selo [status]="d.status">{{ nomesStatus[d.status] }}</app-selo>
         </dd>
       </div>
       <div>
@@ -193,7 +187,7 @@
               <span class="ajuda">Obrigatória</span>
             }
             @if (naoSalvas().has(p.id) && fila.estado() === 'erro') {
-              <span class="selo perigo">Não salvo</span>
+              <app-selo tom="perigo">Não salvo</app-selo>
             }
             @if (!p.obrigatoria && respostas().has(p.id) && podeResponder()) {
               <button type="button" class="botao secundario pequeno" (click)="escolher(p.id, null)">

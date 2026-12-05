@@ -12,11 +12,12 @@ import { DiagnosticoService } from './diagnostico.service';
 import { carregarTodas } from '../../core/api/paginacao';
 import { FalhaApoio } from '../../shared/falha-apoio';
 import { DataPipe } from '../../shared/pipes';
+import { Selo } from '../../shared/ui/selo';
 
 /** Diagnósticos da propriedade (UC03): histórico e início de nova avaliação pelo técnico. */
 @Component({
   selector: 'app-diagnosticos-propriedade',
-  imports: [ReactiveFormsModule, RouterLink, MensagemErro, DataPipe],
+  imports: [ReactiveFormsModule, RouterLink, MensagemErro, DataPipe, Selo],
   template: `
     <div class="cartao">
       <div class="cartao-cabecalho">
@@ -92,14 +93,9 @@ import { DataPipe } from '../../shared/pipes';
                   <td data-rotulo="Data da visita">{{ d.dataVisita | data }}</td>
                   <td data-rotulo="Projeto">{{ nomeProjeto(d.projetoId) }}</td>
                   <td data-rotulo="Situação">
-                    <span
-                      class="selo"
-                      [class.ok]="d.status === 'CONCLUIDO'"
-                      [class.info]="d.status === 'RASCUNHO'"
-                      [class.alerta]="d.status === 'EM_CORRECAO'"
-                    >
+                    <app-selo [status]="d.status">
                       {{ nomesStatus[d.status] }}
-                    </span>
+                    </app-selo>
                   </td>
                   <td data-rotulo="Revisão" class="numero">{{ d.revisao }}</td>
                   <td data-rotulo="Pontuação" class="numero">{{ d.pontuacao ?? '—' }}</td>

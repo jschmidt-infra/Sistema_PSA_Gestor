@@ -1,3 +1,4 @@
+import { Tom } from '../../shared/ui/selo';
 import { Data } from '../../core/api/modelos';
 import { SituacaoVencimento } from './contratos.modelos';
 
@@ -6,7 +7,7 @@ import { SituacaoVencimento } from './contratos.modelos';
 export interface AvisoVencimento {
   texto: string;
   /** Classe do selo: alerta, perigo (vencido) ou ok. */
-  tom: 'alerta' | 'perigo' | 'ok';
+  tom: Tom;
 }
 
 /** Texto sugerido em ALERTAS_VENCIMENTO.md; rascunhos não têm aviso. */

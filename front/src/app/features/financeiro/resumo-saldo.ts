@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 import { SaldoFinanceiro } from './financeiro.modelos';
 import { NOMES_INCONSISTENCIA, semMovimentacao } from './financeiro.regras';
 import { MoedaPipe } from '../../shared/pipes';
+import { Selo } from '../../shared/ui/selo';
 
 /**
  * Totais do UC08 com rótulos distintos (RN11) e o resultado da conferência. Quando a
@@ -10,7 +11,7 @@ import { MoedaPipe } from '../../shared/pipes';
  */
 @Component({
   selector: 'app-resumo-saldo',
-  imports: [RouterLink, MoedaPipe],
+  imports: [RouterLink, MoedaPipe, Selo],
   template: `
     @if (saldo(); as s) {
       @if (!s.consolidacaoCompleta) {
@@ -53,13 +54,9 @@ import { MoedaPipe } from '../../shared/pipes';
       </div>
       <p class="ajuda">
         Valores consultados diretamente no banco de dados, sem cache. Situação da conferência:
-        <span
-          class="selo"
-          [class.ok]="s.consolidacaoCompleta"
-          [class.alerta]="!s.consolidacaoCompleta"
-        >
+        <app-selo [tom]="s.consolidacaoCompleta ? 'ok' : 'alerta'">
           {{ s.consolidacaoCompleta ? 'Completa' : 'Incompleta' }}
-        </span>
+        </app-selo>
       </p>
 
       @if (s.inconsistencias.length) {

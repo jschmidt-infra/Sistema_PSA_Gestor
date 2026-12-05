@@ -19,6 +19,7 @@ import { formatarTamanho, validarArea, validarArquivo } from './calculo.regras';
 import { CalculoService } from './calculo.service';
 import { carregarTodas } from '../../core/api/paginacao';
 import { AreaPipe, InstantePipe } from '../../shared/pipes';
+import { Selo } from '../../shared/ui/selo';
 
 const MENSAGENS_ARQUIVO = {
   tipo: 'Envie um arquivo PDF, PNG ou JPEG.',
@@ -32,7 +33,7 @@ const MENSAGENS_ARQUIVO = {
  */
 @Component({
   selector: 'app-croquis-propriedade',
-  imports: [FormsModule, MensagemErro, AreaPipe, InstantePipe],
+  imports: [FormsModule, MensagemErro, AreaPipe, InstantePipe, Selo],
   template: `
     <div class="cartao">
       <div class="cartao-cabecalho">
@@ -143,7 +144,7 @@ const MENSAGENS_ARQUIVO = {
                     {{ c.areaPsa | area }}
                     @if (areaReferencia(); as ref) {
                       @if (compararDecimais(c.areaPsa, ref) === 0) {
-                        <span class="selo ok">igual ao cálculo</span>
+                        <app-selo tom="ok">igual ao cálculo</app-selo>
                       }
                     }
                   </td>

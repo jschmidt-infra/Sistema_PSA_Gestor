@@ -12,10 +12,11 @@ import { CadastrosService } from './cadastros.service';
 import { FalhaApoio } from '../../shared/falha-apoio';
 import { UltimaCarga } from '../../shared/ultima-carga';
 import { AreaPipe } from '../../shared/pipes';
+import { Selo } from '../../shared/ui/selo';
 
 @Component({
   selector: 'app-propriedades-lista',
-  imports: [RouterLink, MensagemErro, Paginacao, AreaPipe],
+  imports: [RouterLink, MensagemErro, Paginacao, AreaPipe, Selo],
   template: `
     <div class="cabecalho-pagina">
       <div>
@@ -63,9 +64,9 @@ import { AreaPipe } from '../../shared/pipes';
                     </td>
                     <td data-rotulo="CAR">{{ nomesCar[pr.carSituacao] }}</td>
                     <td data-rotulo="Fontes hídricas">
-                      <span class="selo" [class.alerta]="pr.fontesSituacao === 'NAO_AVALIADO'">
+                      <app-selo [tom]="pr.fontesSituacao === 'NAO_AVALIADO' ? 'alerta' : 'neutro'">
                         {{ nomesFontes[pr.fontesSituacao] }}
-                      </span>
+                      </app-selo>
                     </td>
                   </tr>
                 }

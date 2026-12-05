@@ -47,12 +47,7 @@
             <div class="cartao-cabecalho">
               <h3>Contrato {{ c.numero }}</h3>
               <div>
-                <span
-                  class="selo"
-                  [class.ok]="c.status === 'APROVADO'"
-                  [class.info]="c.status === 'RASCUNHO'"
-                  >{{ nomesStatus[c.status] }}</span
-                >
+                <app-selo [status]="c.status">{{ nomesStatus[c.status] }}</app-selo>
                 @if (aviso(c); as a) {
                   <span [class]="'selo ' + a.tom">{{ a.texto }}</span>
                 }

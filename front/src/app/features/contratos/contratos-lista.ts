@@ -22,6 +22,7 @@ import { carregarTodas } from '../../core/api/paginacao';
 import { FalhaApoio } from '../../shared/falha-apoio';
 import { UltimaCarga } from '../../shared/ultima-carga';
 import { DataPipe } from '../../shared/pipes';
+import { Selo } from '../../shared/ui/selo';
 
 /**
  * TL08 / US06 — contratos com filtros de projeto, situação e vencimento. O aviso vem
@@ -29,7 +30,7 @@ import { DataPipe } from '../../shared/pipes';
  */
 @Component({
   selector: 'app-contratos-lista',
-  imports: [FormsModule, RouterLink, MensagemErro, Paginacao, DataPipe],
+  imports: [FormsModule, RouterLink, MensagemErro, Paginacao, DataPipe, Selo],
   template: `
     <div class="cabecalho-pagina">
       <div>
@@ -114,16 +115,11 @@ import { DataPipe } from '../../shared/pipes';
                     <td data-rotulo="Projeto">{{ nomeProjeto(c.projetoId) }}</td>
                     <td data-rotulo="Vigência">{{ c.inicio | data }} a {{ c.fim | data }}</td>
                     <td data-rotulo="Situação">
-                      <span
-                        class="selo"
-                        [class.ok]="c.status === 'APROVADO'"
-                        [class.info]="c.status === 'RASCUNHO'"
-                        >{{ nomesStatus[c.status] }}</span
-                      >
+                      <app-selo [status]="c.status">{{ nomesStatus[c.status] }}</app-selo>
                     </td>
                     <td data-rotulo="Aviso">
                       @if (aviso(c); as a) {
-                        <span class="selo" [class]="'selo ' + a.tom">{{ a.texto }}</span>
+                        <app-selo [tom]="a.tom">{{ a.texto }}</app-selo>
                       } @else {
                         —
                       }

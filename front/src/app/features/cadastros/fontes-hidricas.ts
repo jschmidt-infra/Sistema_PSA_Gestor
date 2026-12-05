@@ -24,6 +24,7 @@ import {
 } from './cadastros.modelos';
 import { CadastrosService } from './cadastros.service';
 import { carregarTodas } from '../../core/api/paginacao';
+import { Selo } from '../../shared/ui/selo';
 
 /**
  * UC02 — fontes hídricas da propriedade e seu estado de proteção.
@@ -31,7 +32,7 @@ import { carregarTodas } from '../../core/api/paginacao';
  */
 @Component({
   selector: 'app-fontes-hidricas',
-  imports: [ReactiveFormsModule, MensagemErro],
+  imports: [ReactiveFormsModule, MensagemErro, Selo],
   templateUrl: './fontes-hidricas.html',
 })
 export class FontesHidricas {

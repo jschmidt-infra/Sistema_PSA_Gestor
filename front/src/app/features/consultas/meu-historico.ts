@@ -22,6 +22,7 @@ import { ContratoHistorico, PagamentoExtrato } from './consultas.modelos';
 import { ConsultasService } from './consultas.service';
 import { UltimaCarga } from '../../shared/ultima-carga';
 import { AreaPipe, DataPipe, DecimalBrPipe, MoedaPipe } from '../../shared/pipes';
+import { Selo } from '../../shared/ui/selo';
 
 type FiltroVencimento = Exclude<SituacaoVencimento, 'NAO_APLICAVEL'> | undefined;
 
@@ -37,7 +38,16 @@ interface Detalhe {
  */
 @Component({
   selector: 'app-meu-historico',
-  imports: [FormsModule, MensagemErro, Paginacao, AreaPipe, DataPipe, DecimalBrPipe, MoedaPipe],
+  imports: [
+    FormsModule,
+    MensagemErro,
+    Paginacao,
+    AreaPipe,
+    DataPipe,
+    DecimalBrPipe,
+    MoedaPipe,
+    Selo,
+  ],
   templateUrl: './meu-historico.html',
   styles: `
     .contrato {

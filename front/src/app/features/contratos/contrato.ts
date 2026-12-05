@@ -33,6 +33,7 @@ import { ContratosService } from './contratos.service';
 import { carregarTodas } from '../../core/api/paginacao';
 import { FalhaApoio } from '../../shared/falha-apoio';
 import { AreaPipe, DataPipe, InstantePipe, MoedaPipe } from '../../shared/pipes';
+import { Selo } from '../../shared/ui/selo';
 
 const MSG09 =
   'O documento está ausente ou os dados mudaram. Revise e gere novamente antes de aprovar.';
@@ -53,7 +54,16 @@ interface Rascunho {
  */
 @Component({
   selector: 'app-contrato',
-  imports: [FormsModule, RouterLink, MensagemErro, AreaPipe, DataPipe, InstantePipe, MoedaPipe],
+  imports: [
+    FormsModule,
+    RouterLink,
+    MensagemErro,
+    AreaPipe,
+    DataPipe,
+    InstantePipe,
+    MoedaPipe,
+    Selo,
+  ],
   templateUrl: './contrato.html',
 })
 export class ContratoPagina implements ComAlteracoesPendentes {
