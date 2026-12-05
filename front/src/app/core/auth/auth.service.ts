@@ -26,6 +26,13 @@ export class AuthService {
   readonly autenticado = computed(() => this._usuario() !== null);
   readonly perfil = computed(() => this._usuario()?.perfil ?? null);
 
+  private readonly _geracao = signal(0);
+  /**
+   * Muda a cada entrada ou saída de conta. Caches em memória comparam este valor
+   * para não mostrar a uma pessoa os dados carregados na sessão anterior da aba.
+   */
+  readonly geracao = this._geracao.asReadonly();
+
   constructor() {
     const sessao = inject(SessaoExpirada);
     effect(() => {
@@ -70,6 +77,7 @@ export class AuthService {
     );
     this.csrf.descartar();
     this._usuario.set(usuario);
+    this._geracao.update((g) => g + 1);
     this.restauracao = Promise.resolve(usuario);
     return usuario;
   }
@@ -87,12 +95,14 @@ export class AuthService {
     await firstValueFrom(this.http.put<void>('/api/v1/auth/senha', { senhaAtual, novaSenha }));
     this.csrf.descartar();
     this._usuario.set(null);
+    this._geracao.update((g) => g + 1);
     this.restauracao = Promise.resolve(null);
   }
 
   private encerrarLocalmente(expirada: boolean): void {
     this.csrf.descartar();
     this._usuario.set(null);
+    this._geracao.update((g) => g + 1);
     this.restauracao = Promise.resolve(null);
     const retorno = this.router.url;
     void this.router.navigate(['/login'], {
