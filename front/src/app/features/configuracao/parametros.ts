@@ -16,7 +16,6 @@ import {
   FormGroup,
   NonNullableFormBuilder,
   ReactiveFormsModule,
-  ValidationErrors,
   Validators,
 } from '@angular/forms';
 import { catchError, firstValueFrom, of } from 'rxjs';
@@ -46,29 +45,14 @@ import {
   validarQuestionario,
 } from './configuracao.regras';
 import { ConfiguracaoService } from './configuracao.service';
-
-/** Valor monetário positivo: até 13 inteiros e 2 decimais (TL05). */
-function valorHectareValido(c: AbstractControl): ValidationErrors | null {
-  const v = normalizarDecimal(c.value);
-  if (v === null) return null;
-  return /^\d{1,13}(\.\d{1,2})?$/.test(v) && Number(v) > 0 ? null : { valorHectare: true };
-}
+import { REGRAS, validadorDecimal } from '../../shared/decimal';
 
 /** Percentual entre 0 e 100, até 4 decimais; enviado depois como fração. */
-function percentualValido(c: AbstractControl): ValidationErrors | null {
-  const v = normalizarDecimal(c.value);
-  if (v === null) return null;
-  return /^\d{1,3}(\.\d{1,4})?$/.test(v) && Number(v) <= 100 ? null : { percentual: true };
-}
+const percentualValido = validadorDecimal({ inteiros: 3, casas: 4, maximo: '100' });
 
-/** Fração com até 6 casas entre os limites informados (pesos e valores das alternativas). */
-function fracao(minimo: number) {
-  return (c: AbstractControl): ValidationErrors | null => {
-    const v = normalizarDecimal(c.value);
-    if (v === null) return null;
-    const n = Number(v);
-    return /^\d(\.\d{1,6})?$/.test(v) && n >= minimo && n <= 1 ? null : { fracao: true };
-  };
+/** Fração com até 6 casas entre o mínimo e 1 (pesos e valores das alternativas). */
+function fracao(minimo: string) {
+  return validadorDecimal({ inteiros: 1, casas: 6, minimo, maximo: '1' });
 }
 
 /** Decimal da API ("20000.00") para o campo, com vírgula. */
@@ -210,7 +194,7 @@ export class Parametros implements ComAlteracoesPendentes {
   protected readonly alvo = signal<{ gi: number; pi: number } | null>(null);
 
   protected readonly form = this.fb.group({
-    valorHectare: ['', [Validators.required, valorHectareValido]],
+    valorHectare: ['', [Validators.required, validadorDecimal(REGRAS.monetario)]],
     percentual: ['', [Validators.required, percentualValido]],
     metodologia: this.fb.control<Metodologia>('PENDENTE', Validators.required),
     grupos: this.fb.array<FormGroup>([]),
@@ -346,7 +330,7 @@ export class Parametros implements ComAlteracoesPendentes {
       id: [p?.id ?? this.proximoId('p', ids), [Validators.required, Validators.maxLength(60)]],
       texto: [p?.texto ?? '', [Validators.required, Validators.maxLength(500)]],
       obrigatoria: [p?.obrigatoria ?? false],
-      peso: [paraCampo(p?.peso ?? null), [Validators.required, fracao(0.000001)]],
+      peso: [paraCampo(p?.peso ?? null), [Validators.required, fracao('0.000001')]],
       alternativas: this.fb.array<FormGroup>(
         (p?.alternativas ?? [undefined]).map((a) => this.novaAlternativa(a)),
       ),
@@ -360,7 +344,7 @@ export class Parametros implements ComAlteracoesPendentes {
     return this.fb.group({
       id: [a?.id ?? this.proximoId('a', ids), [Validators.required, Validators.maxLength(60)]],
       texto: [a?.texto ?? '', [Validators.required, Validators.maxLength(300)]],
-      valor: [paraCampo(a?.valor ?? null), [Validators.required, fracao(0)]],
+      valor: [paraCampo(a?.valor ?? null), [Validators.required, fracao('0')]],
     });
   }
 

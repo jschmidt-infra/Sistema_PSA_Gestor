@@ -25,7 +25,7 @@ import {
 } from '../../shared/formatos';
 import { idOpcional } from '../../shared/rotas';
 import { MensagemErro } from '../../shared/ui/mensagem-erro';
-import { compararDecimais } from '../calculo/calculo.regras';
+import { compararDecimais, ehZero } from '../../shared/decimal';
 import { Produtor } from '../cadastros/cadastros.modelos';
 import { CadastrosService } from '../cadastros/cadastros.service';
 import { CompromissoAnual, Contrato, ContratoResumo } from '../contratos/contratos.modelos';
@@ -126,7 +126,7 @@ export class PagamentoNovo implements ComAlteracoesPendentes {
   });
   protected readonly quitado = computed(() => {
     const r = this.restante();
-    return r !== null && compararDecimais(r.replace('-', ''), '0') === 0;
+    return r !== null && ehZero(r);
   });
   protected readonly nomeProjeto = computed(() => {
     const id = this.contrato()?.projetoId;

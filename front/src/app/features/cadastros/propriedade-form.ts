@@ -12,9 +12,9 @@ import { CarSituacao, NOMES_CAR, PropriedadeEntrada } from './cadastros.modelos'
 import { CadastrosService } from './cadastros.service';
 import { carregarTodas } from '../../core/api/paginacao';
 import { FalhaApoio } from '../../shared/falha-apoio';
+import { REGRAS, validadorDecimal } from '../../shared/decimal';
 
 /** Área em hectares: até 8 dígitos inteiros e 4 decimais, aceitando vírgula. */
-const AREA = /^\d{1,8}([.,]\d{1,4})?$/;
 
 /** UC01 — cadastro e edição da propriedade (área total e CAR). */
 @Component({
@@ -61,7 +61,7 @@ export class PropriedadeForm {
     nome: ['', [Validators.required, Validators.maxLength(150)]],
     localidadeId: this.fb.control<number | null>(null, Validators.required),
     subBaciaId: this.fb.control<number | null>(null),
-    areaTotal: ['', [Validators.required, Validators.pattern(AREA)]],
+    areaTotal: ['', [Validators.required, validadorDecimal(REGRAS.area)]],
     carSituacao: this.fb.control<CarSituacao>('NAO_POSSUI', Validators.required),
     carNumero: ['', Validators.maxLength(100)],
   });

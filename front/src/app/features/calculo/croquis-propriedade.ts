@@ -19,7 +19,8 @@ import {
 } from '../../shared/formatos';
 import { MensagemErro } from '../../shared/ui/mensagem-erro';
 import { ARQUIVO_CROQUI, Croqui } from './calculo.modelos';
-import { compararDecimais, formatarTamanho, validarArea, validarArquivo } from './calculo.regras';
+import { compararDecimais } from '../../shared/decimal';
+import { formatarTamanho, validarArea, validarArquivo } from './calculo.regras';
 import { CalculoService } from './calculo.service';
 import { carregarTodas } from '../../core/api/paginacao';
 

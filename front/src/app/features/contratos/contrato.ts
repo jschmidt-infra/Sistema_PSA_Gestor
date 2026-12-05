@@ -25,7 +25,7 @@ import {
 import { idOpcional } from '../../shared/rotas';
 import { MensagemErro } from '../../shared/ui/mensagem-erro';
 import { CalculoPsa, Croqui } from '../calculo/calculo.modelos';
-import { compararDecimais } from '../calculo/calculo.regras';
+import { compararDecimais } from '../../shared/decimal';
 import { CalculoService } from '../calculo/calculo.service';
 import { Produtor, Propriedade } from '../cadastros/cadastros.modelos';
 import { CadastrosService } from '../cadastros/cadastros.service';
