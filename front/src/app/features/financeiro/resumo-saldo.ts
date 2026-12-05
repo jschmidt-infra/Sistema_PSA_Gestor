@@ -5,6 +5,7 @@ import { NOMES_INCONSISTENCIA, semMovimentacao } from './financeiro.regras';
 import { MoedaPipe } from '../../shared/pipes';
 import { Selo } from '../../shared/ui/selo';
 import { Indicador } from '../../shared/ui/indicador';
+import { Aviso } from '../../shared/ui/aviso';
 
 /**
  * Totais do UC08 com rótulos distintos (RN11) e o resultado da conferência. Quando a
@@ -12,18 +13,18 @@ import { Indicador } from '../../shared/ui/indicador';
  */
 @Component({
   selector: 'app-resumo-saldo',
-  imports: [RouterLink, MoedaPipe, Selo, Indicador],
+  imports: [RouterLink, MoedaPipe, Selo, Indicador, Aviso],
   template: `
     @if (saldo(); as s) {
       @if (!s.consolidacaoCompleta) {
-        <div class="aviso alerta" role="alert">
+        <app-aviso tipo="alerta" papel="alert">
           <strong>Consolidação financeira incompleta.</strong> Os totais são indicativos; revise os
           registros identificados antes de utilizá-los.
-        </div>
+        </app-aviso>
       } @else if (vazio()) {
-        <div class="aviso info" role="status">
+        <app-aviso tipo="info" papel="status">
           Ainda não existem registros financeiros{{ global() ? '' : ' para este projeto' }}.
-        </div>
+        </app-aviso>
       }
 
       <div class="indicadores">

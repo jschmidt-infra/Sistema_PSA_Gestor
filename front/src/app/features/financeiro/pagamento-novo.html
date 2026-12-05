@@ -3,10 +3,10 @@
   [caminho]="[{ rotulo: 'Pagamentos', link: '/financeiro/pagamentos' }]"
 ></app-cabecalho-pagina>
 
-<div class="aviso alerta" role="note">
+<app-aviso tipo="alerta">
   <strong>Este registro não executa transferência bancária.</strong> Ele documenta um repasse
   simulado, vinculado ao contrato, ao produtor e ao projeto de origem.
-</div>
+</app-aviso>
 
 @if (contratoId() === undefined) {
   <div class="cartao">
@@ -72,10 +72,10 @@
       </dl>
       @if (saldo(); as s) {
         @if (!s.consolidacaoCompleta) {
-          <div class="aviso alerta" role="note">
+          <app-aviso tipo="alerta">
             Consolidação financeira incompleta. Os totais são indicativos; revise os registros
             identificados antes de utilizá-los.
-          </div>
+          </app-aviso>
         }
       }
       <p class="ajuda">
@@ -85,15 +85,15 @@
     </div>
 
     @if (quitado() && etapa() !== 'concluido') {
-      <div class="aviso info" role="status">
+      <app-aviso tipo="info" papel="status">
         Compromisso quitado. Não há valor restante para novos pagamentos.
-      </div>
+      </app-aviso>
     } @else {
       <div class="cartao">
         <h2>Dados do pagamento</h2>
         <app-mensagem-erro [falha]="falha()" />
         @if (aviso()) {
-          <div class="aviso info" role="status">{{ aviso() }}</div>
+          <app-aviso tipo="info" papel="status">{{ aviso() }}</app-aviso>
         }
 
         @if (etapa() === 'editar') {
@@ -226,14 +226,14 @@
             }
             @case ('concluido') {
               @if (registrado(); as r) {
-                <div class="aviso sucesso" role="status">
+                <app-aviso tipo="sucesso">
                   @if (r.reenvio) {
                     Este pagamento já estava registrado (nº {{ r.pagamento.id }}). Nenhuma nova
                     parcela foi criada.
                   } @else {
                     Pagamento simulado registrado (nº {{ r.pagamento.id }}).
                   }
-                </div>
+                </app-aviso>
               }
               <div class="acoes">
                 <a [routerLink]="['/contratos', c.id]" class="botao">Voltar ao contrato</a>

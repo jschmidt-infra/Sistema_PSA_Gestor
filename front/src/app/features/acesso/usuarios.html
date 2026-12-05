@@ -8,7 +8,7 @@
 </app-cabecalho-pagina>
 
 @if (mensagem()) {
-  <div class="aviso sucesso" role="status">{{ mensagem() }}</div>
+  <app-aviso tipo="sucesso">{{ mensagem() }}</app-aviso>
 }
 
 @if (modo().tipo === 'lista') {
@@ -143,10 +143,10 @@
       <h2>Bloqueio de login</h2>
       @if (bloqueio(); as b) {
         @if (b.bloqueado) {
-          <div class="aviso alerta">
+          <app-aviso tipo="alerta">
             Novos logins estão bloqueados por cerca de {{ minutos(b.segundosRestantes) }} min após
             {{ b.tentativasSemSucesso }} tentativas recusadas.
-          </div>
+          </app-aviso>
         } @else {
           <p>Sem bloqueio. Tentativas recusadas consecutivas: {{ b.tentativasSemSucesso }}.</p>
         }

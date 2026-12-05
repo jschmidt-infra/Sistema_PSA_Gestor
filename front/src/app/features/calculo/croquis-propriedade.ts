@@ -21,6 +21,7 @@ import { carregarTodas } from '../../core/api/paginacao';
 import { AreaPipe, InstantePipe } from '../../shared/pipes';
 import { Selo } from '../../shared/ui/selo';
 import { Carregando, Vazio } from '../../shared/ui/estados';
+import { Aviso } from '../../shared/ui/aviso';
 
 const MENSAGENS_ARQUIVO = {
   tipo: 'Envie um arquivo PDF, PNG ou JPEG.',
@@ -34,7 +35,7 @@ const MENSAGENS_ARQUIVO = {
  */
 @Component({
   selector: 'app-croquis-propriedade',
-  imports: [FormsModule, MensagemErro, AreaPipe, InstantePipe, Selo, Carregando, Vazio],
+  imports: [FormsModule, MensagemErro, AreaPipe, InstantePipe, Selo, Carregando, Vazio, Aviso],
   template: `
     <div class="cartao">
       <div class="cartao-cabecalho">
@@ -46,7 +47,7 @@ const MENSAGENS_ARQUIVO = {
         }
       </div>
       @if (mensagem()) {
-        <div class="aviso sucesso" role="status">{{ mensagem() }}</div>
+        <app-aviso tipo="sucesso">{{ mensagem() }}</app-aviso>
       }
       <app-mensagem-erro [falha]="falha()" />
 

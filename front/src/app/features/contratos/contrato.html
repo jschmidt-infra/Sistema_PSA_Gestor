@@ -8,14 +8,14 @@
 
 @if (calculo(); as calc) {
   @if (mensagem()) {
-    <div class="aviso sucesso" role="status">{{ mensagem() }}</div>
+    <app-aviso tipo="sucesso">{{ mensagem() }}</app-aviso>
   }
   <app-mensagem-erro [falha]="falha()" />
 
-  <div class="aviso alerta" role="note">
+  <app-aviso tipo="alerta">
     <strong>Modelo PRELIMINAR-1.</strong> O texto contratual ainda depende de validação pelo
     responsável pelo programa. Pagamentos e assinatura são simulados.
-  </div>
+  </app-aviso>
 
   <div class="cartao">
     <h2>Dados consolidados</h2>
@@ -82,11 +82,11 @@
     </dl>
     @if (produtor(); as pr) {
       @if (!pr.documento || !pr.endereco) {
-        <p class="aviso alerta" role="note">
+        <app-aviso tipo="alerta">
           O cadastro do produtor está sem documento ou endereço. Complete-o antes de gerar o
           documento.
           <a [routerLink]="['/produtores', pr.id]">Abrir cadastro do produtor</a>.
-        </p>
+        </app-aviso>
       }
     }
   </div>
@@ -264,9 +264,9 @@
         @if (painel() === 'assinar') {
           <div class="painel-form">
             <h3>Assinatura simulada</h3>
-            <div class="aviso alerta" role="note">
+            <app-aviso tipo="alerta">
               Registro simulado, sem assinatura digital e sem validade jurídica.
-            </div>
+            </app-aviso>
             <div class="campo">
               <label for="ctAssinatura" class="obrigatorio">Data do registro</label>
               <input
@@ -310,10 +310,10 @@
             </dl>
             @if (saldo(); as s) {
               @if (!s.consolidacaoCompleta) {
-                <div class="aviso alerta" role="note">
+                <app-aviso tipo="alerta">
                   Consolidação financeira incompleta. Os totais são indicativos; revise os registros
                   identificados antes de utilizá-los.
-                </div>
+                </app-aviso>
               }
               @if (saldoSuficiente() === false) {
                 <div class="aviso erro" role="note">

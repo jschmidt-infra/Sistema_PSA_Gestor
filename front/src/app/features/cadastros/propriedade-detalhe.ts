@@ -16,6 +16,7 @@ import { FalhaApoio } from '../../shared/falha-apoio';
 import { AreaPipe, InstantePipe } from '../../shared/pipes';
 import { Carregando } from '../../shared/ui/estados';
 import { CabecalhoPagina } from '../../shared/ui/cabecalho-pagina';
+import { Aviso } from '../../shared/ui/aviso';
 
 /** Visão da propriedade: dados cadastrais, fontes hídricas, diagnósticos e visitas técnicas. */
 @Component({
@@ -31,6 +32,7 @@ import { CabecalhoPagina } from '../../shared/ui/cabecalho-pagina';
     InstantePipe,
     Carregando,
     CabecalhoPagina,
+    Aviso,
   ],
   template: `
     <app-cabecalho-pagina
@@ -52,7 +54,7 @@ import { CabecalhoPagina } from '../../shared/ui/cabecalho-pagina';
     </app-cabecalho-pagina>
 
     @if (mensagem()) {
-      <div class="aviso sucesso" role="status">{{ mensagem() }}</div>
+      <app-aviso tipo="sucesso">{{ mensagem() }}</app-aviso>
     }
     <app-mensagem-erro [falha]="falhaApoio.falha()" />
     <app-mensagem-erro [falha]="falha()" />

@@ -49,6 +49,7 @@ import { REGRAS, decimalBr, validadorDecimal } from '../../shared/decimal';
 import { InstantePipe, MoedaPipe } from '../../shared/pipes';
 import { Carregando } from '../../shared/ui/estados';
 import { CabecalhoPagina } from '../../shared/ui/cabecalho-pagina';
+import { Aviso } from '../../shared/ui/aviso';
 
 /** Percentual entre 0 e 100, até 4 decimais; enviado depois como fração. */
 const percentualValido = validadorDecimal({ inteiros: 3, casas: 4, maximo: '100' });
@@ -71,6 +72,7 @@ function fracao(minimo: string) {
     MoedaPipe,
     Carregando,
     CabecalhoPagina,
+    Aviso,
   ],
   templateUrl: './parametros.html',
   styles: `

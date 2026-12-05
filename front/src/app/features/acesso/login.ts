@@ -5,11 +5,12 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { FalhaExibivel, interpretarErro } from '../../core/api/erros';
 import { AuthService } from '../../core/auth/auth.service';
 import { MensagemErro } from '../../shared/ui/mensagem-erro';
+import { Aviso } from '../../shared/ui/aviso';
 
 /** UC09 — Autenticar usuário. Não há cadastro público: contas são criadas pelo administrador. */
 @Component({
   selector: 'app-login',
-  imports: [ReactiveFormsModule, MensagemErro],
+  imports: [ReactiveFormsModule, MensagemErro, Aviso],
   templateUrl: './login.html',
   styleUrl: './login.scss',
 })

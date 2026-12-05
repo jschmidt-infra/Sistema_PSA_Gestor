@@ -37,14 +37,14 @@
       </p>
 
       @if (!apto()) {
-        <div class="aviso alerta" role="note">
+        <app-aviso tipo="alerta">
           O diagnóstico precisa estar concluído, com pontuação apurada, para calcular o PSA.
           <a [routerLink]="['/diagnosticos', d.id]">Ir para o diagnóstico</a>.
-        </div>
+        </app-aviso>
       } @else if (!parametros()) {
-        <div class="aviso alerta" role="note">
+        <app-aviso tipo="alerta">
           O projeto não tem parâmetros configurados. Solicite a configuração ao administrador.
-        </div>
+        </app-aviso>
       } @else if (podeCalcular) {
         <form class="painel-form" (ngSubmit)="calcular()" novalidate>
           <h3>Novo cálculo</h3>
@@ -67,7 +67,7 @@
             </div>
           </div>
           @if (mensagem()) {
-            <div class="aviso sucesso" role="status">{{ mensagem() }}</div>
+            <app-aviso tipo="sucesso">{{ mensagem() }}</app-aviso>
           }
           <app-mensagem-erro [falha]="falha()" />
           <div class="acoes">

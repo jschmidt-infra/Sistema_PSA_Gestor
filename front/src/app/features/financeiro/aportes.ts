@@ -38,6 +38,7 @@ import { UltimaCarga } from '../../shared/ultima-carga';
 import { DataPipe, InstantePipe, MoedaPipe } from '../../shared/pipes';
 import { Carregando, Vazio } from '../../shared/ui/estados';
 import { CabecalhoPagina } from '../../shared/ui/cabecalho-pagina';
+import { Aviso } from '../../shared/ui/aviso';
 
 interface FormAporte {
   tipo: TipoAporte | null;
@@ -66,6 +67,7 @@ const VAZIO: FormAporte = { tipo: null, dataAporte: '', valor: '', descricao: ''
     Carregando,
     Vazio,
     CabecalhoPagina,
+    Aviso,
   ],
   templateUrl: './aportes.html',
 })

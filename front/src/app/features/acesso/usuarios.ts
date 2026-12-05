@@ -12,6 +12,7 @@ import { UltimaCarga } from '../../shared/ultima-carga';
 import { Selo } from '../../shared/ui/selo';
 import { Carregando, Vazio } from '../../shared/ui/estados';
 import { CabecalhoPagina } from '../../shared/ui/cabecalho-pagina';
+import { Aviso } from '../../shared/ui/aviso';
 
 type Modo = { tipo: 'lista' } | { tipo: 'novo' } | { tipo: 'editar'; usuario: Usuario };
 
@@ -21,7 +22,16 @@ type Modo = { tipo: 'lista' } | { tipo: 'novo' } | { tipo: 'editar'; usuario: Us
  */
 @Component({
   selector: 'app-usuarios',
-  imports: [ReactiveFormsModule, MensagemErro, Paginacao, Selo, Carregando, Vazio, CabecalhoPagina],
+  imports: [
+    ReactiveFormsModule,
+    MensagemErro,
+    Paginacao,
+    Selo,
+    Carregando,
+    Vazio,
+    CabecalhoPagina,
+    Aviso,
+  ],
   templateUrl: './usuarios.html',
 })
 export class Usuarios {

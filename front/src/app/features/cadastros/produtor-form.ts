@@ -14,6 +14,7 @@ import { carregarTodas } from '../../core/api/paginacao';
 import { AreaPipe } from '../../shared/pipes';
 import { Carregando, Vazio } from '../../shared/ui/estados';
 import { CabecalhoPagina } from '../../shared/ui/cabecalho-pagina';
+import { Aviso } from '../../shared/ui/aviso';
 
 /** CPF/CNPJ com ou sem máscara; a máscara é removida antes do envio. */
 const DOCUMENTO = /^(\d{11}|\d{14}|\d{3}\.\d{3}\.\d{3}-\d{2}|\d{2}\.\d{3}\.\d{3}\/\d{4}-\d{2})$/;
@@ -33,6 +34,7 @@ const DOCUMENTO = /^(\d{11}|\d{14}|\d{3}\.\d{3}\.\d{3}-\d{2}|\d{2}\.\d{3}\.\d{3}
     Carregando,
     Vazio,
     CabecalhoPagina,
+    Aviso,
   ],
   templateUrl: './produtor-form.html',
 })

@@ -7,14 +7,14 @@
 </app-cabecalho-pagina>
 
 @if (semVinculo()) {
-  <div class="aviso alerta" role="alert">
+  <app-aviso tipo="alerta" papel="alert">
     Sua conta não está vinculada a um cadastro de produtor. Procure o administrador do sistema.
-  </div>
+  </app-aviso>
 } @else {
-  <div class="aviso info" role="note">
+  <app-aviso tipo="info">
     Os pagamentos do PSA são registros simulados do programa; este sistema não realiza
     transferências bancárias.
-  </div>
+  </app-aviso>
 
   <section class="cartao" aria-labelledby="titulo-contratos">
     <div class="cartao-cabecalho">

@@ -35,18 +35,18 @@
   </div>
 
   @if (mensagem()) {
-    <div class="aviso sucesso" role="status">{{ mensagem() }}</div>
+    <app-aviso tipo="sucesso">{{ mensagem() }}</app-aviso>
   }
   <app-mensagem-erro [falha]="falha()" />
   @if (mostrarPendencias() && progresso().pendentes.length) {
-    <div class="aviso alerta" role="note">
+    <app-aviso tipo="alerta">
       <strong>Perguntas obrigatórias sem resposta:</strong>
       <ul>
         @for (p of progresso().pendentes; track p.perguntaId) {
           <li>{{ p.grupo }} — {{ p.texto }}</li>
         }
       </ul>
-    </div>
+    </app-aviso>
   }
 
   @if (d.status === 'CONCLUIDO' && d.pontuacao !== null) {
@@ -127,14 +127,14 @@
   }
 
   @if (metodologia() === 'PENDENTE') {
-    <div class="aviso alerta" role="note">
+    <app-aviso tipo="alerta">
       <strong>Metodologia pendente.</strong> Esta versão dos parâmetros não tem questionário
       definido, por isso a apuração fica bloqueada. Solicite a configuração ao administrador.
-    </div>
+    </app-aviso>
   } @else {
-    <div class="aviso info" role="note">
+    <app-aviso tipo="info">
       Perguntas e pesos demonstrativos — não representam a metodologia oficial.
-    </div>
+    </app-aviso>
   }
 
   @if (!podeResponder() && d.status !== 'CONCLUIDO') {

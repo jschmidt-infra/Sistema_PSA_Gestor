@@ -37,6 +37,7 @@ import { DataPipe, DecimalBrPipe, InstantePipe } from '../../shared/pipes';
 import { Selo } from '../../shared/ui/selo';
 import { Carregando, Vazio } from '../../shared/ui/estados';
 import { CabecalhoPagina, Migalha } from '../../shared/ui/cabecalho-pagina';
+import { Aviso } from '../../shared/ui/aviso';
 
 const MSG06 =
   'Não foi possível apurar. Solicite a configuração válida da metodologia e dos pesos ao administrador.';
@@ -60,6 +61,7 @@ const MSG07 = 'Responda às perguntas obrigatórias indicadas antes de concluir.
     Carregando,
     Vazio,
     CabecalhoPagina,
+    Aviso,
   ],
   templateUrl: './diagnostico.html',
   styles: `

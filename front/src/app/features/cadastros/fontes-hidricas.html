@@ -9,10 +9,10 @@
   <app-mensagem-erro [falha]="falha()" />
 
   @if (situacao() === 'NAO_AVALIADO' && podeEditar()) {
-    <div class="aviso alerta">
+    <app-aviso tipo="alerta">
       O levantamento hídrico ainda não foi registrado. Cadastre as fontes encontradas ou registre
       que a propriedade não possui fontes hídricas.
-    </div>
+    </app-aviso>
   }
 
   @if (fontes().length === 0) {

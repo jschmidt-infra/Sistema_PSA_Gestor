@@ -31,7 +31,7 @@
 
 @if (projetoId() !== null) {
   @if (mensagem()) {
-    <div class="aviso sucesso" role="status">{{ mensagem() }}</div>
+    <app-aviso tipo="sucesso">{{ mensagem() }}</app-aviso>
   }
   <app-mensagem-erro [falha]="falhaApoio.falha()" />
   <app-mensagem-erro [falha]="falha()" />

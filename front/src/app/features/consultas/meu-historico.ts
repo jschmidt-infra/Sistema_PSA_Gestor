@@ -25,6 +25,7 @@ import { AreaPipe, DataPipe, DecimalBrPipe, MoedaPipe } from '../../shared/pipes
 import { Selo } from '../../shared/ui/selo';
 import { Carregando, Vazio } from '../../shared/ui/estados';
 import { CabecalhoPagina } from '../../shared/ui/cabecalho-pagina';
+import { Aviso } from '../../shared/ui/aviso';
 
 type FiltroVencimento = Exclude<SituacaoVencimento, 'NAO_APLICAVEL'> | undefined;
 
@@ -52,6 +53,7 @@ interface Detalhe {
     Carregando,
     Vazio,
     CabecalhoPagina,
+    Aviso,
   ],
   templateUrl: './meu-historico.html',
   styles: `

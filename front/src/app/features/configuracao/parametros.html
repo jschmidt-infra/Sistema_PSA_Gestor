@@ -35,7 +35,7 @@
     <app-carregando texto="Carregando parâmetros…" />
   } @else {
     @if (mensagem()) {
-      <div id="mensagem-sucesso" class="aviso sucesso" role="status">{{ mensagem() }}</div>
+      <app-aviso id="mensagem-sucesso" tipo="sucesso">{{ mensagem() }}</app-aviso>
     }
     <app-mensagem-erro [falha]="falha()" />
 
@@ -79,16 +79,16 @@
       <h2>Nova versão</h2>
 
       @if (metodologia() === 'PENDENTE') {
-        <div class="aviso alerta" role="note">
+        <app-aviso tipo="alerta">
           <strong>Metodologia pendente: a apuração do diagnóstico fica bloqueada.</strong>
           Salve apenas os valores monetários até que o questionário e os pesos oficiais sejam
           definidos.
-        </div>
+        </app-aviso>
       } @else {
-        <div class="aviso alerta" role="note">
+        <app-aviso tipo="alerta">
           <strong>Perguntas e pesos demonstrativos — não representam a metodologia oficial.</strong>
           A API só aceita esta opção nos ambientes de demonstração e teste.
-        </div>
+        </app-aviso>
       }
 
       <div class="formulario">

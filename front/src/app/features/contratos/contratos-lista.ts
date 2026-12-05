@@ -25,6 +25,7 @@ import { DataPipe } from '../../shared/pipes';
 import { Selo } from '../../shared/ui/selo';
 import { Carregando, Vazio } from '../../shared/ui/estados';
 import { CabecalhoPagina } from '../../shared/ui/cabecalho-pagina';
+import { Aviso } from '../../shared/ui/aviso';
 
 /**
  * TL08 / US06 — contratos com filtros de projeto, situação e vencimento. O aviso vem
@@ -42,6 +43,7 @@ import { CabecalhoPagina } from '../../shared/ui/cabecalho-pagina';
     Carregando,
     Vazio,
     CabecalhoPagina,
+    Aviso,
   ],
   template: `
     <app-cabecalho-pagina
@@ -50,10 +52,10 @@ import { CabecalhoPagina } from '../../shared/ui/cabecalho-pagina';
     ></app-cabecalho-pagina>
 
     @if (ehGestor) {
-      <div class="aviso info" role="note">
+      <app-aviso tipo="info">
         Para preparar um novo contrato, abra o cálculo do PSA de um diagnóstico concluído
         (Propriedades › propriedade › diagnóstico › Calcular PSA).
-      </div>
+      </app-aviso>
     }
 
     <form class="cartao" (ngSubmit)="aplicar()" novalidate>

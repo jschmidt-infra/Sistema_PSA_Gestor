@@ -37,6 +37,7 @@ import { FalhaApoio } from '../../shared/falha-apoio';
 import { DataPipe, InstantePipe, MoedaPipe } from '../../shared/pipes';
 import { Carregando } from '../../shared/ui/estados';
 import { CabecalhoPagina } from '../../shared/ui/cabecalho-pagina';
+import { Aviso } from '../../shared/ui/aviso';
 
 const MSG12 =
   'Esta chave já foi usada com outros dados ou usuário. Consulte o registro antes de prosseguir.';
@@ -68,6 +69,7 @@ interface FormPagamento {
     MoedaPipe,
     Carregando,
     CabecalhoPagina,
+    Aviso,
   ],
   templateUrl: './pagamento-novo.html',
 })

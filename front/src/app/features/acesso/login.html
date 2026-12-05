@@ -9,12 +9,12 @@
     </div>
 
     @if (expirada) {
-      <div class="aviso info" role="status">
+      <app-aviso tipo="info" papel="status">
         Sua sessão terminou. Entre novamente para continuar.
-      </div>
+      </app-aviso>
     }
     @if (senhaAlterada) {
-      <div class="aviso sucesso" role="status">Senha alterada. Entre com a nova senha.</div>
+      <app-aviso tipo="sucesso">Senha alterada. Entre com a nova senha.</app-aviso>
     }
     <app-mensagem-erro [falha]="falha()" />
 
